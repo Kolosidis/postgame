@@ -4,6 +4,7 @@ import { ALL, LESSONS, lessonSteps } from './lessons.js';
 import { MoveInput } from './Retry.jsx';
 import { playMove } from './sound.js';
 import { storage } from './storage.js';
+import { save } from './store.js';
 
 const START = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
 const PACE = 4500; // ms per move when playing through by itself
@@ -242,7 +243,7 @@ function Try({ lesson, next, onLearn }) {
   useEffect(() => {
     if (!finished) return;
     const all = progress();
-    if (right > (all[lesson.id] ?? -1)) storage.setItem('lessons', JSON.stringify({ ...all, [lesson.id]: right }));
+    if (right > (all[lesson.id] ?? -1)) save('lessons', JSON.stringify({ ...all, [lesson.id]: right }));
   }, [finished]);
 
   function onMove(uci) {

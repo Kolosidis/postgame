@@ -76,6 +76,8 @@ The app remembers the last username and shows its games first on your next visit
 
 **The move list** shows every move with its rating. Click one to go there.
 
+**Analyse deeper**, on the summary, repeats the analysis of this game with more time per move. To always do that, set **Analysis** to **Deep** in Settings. **Patterns** and practice always use the normal speed.
+
 ## What the move ratings mean
 
 Most ratings depend on how much a move lowers your chance of winning.
@@ -87,7 +89,7 @@ Most ratings depend on how much a move lowers your chance of winning.
 | `★` | Best | The engine's first choice |
 | `✓✓` | Excellent | Loses 2% or less |
 | `✓` | Good | Loses 2 to 5% |
-| `≡` | Book | A well-known opening move |
+| Open book | Book | A well-known opening move |
 | `→` | Forced | The only legal move |
 | `?!` | Inaccuracy | Loses 5 to 10% |
 | `?` | Mistake | Loses 10 to 20% |
@@ -189,6 +191,7 @@ Press **Settings** at the top of any page.
 |---|---|
 | Theme | Same as device, Light, Dark |
 | Board | Slate, Wood, Green, High contrast |
+| Analysis | Normal, or Deep: the engine thinks up to 8 seconds per position instead of 3. More accurate, but several times slower |
 | Move sounds | On or off. A move, a capture, a check and a checkmate each sound different |
 | Beginner mode | On or off. See [Beginner mode](#beginner-mode) |
 

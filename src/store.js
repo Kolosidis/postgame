@@ -23,17 +23,24 @@ export function loadReview(id, positions) {
   }
 }
 
-// Stored as a 13-digit timestamp followed by JSON. Oldest reviews go first when space runs out.
-export function saveReview(id, evals) {
-  const old = saved().filter((x) => x.k !== PREFIX + id);
-  while (old.length >= MAX) storage.removeItem(old.shift().k);
+// Saves anything; the oldest reviews make room when the browser's space runs out. False if it can't.
+export function save(key, value) {
+  let old;
   for (;;) {
     try {
-      storage.setItem(PREFIX + id, Date.now() + JSON.stringify(evals));
-      return;
+      storage.setItem(key, value);
+      return true;
     } catch {
-      if (!old.length) return; // storage is full or blocked: the review just is not saved
+      old ??= saved().filter((x) => x.k !== key);
+      if (!old.length) return false; // blocked, or full of other things
       storage.removeItem(old.shift().k);
     }
   }
+}
+
+// Stored as a 13-digit timestamp followed by JSON.
+export function saveReview(id, evals) {
+  const old = saved().filter((x) => x.k !== PREFIX + id);
+  while (old.length >= MAX) storage.removeItem(old.shift().k);
+  save(PREFIX + id, Date.now() + JSON.stringify(evals));
 }

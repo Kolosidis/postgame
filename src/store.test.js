@@ -8,7 +8,7 @@ test('reviews round-trip, bad data is ignored, and the oldest is dropped when fu
     removeItem: { value(k) { delete this[k]; } },
     setItem: { value(k, v) { if (!(k in this) && Object.keys(this).length >= room) throw new Error('quota'); this[k] = v; } },
   });
-  const { hasReview, loadReview, saveReview } = await import('./store.js');
+  const { hasReview, loadReview, save, saveReview } = await import('./store.js');
   saveReview('a', [1, 2]);
   assert.deepEqual(loadReview('a', 2), [1, 2]);
   assert.equal(loadReview('a', 3), null);
@@ -19,6 +19,8 @@ test('reviews round-trip, bad data is ignored, and the oldest is dropped when fu
   room = 3;
   saveReview('b', [3]);
   assert.ok(hasReview('b') && !hasReview('bad') && localStorage.getItem('username') === 'me');
+  assert.ok(save('settings', '{}') && !hasReview('a') && hasReview('b')); // anything else also gets room
+  localStorage.removeItem('settings');
   room = 0;
   localStorage.removeItem('review1:a');
   localStorage.removeItem('review1:b');

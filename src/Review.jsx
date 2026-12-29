@@ -17,6 +17,8 @@ import { playMove } from './sound.js';
 import { loadReview, saveReview } from './store.js';
 
 export default function Review({ chess, pgn, side, url, share, start = 0 }) {
+  const settings = useSettings();
+  const { simple } = settings; // beginner mode
   const moves = useMemo(() => chess.history({ verbose: true }), [chess]);
   const headers = useMemo(() => chess.getHeaders(), [chess]);
   const [ply, setPly] = useState(() => Math.min(start, moves.length)); // number of moves played on the board
@@ -25,6 +27,7 @@ export default function Review({ chess, pgn, side, url, share, start = 0 }) {
   const [progress, setProgress] = useState(0);
   const id = url ?? moves[0].before + moves.map((m) => m.lan).join(' ');
   const [evals, setEvals] = useState(() => loadReview(id, moves.length + 1));
+  const [deep, setDeep] = useState(() => settings.deep); // how the next analysis runs
   const [retry, setRetry] = useState(null); // { i, status, san?, fen? } while re-solving moves[i]
   const [trail, setTrail] = useState(null); // the player's own moves from this position, or null
   const [extra, setExtra] = useState({}); // engine results for positions outside the game, by FEN
@@ -33,7 +36,7 @@ export default function Review({ chess, pgn, side, url, share, start = 0 }) {
   useEffect(() => {
     if (evals) return;
     const ctl = new AbortController();
-    analyseGame(chess, setProgress, ctl.signal)
+    analyseGame(chess, setProgress, ctl.signal, deep ? 'deep' : 'normal')
       .then((r) => {
         if (ctl.signal.aborted) return;
         saveReview(id, r);
@@ -41,11 +44,9 @@ export default function Review({ chess, pgn, side, url, share, start = 0 }) {
       })
       .catch((e) => !ctl.signal.aborted && setError(e.message));
     return () => ctl.abort();
-  }, [chess, id, evals]);
+  }, [chess, id, evals, deep]);
 
   const review = useMemo(() => evals && reviewGame(moves, evals), [moves, evals]);
-  const settings = useSettings();
-  const { simple } = settings; // beginner mode
   const say = (san) => (simple ? moveInWords(san) : san);
   // Reviewed games feed the training pages. Pasted games only when asked: we can't tell who the player is.
   const [saved, setSaved] = useState(null);
@@ -202,7 +203,7 @@ export default function Review({ chess, pgn, side, url, share, start = 0 }) {
           <div className="card">
             <label htmlFor="progress">Analysing the game… {Math.round(progress * 100)}%</label>
             <progress id="progress" value={progress} />
-            <p className="odds">This usually takes under a minute. You can step through the moves while you wait.</p>
+            <p className="odds">{deep ? 'A deep analysis can take a few minutes.' : 'This usually takes under a minute.'} You can step through the moves while you wait.</p>
           </div>
         )}
 
@@ -259,6 +260,7 @@ export default function Review({ chess, pgn, side, url, share, start = 0 }) {
               </>
             )}
             <div className="actions">
+              {!item && !evals[0].deep && <button onClick={() => { go(0); setProgress(0); setDeep(true); setEvals(null); }}>Analyse deeper</button>}
               {key !== null && !(simple && !item) && <button className={item ? 'primary' : undefined} onClick={() => go(key)}>{item ? 'Next key moment' : 'Jump to first key moment'}</button>}
               {item && isBad(item.cls) && <button onClick={() => startRetry(ply - 1)}>Try it yourself</button>}
               {item && <button onClick={() => { setPreview(null); setTrail([]); }}>Explore from here</button>}

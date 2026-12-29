@@ -20,6 +20,12 @@ export default function Settings() {
             {Object.entries(BOARDS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
           </select>
         </label>
+        <label>Analysis
+          <select value={s.deep ? 'deep' : 'normal'} onChange={(e) => set({ deep: e.target.value === 'deep' })}>
+            <option value="normal">Normal</option>
+            <option value="deep">Deep (slower)</option>
+          </select>
+        </label>
         <label className="check"><input type="checkbox" checked={s.sound} onChange={(e) => { set({ sound: e.target.checked }); playMove('Nf3+'); }} /> Move sounds</label>
         <label className="check"><input type="checkbox" checked={s.simple} onChange={(e) => set({ simple: e.target.checked })} /> Beginner mode</label>
       </div>

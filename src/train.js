@@ -2,6 +2,7 @@
 import { Chess } from 'chess.js';
 import { explain } from './analysis.js';
 import { storage } from './storage.js';
+import { save } from './store.js';
 
 const WAIT = [1, 3, 7, 16, 35]; // days until a position comes back, by times solved in a row
 const MAX_CARDS = 300;
@@ -11,9 +12,7 @@ const SERIOUS = ['mistake', 'miss', 'blunder'];
 const read = (key) => {
   try { return JSON.parse(storage.getItem(key)) ?? {}; } catch { return {}; }
 };
-const write = (key, value) => {
-  try { storage.setItem(key, JSON.stringify(value)); return true; } catch { return false; } // storage is full or blocked
-};
+const write = (key, value) => save(key, JSON.stringify(value));
 // Keeps the newest entries of an object (they are stored in the order they were added).
 const newest = (all, max) => Object.fromEntries(Object.entries(all).slice(-max));
 
@@ -23,12 +22,14 @@ const me = () => (storage.getItem('username') ?? '').toLowerCase();
 // Saves up to three costly mistakes of `side` from a finished review. Returns how many were new.
 export function saveMistakes({ id, user, side, moves, evals, items, route }) {
   const cards = read('cards');
+  const room = 3 - Object.entries(cards).filter(([k, c]) => k.startsWith(`${id}#`) && c.user === user).length;
+  if (room <= 0) return 0; // already saved: explaining every mistake again would be slow
   const worst = items.map((x, i) => ({ ...x, i }))
     .filter((x) => SERIOUS.includes(x.cls) && moves[x.i].color === side[0] && !cards[`${id}#${x.i}`])
     .map((x) => ({ ...x, ...explain(moves, evals, items, x.i) }))
     // Mistakes with a clear idea behind them teach more than quiet slips.
     .sort((a, b) => !!b.idea - !!a.idea || b.loss - a.loss)
-    .slice(0, Math.max(0, 3 - Object.keys(cards).filter((k) => k.startsWith(`${id}#`)).length));
+    .slice(0, room);
   for (const { i, loss, best, theme, idea } of worst) {
     const { score, lines } = evals[i];
     cards[`${id}#${i}`] = {
@@ -44,6 +45,8 @@ export function saveMistakes({ id, user, side, moves, evals, items, route }) {
 export function recordGame({ id, side, moves, evals, items, accuracy, headers, route }) {
   const user = (headers[side === 'white' ? 'White' : 'Black'] ?? '').toLowerCase();
   saveMistakes({ id, user, side, moves, evals, items, route });
+  // Opening a friend's link to a game you both played must not replace your own entry.
+  if (read('log')[id]?.user === me() && user !== me()) return;
   const count = (...cls) => items.filter((x, i) => moves[i].color === side[0] && cls.includes(x.cls)).length;
   const won = { '1-0': 'white', '0-1': 'black' }[headers.Result];
   write('log', newest({

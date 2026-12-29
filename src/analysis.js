@@ -97,8 +97,13 @@ const captureGain = (m) =>
 
 // The most profitable immediate capture for the side to move, or null.
 function bestCapture(fen) {
+  const chess = new Chess(fen);
+  const me = chess.turn();
+  // Listing every legal move is slow, so only pieces that attack something are asked for theirs.
+  const from = new Set(pieces(chess, other(me)).flatMap((p) => chess.attackers(p.square, me)));
+  if (fen.split(' ')[3] !== '-') pieces(chess, me).forEach((p) => p.type === 'p' && from.add(p.square)); // en passant
   let best = null;
-  for (const move of new Chess(fen).moves({ verbose: true })) {
+  for (const move of SQUARES.filter((s) => from.has(s)).flatMap((square) => chess.moves({ square, verbose: true }))) {
     if (!move.captured) continue;
     const gain = captureGain(move);
     if (gain > 0 && gain > (best?.gain ?? 0)) best = { move, gain };

@@ -6,13 +6,23 @@ self.addEventListener('activate', (e) => e.waitUntil(
   caches.keys().then((keys) => Promise.all(keys.filter((k) => k.startsWith('postgame-') && k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()),
 ));
 
+// Built files carry a code in their name ("index-C6NM8MdX.css"). A new one replaces the old one.
+const family = (url) => url.replace(/-[\w-]{8}(\.\w+)$/, '$1');
+async function store(request, res) {
+  const cache = await caches.open(CACHE);
+  await cache.put(request, res);
+  if (!request.url.includes('/assets/')) return;
+  const old = (await cache.keys()).filter((k) => k.url !== request.url && family(k.url) === family(request.url));
+  await Promise.all(old.map((k) => cache.delete(k)));
+}
+
 // Fetches by address: handing on the browser's own page request left a blank page in Chrome
 // when the browser had just been started.
 async function fromNetwork(e) {
   const res = await fetch(e.request.url);
   if (res.ok) {
     const copy = res.clone();
-    e.waitUntil(caches.open(CACHE).then((cache) => cache.put(e.request, copy)));
+    e.waitUntil(store(e.request, copy));
   }
   return res;
 }

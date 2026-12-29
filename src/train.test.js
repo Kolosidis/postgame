@@ -34,6 +34,8 @@ test('a mistake is saved, comes back later each time, and is learned in the end'
   recordGame(game); // a second time adds nothing
   assert.deepEqual(dueCards().map((c) => [c.move.san, c.best.san, c.idea, c.route]), [['Ke7', 'Nc6', 'mate', '#/game/4']]);
   assert.deepEqual([gameLog().length, gameLog()[0].result, gameLog()[0].serious], [1, 'Lost', 1]);
+  recordGame({ ...game, side: 'white' }); // Ann's link to the same game leaves Bob's entry alone
+  assert.deepEqual([gameLog().length, gameLog()[0].side], [1, 'black']);
   const { id } = dueCards()[0];
   const waits = [true, true, false, true, true, true, true, true].map((right) => { answerCard(id, right); return JSON.parse(kept.cards)[id].due - today(); });
   assert.deepEqual(waits, [1, 3, 1, 1, 3, 7, 16, 35]);

@@ -8,6 +8,7 @@ import Retry, { judge, MoveInput } from './Retry.jsx';
 import { saveSettings, useSettings } from './settings.js';
 import { playMove } from './sound.js';
 import { answerCard, cardStats, dueCards, finish, finished, gameLog, openPosition, solution } from './train.js';
+import { moveInWords } from './words.js';
 
 const DAILY = 5;
 const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
@@ -204,6 +205,7 @@ function Basic({ lesson }) {
 }
 
 function Puzzle({ puzzle, n, of, onNext }) {
+  const { simple } = useSettings();
   const { start, moves } = useMemo(() => solution(puzzle), [puzzle]);
   const [at, setAt] = useState(0); // moves played, replies included
   const [misses, setMisses] = useState(0);
@@ -234,7 +236,7 @@ function Puzzle({ puzzle, n, of, onNext }) {
         <div className="card coach" aria-live="polite">
           <h2>{step ? `Find the best move for ${side === 'white' ? 'White' : 'Black'}` : 'Solved'} <small>Puzzle {n} of {of}</small></h2>
           {!step ? <p>{puzzle.text}</p>
-            : misses ? <p>There is something better. {misses === 1 ? `Hint: move the piece on ${step.from}.` : `Play ${step.san}, shown by the arrow.`}</p>
+            : misses ? <p>There is something better. {misses === 1 ? `Hint: move the piece on ${step.from}.` : `Play ${simple ? moveInWords(step.san) : step.san}, shown by the arrow.`}</p>
               : <p>{at ? 'Right. Now finish it.' : 'Drag a piece, or tap it and then its square.'}</p>}
           {turn && <MoveInput fen={step.before} label="Type a move" onMove={onMove} />}
           {!step && <div className="actions"><button className="primary" onClick={onNext}>{n < of ? 'Next puzzle' : 'Finish'}</button></div>}
@@ -256,6 +258,8 @@ function Endgame({ game }) {
   const [hint, setHint] = useState(null);
   const ctl = useRef(null);
   useEffect(() => () => ctl.current?.abort(), []);
+  // One question to the engine at a time, so a late hint never lands on a newer position.
+  const begin = () => { ctl.current?.abort(); return (ctl.current = new AbortController()).signal; };
   const color = game.fen.split(' ')[1];
   const last = line.at(-1);
   const fen = last?.after ?? game.fen;
@@ -290,7 +294,7 @@ function Endgame({ game }) {
     setLine(now);
     setHint(null);
     setState('wait');
-    const { signal } = (ctl.current = new AbortController());
+    const signal = begin();
     try {
       const chess = new Chess(m.after);
       const [r] = await Promise.all([evaluatePosition(chess, signal), new Promise((done) => setTimeout(done, 500))]);
@@ -314,7 +318,7 @@ function Endgame({ game }) {
   }
   function restart() { ctl.current?.abort(); setLine([]); setHint(null); setState('play'); }
   async function help() {
-    const { signal } = (ctl.current = new AbortController());
+    const signal = begin();
     try {
       const r = await evaluatePosition(new Chess(fen), signal);
       if (!signal.aborted) setHint(r.lines[0].pv[0]);

@@ -11,7 +11,7 @@ import Review from './Review.jsx';
 import { gameRoute, parseRoute, pgnRoute } from './route.js';
 import Settings from './Settings.jsx';
 import { storage } from './storage.js';
-import { hasReview } from './store.js';
+import { hasReview, save } from './store.js';
 
 const monthName = (m) => new Date(`${m.replace('/', '-')}-15`).toLocaleDateString('en', { month: 'short', year: 'numeric' });
 
@@ -38,6 +38,7 @@ export default function App() {
   const [month, setMonth] = useState('');
   const [games, setGames] = useState(null);
   const [error, setError] = useState('');
+  const [badLink, setBadLink] = useState(''); // kept apart: looking up the player clears `error`
   const [busy, setBusy] = useState(!!name); // a remembered player is looked up at once
   const [game, setGame] = useState(null); // { chess, pgn, side, url, share, start }
   const [learn, setLearn] = useState(null); // null: not in the openings; '' the list; else a lesson
@@ -56,6 +57,7 @@ export default function App() {
     const turn = ++visit.current;
     const route = parseRoute(location.hash);
     setLoading(false);
+    setBadLink('');
     setLearn(route?.openings ?? null);
     setTrain(route?.train ?? null);
     if (route?.openings !== undefined || route?.train !== undefined) {
@@ -65,19 +67,22 @@ export default function App() {
     }
     if (!route) {
       setGame(null);
-      if (location.hash.length > 2) setError('That link is not complete. Ask for it again, or find the game below.');
+      if (location.hash.length > 2) setBadLink('That link is not complete. Ask for it again, or find the game below.');
       return;
     }
-    if (route.pgn) return show(route.pgn, 'white', undefined, route.ply);
     setGame(null);
+    if (route.pgn) {
+      if (!show(route.pgn, 'white', undefined, route.ply)) setBadLink('The game in that link could not be read.');
+      return;
+    }
     setLoading(true);
     try {
       const found = (await fetchGames(route.user, route.month)).find((g) => g.url.endsWith(`/${route.id}`));
       if (turn !== visit.current) return;
       if (found) openGame(found, route.user, route.ply);
-      else setError('The game in that link could not be found on Chess.com.');
+      else setBadLink('The game in that link could not be found on Chess.com.');
     } catch (err) {
-      if (turn === visit.current) setError(err.message);
+      if (turn === visit.current) setBadLink(err.message);
     }
     if (turn === visit.current) setLoading(false);
   }
@@ -105,7 +110,7 @@ export default function App() {
     setBusy(true);
     try {
       const months = await fetchMonths(user);
-      storage.setItem('username', user);
+      save('username', user);
       if (!months.length) setError(`${user} has not finished any games on Chess.com yet.`);
       else {
         setPlayer({ user, months });
@@ -166,8 +171,11 @@ export default function App() {
       if (!parseRoute(location.hash)) history.pushState('review', '', route);
       setGame({ chess, pgn, side, url, share: route, start });
       setError('');
+      setBadLink('');
+      return true;
     } catch {
       setError('That game could not be read. Paste the full PGN of a standard chess game.');
+      return false;
     }
   }
 
@@ -175,6 +183,7 @@ export default function App() {
 
   // With a player on screen their games come first and the forms fold away.
   const known = player || busy;
+  const problem = badLink || error;
   const due = away ? 0 : dueCards().length;
   const list = games?.filter((g) => !only || viewFrom(g, player.user).result === only);
   const search = (
@@ -216,7 +225,7 @@ export default function App() {
             {known ? (
               <>
                 <h1>{player ? `${player.user}’s games` : 'Finding games…'}</h1>
-                {error && <p className="error" role="alert">{error}</p>}
+                {problem && <p className="error" role="alert">{problem}</p>}
                 {player && due > 0 && <p className="learn">{due === 1 ? 'One position' : `${due} positions`} from your own games {due === 1 ? 'is' : 'are'} ready to practise. <a href="#/train/practice">Practise now</a></p>}
                 <details key={player?.user}>
                   <summary>Another player, or paste a PGN</summary>
@@ -229,7 +238,7 @@ export default function App() {
                 <h1>Review your chess games for free</h1>
                 <p className="lead">Enter a Chess.com username, pick a game, and see which moves went wrong, what to play instead, and why.</p>
                 {search}
-                {error && <p className="error" role="alert">{error}</p>}
+                {problem && <p className="error" role="alert">{problem}</p>}
                 <details>
                   <summary>Or paste a PGN</summary>
                   {paste}
