@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Chessboard } from 'react-chessboard';
 import { Chess } from 'chess.js';
-import { CLASSES, explain, isBad, parseClocks, reviewGame } from './analysis.js';
+import { CLASSES, explain, isBad, NAME, parseClocks, reviewGame } from './analysis.js';
 import { analyseGame, evaluatePosition } from './engine.js';
 import Explore from './Explore.jsx';
 import Retry, { judge } from './Retry.jsx';
@@ -54,7 +54,7 @@ export default function Review({ chess, pgn, side, url, share, start = 0 }) {
 
   useEffect(() => {
     const onKey = (e) => {
-      if (e.target.closest('input') || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.target.closest('input, select, textarea') || e.ctrlKey || e.metaKey || e.altKey) return;
       const target = { ArrowLeft: ply - 1, ArrowRight: ply + 1, Home: 0, End: moves.length }[e.key];
       if (target === undefined) return;
       e.preventDefault();
@@ -175,11 +175,30 @@ export default function Review({ chess, pgn, side, url, share, start = 0 }) {
   }, [position]);
   const arrows = !retry && !preview && !trail && item && !item.isBest && item.cls !== 'book'
     ? [{ startSquare: item.best.slice(0, 2), endSquare: item.best.slice(2, 4), color: COLORS.best }] : [];
+  // The board library leaves pieces unnamed and puts all 32 in the Tab order. Name them for screen
+  // readers and skip them with Tab: typing a move is the keyboard way to play.
+  const board = useRef(null);
+  useEffect(() => {
+    const label = () => board.current.querySelectorAll('[role=button]').forEach((el) => {
+      const code = el.querySelector('[data-piece]')?.dataset.piece ?? el.dataset.piece;
+      const square = el.closest('[data-square]')?.dataset.square;
+      if (!code || !square) return;
+      const name = `${code[0] === 'w' ? 'White' : 'Black'} ${NAME[code[1].toLowerCase()]} on ${square}`;
+      if (el.ariaLabel !== name) el.ariaLabel = name;
+      if (el.tabIndex !== -1) el.tabIndex = -1;
+    });
+    label();
+    const watch = new MutationObserver(label);
+    watch.observe(board.current, { childList: true, subtree: true });
+    return () => watch.disconnect();
+  }, []);
+
   const top = orientation === 'white' ? 'b' : 'w';
   const score = (trail ? known(here) : evals?.[ply])?.score;
 
   return (
     <main className="review">
+      <h1 className="unseen">{headers.White ?? 'White'} against {headers.Black ?? 'Black'}</h1>
       <section className="boardcol">
         <Player color={top} headers={headers} review={review} />
         <div className="boardrow">
@@ -187,7 +206,7 @@ export default function Review({ chess, pgn, side, url, share, start = 0 }) {
             style={{ transform: orientation === 'black' ? 'rotate(180deg)' : undefined }}>
             <div style={{ height: `${score?.win ?? 50}%` }} />
           </div>
-          <div className="board">
+          <div className="board" ref={board}>
             <Chessboard options={{
               id: 'review',
               position,

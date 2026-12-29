@@ -4,6 +4,8 @@ Free chess game review. Enter a Chess.com username, pick a game, and get move ra
 
 Visitors can also practise their mistakes, explore any position, find patterns across recent games, and share a link to a position. Reviews and settings stay in their browser. The site can be installed as an app and opens offline.
 
+See [GUIDE.md](GUIDE.md) for how to use every feature.
+
     npm install
     npm run dev      # develop
     npm test         # check the analysis logic

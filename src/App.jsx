@@ -7,6 +7,7 @@ import { openingName } from './patterns.js';
 import Review, { Badge, BOARD } from './Review.jsx';
 import { gameRoute, parseRoute, pgnRoute } from './route.js';
 import Settings from './Settings.jsx';
+import { storage } from './storage.js';
 import { hasReview } from './store.js';
 
 const monthName = (m) => new Date(`${m.replace('/', '-')}-15`).toLocaleDateString('en', { month: 'long', year: 'numeric' });
@@ -29,7 +30,7 @@ function parsePgn(pgn) {
 }
 
 export default function App() {
-  const [name, setName] = useState(() => localStorage.getItem('username') ?? '');
+  const [name, setName] = useState(() => storage.getItem('username') ?? '');
   const [player, setPlayer] = useState(null); // { user, months }
   const [month, setMonth] = useState('');
   const [games, setGames] = useState(null);
@@ -97,7 +98,7 @@ export default function App() {
     setBusy(true);
     try {
       const months = await fetchMonths(user);
-      localStorage.setItem('username', user);
+      storage.setItem('username', user);
       if (!months.length) setError(`${user} has not finished any games on Chess.com yet.`);
       else {
         setPlayer({ user, months });

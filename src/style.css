@@ -12,6 +12,8 @@
 [data-board=wood] { --sq-dark: #a9774e; --sq-light: #ecd8b6; --sq-note: #84562f; }
 [data-board=green] { --sq-dark: #5f8a5a; --sq-light: #e9ecd2; --sq-note: #466c42; }
 [data-board=contrast] { --sq-dark: #6b6b6b; --sq-light: #ffffff; --sq-note: #4a4a4a; }
+/* Read by screen readers only. */
+.unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 [hidden] { display: none !important; }
 * { box-sizing: border-box; }
 body { margin: 0; }

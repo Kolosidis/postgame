@@ -3,7 +3,7 @@ import { Chess, SQUARES } from 'chess.js';
 import { isBook } from './book.js';
 
 const VALUE = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
-const NAME = { p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen', k: 'king' };
+export const NAME = { p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen', k: 'king' };
 const SIDE = { w: 'White', b: 'Black' };
 const other = (c) => (c === 'w' ? 'b' : 'w');
 

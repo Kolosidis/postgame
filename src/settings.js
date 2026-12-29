@@ -1,10 +1,12 @@
+import { storage } from './storage.js';
+
 const DEFAULTS = { theme: 'auto', board: 'slate', sound: true };
 
 export const BOARDS = { slate: 'Slate', wood: 'Wood', green: 'Green', contrast: 'High contrast' };
 
 export function settings() {
   try {
-    return { ...DEFAULTS, ...JSON.parse(localStorage.getItem('settings')) };
+    return { ...DEFAULTS, ...JSON.parse(storage.getItem('settings')) };
   } catch {
     return DEFAULTS;
   }
@@ -17,6 +19,6 @@ export function applySettings(s = settings()) {
 }
 
 export function saveSettings(s) {
-  localStorage.setItem('settings', JSON.stringify(s));
+  storage.setItem('settings', JSON.stringify(s));
   applySettings(s);
 }
