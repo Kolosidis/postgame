@@ -146,6 +146,90 @@ function forkTargets(fen, square) {
   return hits.length >= 2 && exchange(chess, square, enemy) === 0 ? hits : [];
 }
 
+// Kings count as priceless when comparing targets.
+const weight = (p) => (p.type === 'k' ? 100 : VALUE[p.type]);
+const pieces = (chess, color) => chess.board().flat().filter((p) => p?.color === color);
+const DIRS = { b: [[1, 1], [1, -1], [-1, 1], [-1, -1]], r: [[1, 0], [-1, 0], [0, 1], [0, -1]] };
+DIRS.q = [...DIRS.b, ...DIRS.r];
+
+// The first two pieces met in each direction a bishop, rook or queen looks.
+function sightLines(chess, square) {
+  const piece = chess.get(square);
+  return (DIRS[piece?.type] ?? []).map(([df, dr]) => {
+    const met = [];
+    for (let f = square.charCodeAt(0) + df, k = +square[1] + dr; f >= 97 && f <= 104 && k >= 1 && k <= 8 && met.length < 2; f += df, k += dr) {
+      const p = chess.get(String.fromCharCode(f) + k);
+      if (p) met.push({ ...p, square: String.fromCharCode(f) + k });
+    }
+    return met;
+  });
+}
+
+// A pin or skewer by the piece on `square`: { kind, front, back }, or null.
+function lineTactic(chess, square) {
+  const piece = chess.get(square);
+  for (const [front, back] of sightLines(chess, square)) {
+    if (!back || front.color === piece.color || back.color === piece.color || front.type === 'p') continue;
+    if (weight(back) > weight(front) && weight(back) > weight(piece)) return { kind: 'pin', front, back };
+    if (weight(front) > weight(back) && weight(front) > weight(piece) && VALUE[back.type] >= 3) return { kind: 'skewer', front, back };
+  }
+  return null;
+}
+
+// Tactics a move creates, as [phrase for "It …", phrase for "It allows X, …"].
+function tactics(move) {
+  const { color, to, from } = move;
+  const enemy = other(color);
+  const chess = new Chess(move.after);
+  const old = new Chess(move.before);
+  const out = [];
+  const add = (does, doing) => out.push([does, doing]);
+  if (exchange(new Chess(move.after), to, enemy) === 0) {
+    const t = lineTactic(chess, to);
+    const had = lineTactic(old, from);
+    if (t && !(had && had.front.square === t.front.square && had.back.square === t.back.square)) {
+      const [a, b] = [on(t.front.type, t.front.square), t.back.type === 'k' ? 'king' : on(t.back.type, t.back.square)];
+      if (t.kind === 'pin') add(`pins the ${a} to the ${b}`, `pinning the ${a} to the ${b}`);
+      else add(`skewers the ${t.front.type === 'k' ? 'king' : a}, with the ${b} behind it`, `skewering the ${t.front.type === 'k' ? 'king' : a} and the ${b}`);
+    }
+    // Attacked, and every square it can go to loses material too.
+    const passed = passTurn(move.after);
+    const prey = passed && bestCapture(passed);
+    if (prey && prey.gain >= 2 && prey.move.captured !== 'p') {
+      const square = prey.move.to;
+      const escapes = chess.moves({ square, verbose: true });
+      if (escapes.every((m) => exchange(new Chess(m.after), m.to, color) - (m.captured ? VALUE[m.captured] : 0) >= 1)) {
+        add(`traps the ${on(prey.move.captured, square)}, which is attacked and has no safe square`, `trapping the ${on(prey.move.captured, square)}`);
+      }
+    }
+  }
+  for (const s of pieces(chess, color)) {
+    if (!'brq'.includes(s.type) || s.square === to) continue;
+    const hit = pieces(chess, enemy).find((e) => e.type !== 'p' &&
+      chess.attackers(e.square, color).includes(s.square) && !old.attackers(e.square, color).includes(s.square) &&
+      e.square !== to && (weight(e) > weight(s) || !chess.attackers(e.square, enemy).length));
+    if (hit) add(`uncovers an attack from the ${on(s.type, s.square)} on the ${on(hit.type, hit.square)}`, `uncovering an attack from the ${on(s.type, s.square)} on the ${on(hit.type, hit.square)}`);
+  }
+  return out;
+}
+
+// Doubled files and isolated pawns for one side.
+function pawnFaults(fen, color) {
+  const files = pieces(new Chess(fen), color).filter((p) => p.type === 'p').map((p) => p.square[0]);
+  const near = (f, d) => files.includes(String.fromCharCode(f.charCodeAt(0) + d));
+  return {
+    doubled: [...new Set(files.filter((f, i) => files.indexOf(f) !== i))],
+    isolated: [...new Set(files.filter((f) => !near(f, -1) && !near(f, 1)))],
+  };
+}
+// New weaknesses `color` gets from a move, as a phrase, or null.
+function newPawnFault(move, color) {
+  const [a, b] = [pawnFaults(move.before, color), pawnFaults(move.after, color)];
+  const doubled = b.doubled.find((f) => !a.doubled.includes(f));
+  const isolated = b.isolated.find((f) => !a.isolated.includes(f));
+  return doubled ? `doubled pawns on the ${doubled}-file` : isolated ? `an isolated pawn on the ${isolated}-file` : null;
+}
+
 const on = (type, square) => `${NAME[type]} on ${square}`;
 const worth = (n) =>
   ({ 1: 'a pawn', 2: "two pawns' worth of material", 3: "a minor piece's worth of material", 5: "a rook's worth of material", 9: "a queen's worth of material" })[n] ??
@@ -288,6 +372,8 @@ function merits(fen, pv, score, prev, avoided) {
   if (fork.length) out.push(`The ${NAME[chess.get(to).type]} attacks the ${list(fork.map((p) => on(p.type, p.square)))} at the same time.`);
   else if (chess.inCheck()) out.push('It comes with check, so the opponent has to respond to it.');
 
+  for (const [does] of tactics(move)) out.push(`It ${does}.`);
+
   const danger = threatIn(fen);
   if (danger && !recapture && (bestCapture(move.after)?.gain ?? 0) < danger.gain) {
     const { captured, to: sq } = danger.move;
@@ -327,8 +413,56 @@ function merits(fen, pv, score, prev, avoided) {
       const [was, now] = [scope(fen, from), scope(move.after, to)];
       if (now - was >= 3) out.push(`It makes the ${NAME[piece]} more active: it now covers ${now} squares instead of ${was}.`);
     }
+    if (!out.length) out.push(...quietIdeas(move, pv));
   }
   return out.slice(0, 3);
+}
+
+// Small positional points, most telling first.
+function quietIdeas(move, pv) {
+  const { color, piece, from, to, before, after } = move;
+  const enemy = other(color);
+  const old = new Chess(before);
+  const now = new Chess(after);
+  const out = [];
+  const home = color === 'w' ? '1' : '8';
+  const queens = /q/.test(after) && /Q/.test(after);
+
+  const guarded = pieces(now, color).find((p) => p.type !== 'k' && p.square !== to &&
+    now.attackers(p.square, color).includes(to) && !old.attackers(p.square, color).includes(from) &&
+    old.attackers(p.square, enemy).length >= Math.max(1, old.attackers(p.square, color).length));
+  if (guarded) out.push(`It adds protection to the ${on(guarded.type, guarded.square)}, which is under attack.`);
+
+  const fault = move.captured && newPawnFault(move, enemy);
+  if (fault) out.push(`It leaves ${SIDE[enemy]} with ${fault}.`);
+
+  const rook = piece === 'r' && pieces(now, color).find((p) => p.type === 'r' && p.square !== to && p.square[0] === to[0] && now.attackers(p.square, color).includes(to));
+  if (rook) out.push(`It doubles the rooks on the ${to[0]}-file.`);
+  const rooks = pieces(now, color).filter((p) => p.type === 'r').map((p) => p.square);
+  if (rooks.length === 2 && piece !== 'r' && now.attackers(rooks[0], color).includes(rooks[1]) && !old.attackers(rooks[0], color).includes(rooks[1])) out.push('It connects the rooks.');
+
+  const rights = after.split(' ')[2];
+  for (const [flag, files] of [[color === 'w' ? 'K' : 'k', 'fg'], [color === 'w' ? 'Q' : 'q', 'bcd']]) {
+    if (from[1] === home && files.includes(from[0]) && rights.includes(flag) && [...files].every((f) => !now.get(f + home))) out.push('It clears the way to castle.');
+  }
+
+  if (piece === 'p') {
+    const freed = pieces(now, color).filter((p) => 'bqr'.includes(p.type)).map((p) => ({ ...p, more: scope(after, p.square) - scope(before, p.square) })).sort((a, b) => b.more - a.more)[0];
+    if (freed?.more >= 2) out.push(`It opens a path for the ${on(freed.type, freed.square)}.`);
+    // Squares in our own half that the pawn now takes away from an enemy piece.
+    for (const e of pieces(now, enemy).filter((p) => 'nbqr'.includes(p.type))) {
+      const square = SQUARES.find((q) => !now.get(q) && (color === 'w' ? +q[1] <= 5 : +q[1] >= 4) &&
+        now.attackers(q, color).includes(to) && old.attackers(q, color).length === 0 && old.attackers(q, enemy).includes(e.square));
+      if (square) { out.push(`It keeps the ${on(e.type, e.square)} out of ${square}.`); break; }
+    }
+  }
+  if (piece === 'k' && queens && from[1] === home && to[1] === home && 'abgh'.includes(to[0]) && !/[kq]/i.test(rights.replace(color === 'w' ? /[kq]/g : /[KQ]/g, ''))) out.push('It moves the king to a safer square before the position opens up.');
+  if ('nbrq'.includes(piece) && pv[2]?.startsWith(to)) out.push(`The ${NAME[piece]} is on its way to ${pv[2].slice(2, 4)} in the engine's line.`);
+  const middle = (q) => Math.abs(q.charCodeAt(0) - 100.5) + Math.abs(+q[1] - 4.5);
+  if (piece === 'n' && middle(to) < middle(from)) out.push('It brings the knight closer to the centre.');
+  const king = pieces(now, color).find((p) => p.type === 'k').square;
+  if (piece === 'p' && !out.length && Math.abs(king.charCodeAt(0) - from.charCodeAt(0)) <= 1 && Math.abs(+king[1] - +from[1]) <= 1) out.push('It gives the king more room.');
+  return out.slice(0, 2);
 }
 
 function isPassed(chess, square, color) {
@@ -337,22 +471,37 @@ function isPassed(chess, square, color) {
   return !chess.board().flat().some((p) => p?.type === 'p' && p.color !== color && Math.abs(p.square.charCodeAt(0) - file) <= 1 && ahead(+p.square[1]));
 }
 
-// What goes wrong after a weak move.
+// The kinds of mistake the patterns page groups by.
+export const THEMES = {
+  hanging: { label: 'Leaving pieces unprotected', tip: 'Before you let go of a piece, check that every one of your pieces is still protected.' },
+  tactics: { label: 'Allowing tactics', tip: 'Before each move, look at every check, capture and double attack your opponent would have next.' },
+  missed: { label: 'Missing chances', tip: 'When your opponent moves, ask what it left unprotected. Look at your checks and captures first.' },
+  mate: { label: 'Allowing checkmate', tip: 'When enemy pieces come near your king, look for their checks before continuing your own plan.' },
+  king: { label: 'Weakening your king', tip: 'Castle early and keep the pawns in front of your king where they are unless you must move them.' },
+  opening: { label: 'Slow development', tip: 'In the first ten moves, bring out a new piece each time instead of moving the same one twice.' },
+  structure: { label: 'Damaging your pawns', tip: 'Before a pawn trade, check whether it leaves you with doubled or isolated pawns.' },
+  passive: { label: 'Passive pieces', tip: 'When nothing is urgent, find your least active piece and give it a better square.' },
+  plan: { label: 'Positional slips', tip: 'Compare your move with the suggested one and look at which squares and pieces it improves.' },
+};
+
+// What goes wrong after a weak move: { out: sentences, theme: key of THEMES }.
 function problems(move, before, after) {
   const { color } = move;
   const me = SIDE[color];
   const foe = SIDE[other(color)];
   const out = [];
-  if (matesFor(before.score, color) && !matesFor(after.score, color)) out.push(`${me} had a forced checkmate in ${Math.abs(before.score.mate)} and this lets it go.`);
+  let theme = null;
+  const add = (kind, text) => { theme ??= kind; out.push(text); };
+  if (matesFor(before.score, color) && !matesFor(after.score, color)) add('missed', `${me} had a forced checkmate in ${Math.abs(before.score.mate)} and this lets it go.`);
   if (!after.lines.length) {
-    out.push(after.score.mate === 0 ? 'It ends the game.' : 'It lets the game end in a draw.');
-    return out;
+    add('missed', after.score.mate === 0 ? 'It ends the game.' : 'It lets the game end in a draw.');
+    return { out, theme };
   }
   const replyPv = after.lines[0].pv;
   const reply = play(move.after, replyPv[0]).move;
   if (matesFor(after.score, other(color))) {
-    out.push(`It allows a forced checkmate in ${Math.abs(after.score.mate)}, starting with ${reply.san}.`);
-    return out;
+    add('mate', `It allows a forced checkmate in ${Math.abs(after.score.mate)}, starting with ${reply.san}.`);
+    return { out, theme };
   }
 
   const taken = move.captured ? VALUE[move.captured] : 0;
@@ -361,19 +510,31 @@ function problems(move, before, after) {
   if (reply.captured && captureGain(reply) - taken >= 1 && swing < 0) {
     const target = on(reply.captured, reply.to);
     const wasThreat = threatIn(move.before);
-    if (reply.to === move.to) out.push(`It puts the ${target} where it can be taken: ${reply.san} wins material.`);
-    else if (wasThreat?.move.to === reply.to) out.push(`It ignores the threat to the ${target}, and ${foe} can play ${reply.san}.`);
-    else out.push(`It leaves the ${target} without enough protection, and ${foe} can play ${reply.san}.`);
+    if (reply.to === move.to) add('hanging', `It puts the ${target} where it can be taken: ${reply.san} wins material.`);
+    else if (wasThreat?.move.to === reply.to) add('hanging', `It ignores the threat to the ${target}, and ${foe} can play ${reply.san}.`);
+    else add('hanging', `It leaves the ${target} without enough protection, and ${foe} can play ${reply.san}.`);
   }
   const fork = forkTargets(reply.after, reply.to);
-  if (fork.length) out.push(`It allows ${reply.san}, hitting the ${list(fork.map((p) => on(p.type, p.square)))} at once.`);
-  if (swing < 0 && !out.length) out.push(`It loses ${worth(-swing)} by force, starting with ${reply.san}.`);
-  if (bestSwing > 0 && bestSwing > swing) out.push(`It passes up ${worth(bestSwing - swing)} compared with the better move.`);
+  if (fork.length) add('tactics', `It allows ${reply.san}, hitting the ${list(fork.map((p) => on(p.type, p.square)))} at once.`);
+  for (const [, doing] of tactics(reply)) add('tactics', `It allows ${reply.san}, ${doing}.`);
+  if (swing < 0 && !out.length) add('tactics', `It loses ${worth(-swing)} by force, starting with ${reply.san}.`);
+  if (bestSwing > 0 && bestSwing > swing) add('missed', `It passes up ${worth(bestSwing - swing)} compared with the better move.`);
 
   const rights = (fen) => [...fen.split(' ')[2]].some((c) => (color === 'w' ? 'KQ' : 'kq').includes(c));
-  if (rights(move.before) && !rights(move.after) && !move.san.startsWith('O-O')) out.push(`${me} can no longer castle.`);
+  if (rights(move.before) && !rights(move.after) && !move.san.startsWith('O-O')) add('king', `${me} can no longer castle.`);
 
   if (!out.length) {
+    const board = new Chess(move.after);
+    const king = pieces(board, color).find((p) => p.type === 'k').square;
+    const home = color === 'w' ? '1' : '8';
+    const moveNo = +move.before.split(' ')[5];
+    const atHome = pieces(board, color).filter((p) => 'nb'.includes(p.type) && p.square[1] === home).length;
+    if (move.piece === 'p' && /q/.test(move.after) && /Q/.test(move.after) && king[1] === home && !'de'.includes(king[0]) &&
+      Math.abs(king.charCodeAt(0) - move.from.charCodeAt(0)) <= 1) add('king', `It loosens the pawns in front of ${me}'s king.`);
+    const fault = newPawnFault(move, color);
+    if (fault) add('structure', `It leaves ${me} with ${fault}.`);
+    if (moveNo <= 10 && atHome >= 2 && 'nb'.includes(move.piece) && move.from[1] !== home && !move.captured) add('opening', `It moves the same ${NAME[move.piece]} again while other pieces are still waiting to be developed.`);
+    if (moveNo <= 8 && move.piece === 'q' && atHome >= 3 && !move.captured) add('opening', 'It brings the queen out early, where it can be chased around.');
     const pov = (win) => (color === 'w' ? win : 100 - win);
     const now = pov(after.score.win);
     out.push(`No material is lost at once, but ${
@@ -382,12 +543,12 @@ function problems(move, before, after) {
           : now >= 30 ? `it hands ${foe} the better position` : 'it makes a difficult position harder'}.`);
     if ('nbrq'.includes(move.piece) && !move.promotion) {
       const [was, is] = [scope(move.before, move.from), scope(move.after, move.to)];
-      if (was - is >= 3) out.push(`The ${NAME[move.piece]} becomes passive: it covers ${is} squares instead of ${was}.`);
+      if (was - is >= 3) add('passive', `The ${NAME[move.piece]} becomes passive: it covers ${is} squares instead of ${was}.`);
     }
     const idea = merits(move.after, replyPv, after.score, move)[0];
     out.push(`The strongest reply is ${reply.san}.${idea ? ` ${idea}` : ''}`);
   }
-  return out.slice(0, 3);
+  return { out: out.slice(0, 3), theme: theme ?? 'plan' };
 }
 
 export function explain(moves, evals, items, i) {
@@ -398,15 +559,16 @@ export function explain(moves, evals, items, i) {
   const after = evals[i + 1];
   const { pv } = before.lines[0];
   const bad = isBad(item.cls);
-  const played = bad ? problems(move, before, after) : merits(move.before, [uciOf(move), ...(after.lines[0]?.pv ?? [])], after.score, prev);
+  const wrong = bad ? problems(move, before, after) : null;
+  const played = wrong ? wrong.out : merits(move.before, [uciOf(move), ...(after.lines[0]?.pv ?? [])], after.score, prev);
   if (!bad && !played.length) {
-    played.push(item.cls === 'book' ? 'It follows well-known opening theory.' : 'It keeps the position steady without giving anything away.');
+    played.push(item.cls === 'book' ? 'It follows well-known opening theory.' : `It keeps the position steady.${after.lines[0]?.pv[1] ? ` A natural follow-up is ${lineSteps(move.after, after.lines[0].pv, 2)[1].label.replace(/^\d+\. /, '')}.` : ''}`);
   }
   if (item.cls === 'forced') played.unshift('It was the only legal move.');
   if (item.cls === 'great') played.unshift('It was the only strong move here; every alternative is clearly worse.');
   if (item.cls === 'brilliant') played.unshift('It offers material, and the sacrifice works.');
 
-  const result = { played, best: null };
+  const result = { played, best: null, theme: wrong?.theme };
   if (!item.isBest) {
     const san = play(move.before, item.best).move.san;
     const steps = lineSteps(move.before, pv);
@@ -414,7 +576,7 @@ export function explain(moves, evals, items, i) {
     const reasons = merits(move.before, pv, before.score, prev, reply);
     if (!reasons.length) {
       const plan = steps[2]?.label.replace(/^\d+\. /, '');
-      reasons.push(`It is a preparatory move with no immediate threat.${plan ? ` The plan is to continue with ${plan}.` : ''}`);
+      reasons.push(`It improves the position without an immediate threat.${plan ? ` The plan is to continue with ${plan}.` : ''}`);
     }
     result.best = { san, reasons, steps };
   }

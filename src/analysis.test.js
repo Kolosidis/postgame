@@ -98,3 +98,29 @@ test('clock: time spent, increment, rushed and time trouble', () => {
   assert.equal(parseClocks(pgn, '1/86400', moves), null);
   assert.equal(parseClocks('1. e4 e5', '180', moves), null);
 });
+
+// Explains one move played from a position, judged by the scores given.
+const single = (fen, san, beforeCp, bestPv, afterCp, replyPv) => {
+  const c = new Chess(fen);
+  c.move(san);
+  const moves = c.history({ verbose: true });
+  const evals = [ev(moves[0].color, [{ cp: beforeCp }, bestPv]), ev(c.turn(), [{ cp: afterCp }, replyPv])];
+  const { items } = reviewGame(moves, evals);
+  return explain(moves, evals, items, 0);
+};
+
+test('names pins, skewers, discovered attacks and trapped pieces', () => {
+  const pin = single('4k3/8/2n5/8/8/8/8/4KB2 w - - 0 1', 'Bb5', 300, 'f1b5 e8d7', -300, 'e8d7');
+  assert.ok(pin.played.includes('It pins the knight on c6 to the king.'), pin.played.join());
+  const skewer = single('4q3/8/8/4k3/8/8/8/K6R w - - 0 1', 'Re1+', 500, 'h1e1 e5d5', -500, 'e5d5');
+  assert.ok(skewer.played.some((t) => t.startsWith('It skewers the king, with the queen on e8')), skewer.played.join());
+  const open = single('4q2k/8/8/8/4N3/8/8/K3R3 w - - 0 1', 'Nc5', 500, 'e4c5 e8e1', -500, 'e8f8');
+  assert.ok(open.played.includes('It uncovers an attack from the rook on e1 on the queen on e8.'), open.played.join());
+  const trap = single('4k3/p7/1p6/8/8/8/5PPP/b1N1K2R w K - 0 1', 'O-O', 300, 'e1g1 a1f6', -300, 'a1f6');
+  assert.ok(!trap.played.join().includes('traps'), 'a bishop with safe squares is not trapped');
+});
+
+test('weak moves carry a theme for the patterns page', () => {
+  const x = single('4k3/8/8/3p4/8/2N5/8/4K3 w - - 0 1', 'Ne4', 300, 'c3d5 e8d7', 300, 'd5e4');
+  assert.equal(x.theme, 'hanging');
+});
