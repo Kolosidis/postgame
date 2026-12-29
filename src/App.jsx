@@ -246,7 +246,8 @@ export default function App() {
 
       <footer>
         Not affiliated with Chess.com. Analysis runs on your device with{' '}
-        <a href="https://github.com/nmrugg/stockfish.js">Stockfish.js</a> (<a href={`${import.meta.env.BASE_URL}engine/Copying.txt`}>GPL-3.0</a>).
+        <a href="https://github.com/nmrugg/stockfish.js">Stockfish.js</a> (<a href={`${import.meta.env.BASE_URL}engine/Copying.txt`}>GPL-3.0</a>).{' '}
+        <a href="https://github.com/Kolosidis/postgame">Source code and guide</a>
       </footer>
     </>
   );
