@@ -1,4 +1,3 @@
-import { Chess } from 'chess.js';
 import { makeScore, parseInfo, terminalEval } from './analysis.js';
 
 const WORKER = `${import.meta.env.BASE_URL}engine/stockfish-19-lite-single.js`;

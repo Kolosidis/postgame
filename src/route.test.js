@@ -7,6 +7,9 @@ test('links survive a round trip and bad ones are refused', () => {
   const g = gameRoute('Some_User-1', { month: '2024/01', url: 'https://www.chess.com/game/live/123' });
   assert.deepEqual(parseRoute(`${g}/31`), { user: 'Some_User-1', month: '2024/01', id: '123', ply: 31 });
   assert.equal(parseRoute(g).ply, 0);
+  assert.deepEqual(parseRoute('#/openings'), { openings: '' });
+  assert.deepEqual(parseRoute('#/openings/caro-kann'), { openings: 'caro-kann' });
+  assert.deepEqual(parseRoute('#/train/end-queen'), { train: 'end-queen' });
   const pgn = '[White "A / B"]\n\n1. e4 e5 1/2-1/2';
   assert.deepEqual(parseRoute(`${pgnRoute(pgn)}/2`), { pgn, ply: 2 });
   for (const bad of ['', '#', '#/game/a/2024/1/5', '#/game/../../x/2024/01/5', '#/pgn/%E0%A4%A/1', '#/game/a/2024/01/x']) assert.equal(parseRoute(bad), null, bad);

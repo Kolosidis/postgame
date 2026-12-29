@@ -6,9 +6,14 @@ self.addEventListener('activate', (e) => e.waitUntil(
   caches.keys().then((keys) => Promise.all(keys.filter((k) => k.startsWith('postgame-') && k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()),
 ));
 
-async function fromNetwork(request) {
-  const res = await fetch(request);
-  if (res.ok) (await caches.open(CACHE)).put(request, res.clone());
+// Fetches by address: handing on the browser's own page request left a blank page in Chrome
+// when the browser had just been started.
+async function fromNetwork(e) {
+  const res = await fetch(e.request.url);
+  if (res.ok) {
+    const copy = res.clone();
+    e.waitUntil(caches.open(CACHE).then((cache) => cache.put(e.request, copy)));
+  }
   return res;
 }
 
@@ -17,6 +22,6 @@ self.addEventListener('fetch', (e) => {
   if (request.method !== 'GET' || new URL(request.url).origin !== location.origin) return;
   // Pages: newest version first, so updates arrive. Built files and the engine never change: cache first.
   e.respondWith(request.mode === 'navigate'
-    ? fromNetwork(request).catch(async () => (await caches.match(request, { ignoreSearch: true })) ?? Response.error())
-    : caches.match(request).then((hit) => hit ?? fromNetwork(request)));
+    ? fromNetwork(e).catch(async () => (await caches.match(request, { ignoreSearch: true })) ?? Response.error())
+    : caches.match(request).then((hit) => hit ?? fromNetwork(e)));
 });

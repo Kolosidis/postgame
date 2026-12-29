@@ -1,0 +1,95 @@
+// Practice from the player's own mistakes, and a record of reviewed games. Kept in this browser.
+import { Chess } from 'chess.js';
+import { explain } from './analysis.js';
+import { storage } from './storage.js';
+
+const WAIT = [1, 3, 7, 16, 35]; // days until a position comes back, by times solved in a row
+const MAX_CARDS = 300;
+const MAX_GAMES = 500;
+const SERIOUS = ['mistake', 'miss', 'blunder'];
+
+const read = (key) => {
+  try { return JSON.parse(storage.getItem(key)) ?? {}; } catch { return {}; }
+};
+const write = (key, value) => {
+  try { storage.setItem(key, JSON.stringify(value)); return true; } catch { return false; } // storage is full or blocked
+};
+// Keeps the newest entries of an object (they are stored in the order they were added).
+const newest = (all, max) => Object.fromEntries(Object.entries(all).slice(-max));
+
+export const today = () => Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 86400000);
+const me = () => (storage.getItem('username') ?? '').toLowerCase();
+
+// Saves up to three costly mistakes of `side` from a finished review. Returns how many were new.
+export function saveMistakes({ id, user, side, moves, evals, items, route }) {
+  const cards = read('cards');
+  const worst = items.map((x, i) => ({ ...x, i }))
+    .filter((x) => SERIOUS.includes(x.cls) && moves[x.i].color === side[0] && !cards[`${id}#${x.i}`])
+    .map((x) => ({ ...x, ...explain(moves, evals, items, x.i) }))
+    // Mistakes with a clear idea behind them teach more than quiet slips.
+    .sort((a, b) => !!b.idea - !!a.idea || b.loss - a.loss)
+    .slice(0, Math.max(0, 3 - Object.keys(cards).filter((k) => k.startsWith(`${id}#`)).length));
+  for (const { i, loss, best, theme, idea } of worst) {
+    const { score, lines } = evals[i];
+    cards[`${id}#${i}`] = {
+      user, loss, theme, idea, route: `${route}/${i + 1}`, best: { san: best.san, reasons: best.reasons },
+      move: { before: moves[i].before, color: moves[i].color, san: moves[i].san }, before: { score, lines: [{ pv: lines[0].pv }] }, streak: 0, due: 0,
+    };
+  }
+  if (worst.length) write('cards', newest(cards, MAX_CARDS));
+  return worst.length;
+}
+
+// Called for every finished review of a Chess.com game.
+export function recordGame({ id, side, moves, evals, items, accuracy, headers, route }) {
+  const user = (headers[side === 'white' ? 'White' : 'Black'] ?? '').toLowerCase();
+  saveMistakes({ id, user, side, moves, evals, items, route });
+  const count = (...cls) => items.filter((x, i) => moves[i].color === side[0] && cls.includes(x.cls)).length;
+  const won = { '1-0': 'white', '0-1': 'black' }[headers.Result];
+  write('log', newest({
+    ...read('log'),
+    [id]: {
+      user, side, route, accuracy: accuracy[side[0]], serious: count(...SERIOUS), foe: headers[side === 'white' ? 'Black' : 'White'],
+      result: !won ? 'Drew' : won === side ? 'Won' : 'Lost', date: `${headers.UTCDate ?? headers.Date ?? ''} ${headers.UTCTime ?? ''}`,
+    },
+  }, MAX_GAMES));
+}
+
+// The current player's reviewed games, oldest first.
+export const gameLog = () => Object.values(read('log')).filter((g) => g.user === me() && g.accuracy != null).sort((a, b) => a.date.localeCompare(b.date));
+
+const own = () => Object.entries(read('cards')).map(([id, c]) => ({ id, ...c })).filter((c) => !c.user || c.user === me());
+
+// Positions to practise now: ones seen before come first, then the most costly.
+export const dueCards = () => own().filter((c) => !c.learned && c.due <= today()).sort((a, b) => !!b.due - !!a.due || b.loss - a.loss);
+export function cardStats() {
+  const all = own();
+  const waiting = all.filter((c) => !c.learned);
+  return { total: all.length, learned: all.length - waiting.length, next: waiting.length ? Math.max(0, Math.min(...waiting.map((c) => c.due)) - today()) : null };
+}
+
+// Solved at the first try: it comes back later each time, then counts as learned. Missed: back tomorrow.
+export function answerCard(id, right) {
+  const cards = read('cards');
+  const c = cards[id];
+  if (!c) return;
+  c.streak = right ? c.streak + 1 : 0;
+  if (c.streak > WAIT.length) c.learned = true;
+  c.due = today() + WAIT[Math.max(0, Math.min(c.streak, WAIT.length) - 1)];
+  write('cards', cards);
+}
+
+export const finished = () => read('trained');
+export const finish = (id) => write('trained', { ...read('trained'), [id]: true });
+
+// A puzzle's starting position and its solution as verbose moves.
+export function openPosition(text) {
+  if (text.includes('/')) return new Chess(text);
+  const chess = new Chess();
+  text.split(' ').forEach((san) => chess.move(san));
+  return chess;
+}
+export function solution({ fen, solve }) {
+  const chess = openPosition(fen);
+  return { start: chess.fen(), moves: solve.split(' ').map((san) => chess.move(san)) };
+}

@@ -4,6 +4,9 @@ import { THEMES } from './analysis.js';
 import { fetchRecent, viewFrom } from './chesscom.js';
 import { analyseGame } from './engine.js';
 import { gameReport, summarise } from './patterns.js';
+import { reviewGame } from './analysis.js';
+import { gameRoute } from './route.js';
+import { recordGame } from './train.js';
 import { hasReview, loadReview, saveReview } from './store.js';
 
 const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
@@ -43,6 +46,7 @@ export default function Patterns({ user, months, onOpen }) {
           saveReview(game.url, evals);
         }
         const { side, result } = viewFrom(game, user);
+        recordGame({ id: game.url, side, moves, evals, ...reviewGame(moves, evals), headers: chess.getHeaders(), route: gameRoute(user, game) });
         reports.push(gameReport({ game, pgn: game.pgn, headers: chess.getHeaders(), moves, evals, side, result }));
         await new Promise((r) => setTimeout(r)); // let the page repaint
       }
@@ -96,6 +100,7 @@ function Results({ r, onOpen }) {
           <>
             <h2>Work on this first: {THEMES[top.theme].label.toLowerCase()}</h2>
             <p>It happened {top.count === 1 ? 'once' : `${top.count} times`} in {plural(top.games, 'game')}. {THEMES[top.theme].tip}</p>
+            <p>{THEMES[top.theme].lesson && <><a href={`#/train/${THEMES[top.theme].lesson}`}>Learn how to spot it</a>, or </>}<a href="#/train/practice">practise these positions</a>.</p>
           </>
         ) : <h2>No weak moves in these games. Well played!</h2>}
       </div>
@@ -142,7 +147,8 @@ function Results({ r, onOpen }) {
             <thead><tr><th scope="col">Opening</th><th scope="col">Score</th><th scope="col">Accuracy</th></tr></thead>
             <tbody>
               {r.openings.map((o) => (
-                <tr key={o.name + o.side}><th scope="row"><i className={`chip ${o.side}`} title={`As ${o.side}`} /> {o.name}</th><td>{o.points} / {o.games}</td><td>{o.accuracy.toFixed(1)}</td></tr>
+                <tr key={o.name + o.side}><th scope="row"><i className={`chip ${o.side}`} title={`As ${o.side}`} /> {o.name}
+                  {o.lesson && <small className="under">{o.left && `You usually leave the lesson’s line on move ${o.left}. `}<a href={`#/openings/${o.lesson.id}`}>Open the lesson{o.lesson.family !== o.lesson.id && `: ${o.lesson.label}`}</a></small>}</th><td>{o.points} / {o.games}</td><td>{o.accuracy.toFixed(1)}</td></tr>
               ))}
             </tbody>
           </table>

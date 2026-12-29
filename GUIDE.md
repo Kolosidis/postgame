@@ -11,16 +11,21 @@ Postgame reviews your chess games for free. It rates every move, shows what you 
 5. [Practising your mistakes](#practising-your-mistakes)
 6. [Exploring your own ideas](#exploring-your-own-ideas)
 7. [Finding patterns across your games](#finding-patterns-across-your-games)
-8. [Sharing a position](#sharing-a-position)
-9. [Settings](#settings)
-10. [Installing it as an app](#installing-it-as-an-app)
-11. [Keyboard shortcuts](#keyboard-shortcuts)
-12. [Privacy and saved data](#privacy-and-saved-data)
-13. [Limits](#limits)
-14. [Troubleshooting](#troubleshooting)
-15. [Running it yourself](#running-it-yourself)
+8. [Learning an opening](#learning-an-opening)
+9. [Training](#training)
+10. [Beginner mode](#beginner-mode)
+11. [Sharing a position](#sharing-a-position)
+12. [Settings](#settings)
+13. [Installing it as an app](#installing-it-as-an-app)
+14. [Keyboard shortcuts](#keyboard-shortcuts)
+15. [Privacy and saved data](#privacy-and-saved-data)
+16. [Limits](#limits)
+17. [Troubleshooting](#troubleshooting)
+18. [Running it yourself](#running-it-yourself)
 
 ## Quick start
+
+The Postgame logo at the top always brings you back to the first page.
 
 1. Type your Chess.com username and press **Find games**. You don't need a password.
 2. Pick a game from the list.
@@ -40,17 +45,17 @@ No Chess.com account? Press **See this example review** on the first page.
 - Chess.com's own accuracy score, if it has one
 - **Reviewed**, if you have already reviewed it here
 
-Use the month menu for older games and **Show more** for the rest of the month. **Sync games** checks for games you have just finished. Chess.com can take a while to list a new game, so try again later if it is missing.
+Use the month menu for older games and **Show more** for the rest of the month. The results menu shows only the games you won, lost or drew. **Sync games** checks for games you have just finished. Chess.com can take a while to list a new game, so try again later if it is missing.
 
-The app remembers the last username and loads its games on your next visit.
+The app remembers the last username and shows its games first on your next visit. To look up someone else, open **Another player, or paste a PGN** at the top.
 
-**From a PGN.** Open **Or paste a PGN**, paste the game's text and press **Review this game**. PGN is the standard text format for chess games, and most chess sites can export it. Pasted games are shown from White's side; press **Flip** to turn the board.
+**From a PGN.** Open **Or paste a PGN** (with games on screen: **Another player, or paste a PGN**), paste the game's text and press **Review this game**. PGN is the standard text format for chess games, and most chess sites can export it. Pasted games are shown from White's side; press **Flip** to turn the board.
 
 ## Reading a review
 
 ![A review showing the board, the rating of a move and the reason for it](docs/review.png)
 
-**The summary** comes first: both players' accuracy and how many moves of each rating they made. If the game has clock times, it also says how many weak moves were rushed or made in time trouble. Press **«** at any time to come back to it.
+**The summary** comes first: both players' accuracy and how many moves of each rating they made. If the game has clock times, it also says how many weak moves were rushed or made in time trouble. **What do these ratings mean?** explains each one. Press **«** at any time to come back to the summary, or **← All games** to go back to the list.
 
 **The board** shows the last move in the colour of its rating, with a badge. A green arrow shows the engine's choice when it was different.
 
@@ -119,9 +124,56 @@ Open the **Patterns** tab above your game list. Choose 10 or 20 games and a game
 - **what to work on first**, with a tip
 - **what keeps costing you**: types of mistake, ordered by how much they hurt. The buttons open real examples from your games
 - **when it happens**: your accuracy in the opening, middlegame and endgame, and how many weak moves were rushed or made in time trouble
-- **your openings**: score and accuracy for each one you played more than once
+- **your openings**: score and accuracy for each one you played more than once, with a link to the lesson if there is one
 
 Games you haven't reviewed can take up to a minute each, so the first run may take 10 to 20 minutes. Leave the page open while it works. **Stop and show results** uses the games finished so far. Reviewed games are saved, so later runs are much faster.
+
+## Learning an opening
+
+Press **Openings** at the top of any page. There are 28 openings and 86 variations:
+
+- **For White**: Italian Game, London System, Queen’s Gambit, Ruy Lopez, Scotch Game, Vienna Game, King’s Gambit, English Opening, King’s Indian Attack, Catalan Opening, Colle System
+- **For Black, against 1. e4**: Caro-Kann Defence, Sicilian Defence, French Defence, Scandinavian Defence, Pirc Defence, Alekhine Defence, Petrov Defence
+- **For Black, against 1. d4**: Queen’s Gambit Declined, King’s Indian Defence, Nimzo-Indian Defence, Slav Defence, Grünfeld Defence, Dutch Defence, Benko Gambit, Budapest Gambit, Queen’s Indian Defence, Modern Benoni
+
+Type in the search box to find an opening, a variation or a trap by name, or by its moves, such as `e4 c5`. You can also show only one side or one level.
+
+Press "variations" under an opening to see its variations, or switch with the **Variation** menu inside a lesson. A variation is a full lesson, just like the main line.
+
+Each lesson has these parts:
+
+- **Learn**: press **Play** to watch the main moves, or use the arrow buttons to go at your own speed. Every move says why it is played, with arrows on the board. The last move shows the plan for both sides.
+- **Now you try**: play your side from memory while the app plays the other side. After one wrong move you get a hint, after a second you see the answer. The list remembers your best try and shows **Learned** once you find every move the first time.
+- **Trap to use** and **Trap to avoid**: every lesson has at least one of each. Some come from a related line; the lesson says which.
+
+If your game followed one of these openings, its review links to the closest lesson, variation included, and shows the move where you left its line. **Patterns** links to lessons too. Leaving the line is not always a mistake: check the move's rating.
+
+## Training
+
+Press **Train** at the top of any page.
+
+**From your own games.** Every Chess.com game you review adds up to three positions where you went wrong. Practise five at a time: find the move you missed. The engine checks your answer, so any strong move counts. Only your first answer decides when a position comes back:
+
+- missed: tomorrow
+- solved: after 1, 3, 7, 16 and then 35 days
+- solved six times in a row: learned, and it doesn't come back
+
+To add many positions at once, run **Patterns** next to your game list. You only practise the games of the username the app remembers. For a pasted game, press **Save them for daily practice** on its summary. This saves White's mistakes.
+
+**The basics.** Eight short lessons: free pieces, forks, pins, skewers, discovered attacks, back-rank checkmate, checkmate in one, and trades. Each shows the idea on the board, then gives you puzzles. When a mistake in a review fits one of them, the review links to it.
+
+**Endgames against the engine.** Checkmate with two rooks, with a queen and with a rook, win with a king and a pawn, and save a draw against a pawn. If a move lets the result slip, the app says so and you can take it back. **Show me a good move** draws an arrow.
+
+**Your progress.** After three reviewed games you see your accuracy and serious mistakes (mistakes, misses and blunders) for your last 30 reviewed games. Pick a game in the chart to open it.
+
+## Beginner mode
+
+Turn it on in **Settings** or on the **Train** page. In reviews and practice:
+
+- moves are written as words, such as "knight to f3" instead of `Nf3`. The move list keeps the short form, so you can learn it
+- evaluation numbers and percentages are hidden
+- the summary and **Next key moment** show only the three moments that cost you the most
+- chess terms with a dotted line can be tapped for a short explanation
 
 ## Sharing a position
 
@@ -137,7 +189,8 @@ Press **Settings** at the top of any page.
 |---|---|
 | Theme | Same as device, Light, Dark |
 | Board | Slate, Wood, Green, High contrast |
-| Move sounds | On or off |
+| Move sounds | On or off. A move, a capture, a check and a checkmate each sound different |
+| Beginner mode | On or off. See [Beginner mode](#beginner-mode) |
 
 ## Installing it as an app
 
@@ -164,7 +217,7 @@ When practising or exploring you can type moves, for example `Nf3`, `exd5`, `O-O
 
 - The analysis runs on your device. There is no account and no tracking.
 - The app contacts Chess.com only to read public games.
-- Your last username, settings and latest 100 reviews are saved in your browser. They don't move to other devices, and clearing the browser's site data removes them.
+- Your last username, settings, latest 100 reviews, practice positions and training progress are saved in your browser. They don't move to other devices, and clearing the browser's site data removes them.
 
 ## Limits
 

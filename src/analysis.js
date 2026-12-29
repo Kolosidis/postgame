@@ -8,17 +8,17 @@ const SIDE = { w: 'White', b: 'Black' };
 const other = (c) => (c === 'w' ? 'b' : 'w');
 
 export const CLASSES = {
-  brilliant: { label: 'Brilliant', icon: '!!', phrase: 'is brilliant' },
-  great: { label: 'Great', icon: '!', phrase: 'is a great move' },
-  best: { label: 'Best', icon: '★', phrase: 'is the best move' },
-  excellent: { label: 'Excellent', icon: '✓✓', phrase: 'is excellent' },
-  good: { label: 'Good', icon: '✓', phrase: 'is good' },
-  book: { label: 'Book', icon: '≡', phrase: 'is a book move' },
-  forced: { label: 'Forced', icon: '→', phrase: 'is forced' },
-  inaccuracy: { label: 'Inaccuracy', icon: '?!', phrase: 'is an inaccuracy' },
-  mistake: { label: 'Mistake', icon: '?', phrase: 'is a mistake' },
-  miss: { label: 'Miss', icon: '✕', phrase: 'is a missed chance' },
-  blunder: { label: 'Blunder', icon: '??', phrase: 'is a blunder' },
+  brilliant: { label: 'Brilliant', icon: '!!', phrase: 'is brilliant', about: 'A sacrifice that works' },
+  great: { label: 'Great', icon: '!', phrase: 'is a great move', about: 'The only strong move here' },
+  best: { label: 'Best', icon: '★', phrase: 'is the best move', about: 'The engine’s first choice' },
+  excellent: { label: 'Excellent', icon: '✓✓', phrase: 'is excellent', about: 'Almost as good as the best' },
+  good: { label: 'Good', icon: '✓', phrase: 'is good', about: 'Fine, but there was better' },
+  book: { label: 'Book', icon: '≡', phrase: 'is a book move', about: 'A well-known opening move' },
+  forced: { label: 'Forced', icon: '→', phrase: 'is forced', about: 'The only legal move' },
+  inaccuracy: { label: 'Inaccuracy', icon: '?!', phrase: 'is an inaccuracy', about: 'A small slip' },
+  mistake: { label: 'Mistake', icon: '?', phrase: 'is a mistake', about: 'Clearly lowers your chances' },
+  miss: { label: 'Miss', icon: '✕', phrase: 'is a missed chance', about: 'Lets the opponent’s mistake go' },
+  blunder: { label: 'Blunder', icon: '??', phrase: 'is a blunder', about: 'Throws away a lot, often the game' },
 };
 export const isBad = (cls) => ['inaccuracy', 'mistake', 'miss', 'blunder'].includes(cls);
 
@@ -473,10 +473,10 @@ function isPassed(chess, square, color) {
 
 // The kinds of mistake the patterns page groups by.
 export const THEMES = {
-  hanging: { label: 'Leaving pieces unprotected', tip: 'Before you let go of a piece, check that every one of your pieces is still protected.' },
-  tactics: { label: 'Allowing tactics', tip: 'Before each move, look at every check, capture and double attack your opponent would have next.' },
-  missed: { label: 'Missing chances', tip: 'When your opponent moves, ask what it left unprotected. Look at your checks and captures first.' },
-  mate: { label: 'Allowing checkmate', tip: 'When enemy pieces come near your king, look for their checks before continuing your own plan.' },
+  hanging: { lesson: 'hanging', label: 'Leaving pieces unprotected', tip: 'Before you let go of a piece, check that every one of your pieces is still protected.' },
+  tactics: { lesson: 'fork', label: 'Allowing tactics', tip: 'Before each move, look at every check, capture and double attack your opponent would have next.' },
+  missed: { lesson: 'hanging', label: 'Missing chances', tip: 'When your opponent moves, ask what it left unprotected. Look at your checks and captures first.' },
+  mate: { lesson: 'back-rank', label: 'Allowing checkmate', tip: 'When enemy pieces come near your king, look for their checks before continuing your own plan.' },
   king: { label: 'Weakening your king', tip: 'Castle early and keep the pawns in front of your king where they are unless you must move them.' },
   opening: { label: 'Slow development', tip: 'In the first ten moves, bring out a new piece each time instead of moving the same one twice.' },
   structure: { label: 'Damaging your pawns', tip: 'Before a pawn trade, check whether it leaves you with doubled or isolated pawns.' },
@@ -551,6 +551,24 @@ function problems(move, before, after) {
   return { out: out.slice(0, 3), theme: theme ?? 'plan' };
 }
 
+// The basics lesson (see basics.js) that covers what a move does, or null.
+function ideaOf(move) {
+  if (forkTargets(move.after, move.to).length) return 'fork';
+  const text = tactics(move)[0]?.[0] ?? '';
+  if (text.startsWith('pins')) return 'pin';
+  if (text.startsWith('skewers')) return 'skewer';
+  if (text.startsWith('uncovers')) return 'discovery';
+  return move.captured && captureGain(move) > 0 ? 'hanging' : null;
+}
+// The same for a line that ends in checkmate.
+function mateIdea(fen, pv) {
+  const chess = new Chess(fen);
+  const last = pv.map((uci) => chess.move(toMove(uci))).at(-1);
+  const row = last.color === 'w' ? '8' : '1';
+  const king = pieces(chess, chess.turn()).find((p) => p.type === 'k').square;
+  return chess.isCheckmate() && 'rq'.includes(last.piece) && king[1] === row && last.to[1] === row ? 'back-rank' : 'mate';
+}
+
 export function explain(moves, evals, items, i) {
   const move = moves[i];
   const item = items[i];
@@ -568,7 +586,11 @@ export function explain(moves, evals, items, i) {
   if (item.cls === 'great') played.unshift('It was the only strong move here; every alternative is clearly worse.');
   if (item.cls === 'brilliant') played.unshift('It offers material, and the sacrifice works.');
 
-  const result = { played, best: null, theme: wrong?.theme };
+  const result = { played, best: null, theme: wrong?.theme, idea: null };
+  if (wrong?.theme === 'hanging') result.idea = 'hanging';
+  else if (wrong?.theme === 'mate') result.idea = mateIdea(move.after, after.lines[0].pv);
+  else if (wrong?.theme === 'tactics') result.idea = ideaOf(play(move.after, after.lines[0].pv[0]).move);
+  else if (wrong?.theme === 'missed') result.idea = matesFor(before.score, move.color) ? mateIdea(move.before, pv) : ideaOf(play(move.before, pv[0]).move);
   if (!item.isBest) {
     const san = play(move.before, item.best).move.san;
     const steps = lineSteps(move.before, pv);

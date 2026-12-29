@@ -1,0 +1,84 @@
+import { useEffect, useRef, useState } from 'react';
+import { Chess } from 'chess.js';
+import { Chessboard } from 'react-chessboard';
+import { NAME } from './analysis.js';
+import { Badge, COLORS } from './ratings.jsx';
+
+const LOOK = {
+  darkSquareStyle: { backgroundColor: 'var(--sq-dark)' },
+  lightSquareStyle: { backgroundColor: 'var(--sq-light)' },
+  darkSquareNotationStyle: { color: 'var(--sq-light)' },
+  lightSquareNotationStyle: { color: 'var(--sq-note)' },
+};
+
+// The one chessboard of the app. `playable` is the position a move can be made in (null: look only)
+// and `onMove` gets the move as UCI ("e2e4"). `last` highlights a move, `badge` rates it.
+export default function Board({ id, fen, orientation = 'white', playable = null, onMove, promoteTo, arrows = [], last, tint = '#e8b84a', badge }) {
+  const [picked, setPicked] = useState(null); // square tapped while choosing a move
+  useEffect(() => setPicked(null), [fen, playable]);
+
+  // The board library leaves pieces unnamed and puts all 32 in the Tab order. Name them for screen
+  // readers and skip them with Tab: typing a move is the keyboard way to play.
+  const box = useRef(null);
+  useEffect(() => {
+    const label = () => box.current.querySelectorAll('[role=button]').forEach((el) => {
+      const code = el.querySelector('[data-piece]')?.dataset.piece ?? el.dataset.piece;
+      const square = el.closest('[data-square]')?.dataset.square;
+      if (!code || !square) return;
+      const name = `${code[0] === 'w' ? 'White' : 'Black'} ${NAME[code[1].toLowerCase()]} on ${square}`;
+      if (el.ariaLabel !== name) el.ariaLabel = name;
+      if (el.tabIndex !== -1) el.tabIndex = -1;
+    });
+    label();
+    const watch = new MutationObserver(label);
+    watch.observe(box.current, { childList: true, subtree: true });
+    return () => watch.disconnect();
+  }, []);
+
+  const mine = (square) => !!playable && new Chess(playable).get(square)?.color === playable.split(' ')[1];
+  // ponytail: always promotes to a queen on the board, unless `promoteTo(from + to)` says otherwise.
+  // Typing the move (e8=N) covers the rest.
+  function drop(from, to) {
+    setPicked(null);
+    const promotes = new Chess(playable).get(from)?.type === 'p' && /[18]/.test(to[1]);
+    return onMove(from + to + (promotes ? promoteTo?.(from + to) || 'q' : ''));
+  }
+  function tap({ square }) {
+    if (!playable) return;
+    if (mine(square)) setPicked(square === picked ? null : square);
+    else if (picked) drop(picked, square);
+  }
+  const hints = picked && playable ? new Chess(playable).moves({ square: picked, verbose: true }).map((m) => m.to) : [];
+
+  return (
+    <div className="board" ref={box}>
+      <Chessboard options={{
+        id,
+        position: fen,
+        boardOrientation: orientation,
+        allowDragging: !!playable,
+        canDragPiece: ({ square }) => mine(square),
+        onPieceDrop: ({ sourceSquare, targetSquare }) => !!targetSquare && targetSquare !== sourceSquare && drop(sourceSquare, targetSquare),
+        onSquareClick: tap,
+        allowDrawingArrows: false,
+        arrows: arrows.map((a) => ({ startSquare: a.slice(0, 2), endSquare: a.slice(2, 4), color: COLORS.best })),
+        animationDurationInMs: 180,
+        ...LOOK,
+        squareStyles: picked
+          ? Object.fromEntries([[picked, { boxShadow: `inset 0 0 0 100px ${COLORS.best}80` }], ...hints.map((s) => [s, { boxShadow: `inset 0 0 0 4px ${COLORS.best}` }])])
+          : last ? Object.fromEntries([last.from, last.to].map((s) => [s, { boxShadow: `inset 0 0 0 100px ${tint}80` }])) : {},
+      }} />
+      {badge && <Badge cls={badge} style={corner(last.to, orientation)} />}
+    </div>
+  );
+}
+
+// Top-right corner of a square, as offsets within the board.
+function corner(square, orientation) {
+  const file = square.charCodeAt(0) - 97;
+  const rank = +square[1] - 1;
+  const white = orientation === 'white';
+  const x = white ? file : 7 - file;
+  const y = white ? 7 - rank : rank;
+  return { left: `${Math.min((x + 1) * 12.5, 98)}%`, top: `${Math.max(y * 12.5, 2)}%` };
+}

@@ -1,5 +1,8 @@
 import { Chess } from 'chess.js';
 import { moveLoss } from './analysis.js';
+import Text from './Text.jsx';
+import { useSettings } from './settings.js';
+import { capital, moveInWords } from './words.js';
 import { evaluatePosition } from './engine.js';
 
 // Checks a tried move against the review. Resolves to { status, san, fen, reply?, chances? }.
@@ -38,32 +41,36 @@ export function MoveInput({ fen, label, onMove }) {
   );
 }
 
-export default function Retry({ move, retry, best, onTry, onReset, onShow, onNext }) {
+export default function Retry({ move, retry, best, onTry, onReset, onShow, onNext, nextLabel = 'Next mistake' }) {
   const side = move.color === 'w' ? 'White' : 'Black';
+  const { simple } = useSettings();
+  const say = (san) => (simple ? moveInWords(san) : san);
+  const Say = (san) => (simple ? capital(moveInWords(san)) : san); // to begin a sentence
+  const shown = retry.status === 'shown';
   const solved = retry.status === 'best' || retry.status === 'good';
 
   return (
     <div className="card coach" aria-live="polite">
-      <h2>{solved ? 'Solved' : `Find a better move for ${side}`}</h2>
+      <h2>{solved ? 'Solved' : shown ? `The answer: ${say(best.san)}` : `Find a better move for ${side}`}</h2>
       {retry.status === 'ask' && (
         <>
-          <p>In the game {side} played {move.san}. Drag a piece, or tap it and then tap where it should go.</p>
+          <p>In the game {side} played {say(move.san)}. Drag a piece, or tap it and then tap where it should go.</p>
           <MoveInput fen={move.before} label="Type a move" onMove={onTry} />
         </>
       )}
       {retry.status === 'checking' && <p>Checking your move…</p>}
       {retry.status === 'error' && <p>{retry.message}</p>}
-      {retry.status === 'same' && <p>{retry.san} is the move from the game. Look for something stronger.</p>}
+      {retry.status === 'same' && <p>{Say(retry.san)} is the move from the game. Look for something stronger.</p>}
       {retry.status === 'wrong' && (
-        <p>{retry.san} isn’t it. {retry.reply && `The strongest reply is ${retry.reply}, which leaves ${side} with a ${retry.chances}% chance of winning.`}</p>
+        <p>{Say(retry.san)} isn’t it. {retry.reply && `The strongest reply is ${say(retry.reply)}${simple ? '' : `, which leaves ${side} with a ${retry.chances}% chance of winning`}.`}</p>
       )}
-      {retry.status === 'best' && <p>{retry.san} is the best move.</p>}
-      {retry.status === 'good' && <p>{retry.san} works well too. The engine’s first choice was {best.san}.</p>}
-      {solved && best.reasons.map((t) => <p key={t}>{t}</p>)}
+      {retry.status === 'best' && <p>{Say(retry.san)} is the best move.</p>}
+      {retry.status === 'good' && <p>{Say(retry.san)} works well too. The engine’s first choice was {say(best.san)}.</p>}
+      {(solved || shown) && best.reasons.map((t) => <Text key={t}>{t}</Text>)}
       <div className="actions">
         {['wrong', 'same', 'error'].includes(retry.status) && <button className="primary" onClick={onReset}>Try again</button>}
-        {solved && onNext && <button className="primary" onClick={onNext}>Next mistake</button>}
-        <button onClick={onShow}>{solved ? 'See the full explanation' : 'Show the answer'}</button>
+        {(solved || shown) && onNext && <button className="primary" onClick={onNext}>{nextLabel}</button>}
+        {onShow && <button onClick={onShow}>{solved ? 'See the full explanation' : 'Show the answer'}</button>}
       </div>
     </div>
   );

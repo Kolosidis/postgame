@@ -1,0 +1,54 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+
+const kept = {};
+globalThis.localStorage = { getItem: (k) => kept[k] ?? null, setItem: (k, v) => { kept[k] = v; }, removeItem: (k) => { delete kept[k]; } };
+const { answerCard, cardStats, dueCards, gameLog, recordGame, solution, openPosition, today } = await import('./train.js');
+const { BASICS, ENDGAMES } = await import('./basics.js');
+const { THEMES, makeScore, reviewGame } = await import('./analysis.js');
+const { inWords, moveInWords, findTerm } = await import('./words.js');
+const { Chess } = await import('chess.js');
+
+test('every puzzle can be solved and every lesson link exists', () => {
+  const ids = [...BASICS, ...ENDGAMES].map((x) => x.id);
+  assert.equal(new Set(ids).size, ids.length);
+  for (const b of BASICS) {
+    b.steps.forEach((s) => openPosition(s.fen));
+    for (const p of b.puzzles) assert.equal(solution(p).moves.length % 2, 1, p.fen); // the player moves last
+  }
+  for (const t of Object.values(THEMES)) if (t.lesson) assert.ok(ids.includes(t.lesson));
+});
+
+test('a mistake is saved, comes back later each time, and is learned in the end', () => {
+  const chess = new Chess();
+  ['e4', 'e5', 'Qh5', 'Ke7', 'Qxe5#'].forEach((s) => chess.move(s));
+  const moves = chess.history({ verbose: true });
+  const e = (cp, turn, pv) => { const score = makeScore({ cp }, turn); return { score, lines: [{ score, pv: [pv] }] }; };
+  const evals = [e(30, 'w', 'e2e4'), e(-30, 'b', 'e7e5'), e(30, 'w', 'g1f3'), e(10, 'b', 'b8c6'),
+    (() => { const score = makeScore({ mate: 1 }, 'w'); return { score, lines: [{ score, pv: ['h5e5'] }] }; })(), { score: { win: 100, mate: 0 }, lines: [] }];
+  const headers = { White: 'Ann', Black: 'Bob', Result: '1-0', UTCDate: '2026.01.02' };
+  const game = { id: 'g', side: 'black', moves, evals, ...reviewGame(moves, evals), headers, route: '#/game' };
+  recordGame(game);
+  assert.equal(dueCards().length, 0); // Bob's mistake, but nobody is signed in as Bob
+  kept.username = 'BOB';
+  recordGame(game); // a second time adds nothing
+  assert.deepEqual(dueCards().map((c) => [c.move.san, c.best.san, c.idea, c.route]), [['Ke7', 'Nc6', 'mate', '#/game/4']]);
+  assert.deepEqual([gameLog().length, gameLog()[0].result, gameLog()[0].serious], [1, 'Lost', 1]);
+  const { id } = dueCards()[0];
+  const waits = [true, true, false, true, true, true, true, true].map((right) => { answerCard(id, right); return JSON.parse(kept.cards)[id].due - today(); });
+  assert.deepEqual(waits, [1, 3, 1, 1, 3, 7, 16, 35]);
+  assert.equal(dueCards().length, 0);
+  answerCard(id, true);
+  assert.deepEqual(cardStats(), { total: 1, learned: 1, next: null });
+});
+
+test('moves in words', () => {
+  assert.equal(moveInWords('e4'), 'pawn to e4');
+  assert.equal(moveInWords('Nbd7'), 'knight to d7');
+  assert.equal(moveInWords('exd8=Q+'), 'pawn takes on d8, becoming a queen (check)');
+  assert.equal(moveInWords('e8=N'), 'pawn to e8, becoming a knight');
+  assert.equal(moveInWords('O-O-O'), 'castling long');
+  assert.equal(inWords('It leaves the knight on e5 weak, and Black can play Rxe5#.'), 'It leaves the knight on e5 weak, and Black can play rook takes on e5 (checkmate).');
+  assert.equal(findTerm('It pins the knight.')[1], 'pins');
+  assert.equal(findTerm('Nothing here.'), null);
+});

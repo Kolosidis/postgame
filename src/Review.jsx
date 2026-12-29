@@ -1,24 +1,20 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Chessboard } from 'react-chessboard';
 import { Chess } from 'chess.js';
-import { CLASSES, explain, isBad, NAME, parseClocks, reviewGame } from './analysis.js';
+import { CLASSES, explain, isBad, parseClocks, reviewGame } from './analysis.js';
+import Board from './Board.jsx';
+import { Badge, COLORS } from './ratings.jsx';
+import { lessonFor } from './lessons.js';
 import { analyseGame, evaluatePosition } from './engine.js';
 import Explore from './Explore.jsx';
 import Retry, { judge } from './Retry.jsx';
+import { BASICS } from './basics.js';
+import { saveSettings, useSettings } from './settings.js';
+import Text from './Text.jsx';
+import { recordGame, saveMistakes } from './train.js';
+import { capital, moveInWords } from './words.js';
+import { openingName } from './patterns.js';
 import { playMove } from './sound.js';
 import { loadReview, saveReview } from './store.js';
-
-export const COLORS = {
-  brilliant: '#1fb8a6', great: '#5b9bd5', best: '#7fb04f', excellent: '#8fbc5f', good: '#93a68a', book: '#b08d6a',
-  forced: '#8b93a3', inaccuracy: '#f0c04a', mistake: '#ee9443', miss: '#ee7b6b', blunder: '#e0483e',
-};
-export const BOARD = {
-  darkSquareStyle: { backgroundColor: 'var(--sq-dark)' },
-  lightSquareStyle: { backgroundColor: 'var(--sq-light)' },
-  darkSquareNotationStyle: { color: 'var(--sq-light)' },
-  lightSquareNotationStyle: { color: 'var(--sq-note)' },
-};
-export const Badge = ({ cls, ...rest }) => <span className={`badge ${cls}`} title={CLASSES[cls].label} {...rest} style={{ background: COLORS[cls], ...rest.style }}>{CLASSES[cls].icon}</span>;
 
 export default function Review({ chess, pgn, side, url, share, start = 0 }) {
   const moves = useMemo(() => chess.history({ verbose: true }), [chess]);
@@ -30,7 +26,6 @@ export default function Review({ chess, pgn, side, url, share, start = 0 }) {
   const id = url ?? moves[0].before + moves.map((m) => m.lan).join(' ');
   const [evals, setEvals] = useState(() => loadReview(id, moves.length + 1));
   const [retry, setRetry] = useState(null); // { i, status, san?, fen? } while re-solving moves[i]
-  const [picked, setPicked] = useState(null); // square tapped while choosing a move
   const [trail, setTrail] = useState(null); // the player's own moves from this position, or null
   const [extra, setExtra] = useState({}); // engine results for positions outside the game, by FEN
   const [error, setError] = useState('');
@@ -49,8 +44,15 @@ export default function Review({ chess, pgn, side, url, share, start = 0 }) {
   }, [chess, id, evals]);
 
   const review = useMemo(() => evals && reviewGame(moves, evals), [moves, evals]);
+  const settings = useSettings();
+  const { simple } = settings; // beginner mode
+  const say = (san) => (simple ? moveInWords(san) : san);
+  // Reviewed games feed the training pages. Pasted games only when asked: we can't tell who the player is.
+  const [saved, setSaved] = useState(null);
+  const record = { id, side, moves, evals, headers, route: share, ...review };
+  useEffect(() => { if (review && url) recordGame(record); }, [review]);
   const clocks = useMemo(() => parseClocks(pgn, headers.TimeControl, moves), [pgn, headers, moves]);
-  const go = (n) => { setPreview(null); setRetry(null); setPicked(null); setTrail(null); setPly(Math.max(0, Math.min(moves.length, n))); };
+  const go = (n) => { setPreview(null); setRetry(null); setTrail(null); setPly(Math.max(0, Math.min(moves.length, n))); };
 
   useEffect(() => {
     const onKey = (e) => {
@@ -71,12 +73,16 @@ export default function Review({ chess, pgn, side, url, share, start = 0 }) {
   const orientation = (side === 'black') !== flipped ? 'black' : 'white';
 
   // Mistakes by the player whose game this is; inaccuracies only if there is nothing worse.
+  const lesson = useMemo(() => lessonFor(moves, side), [moves, side]);
   const practice = useMemo(() => {
     if (!review) return [];
     const mine = review.items.map((x, i) => ({ ...x, i })).filter((x) => isBad(x.cls) && moves[x.i].color === side[0]);
     const serious = mine.filter((x) => x.cls !== 'inaccuracy');
-    return (serious.length ? serious : mine).map((x) => x.i);
-  }, [review, moves, side]);
+    const all = serious.length ? serious : mine;
+    // Beginner mode: only the three that cost the most, in the order they happened.
+    return (simple ? all.toSorted((a, b) => b.loss - a.loss).slice(0, 3) : all).map((x) => x.i).sort((a, b) => a - b);
+  }, [review, moves, side, simple]);
+  const key = !review ? null : simple ? (practice.find((i) => i >= ply) ?? -1) + 1 || null : nextKey(review.items, ply);
   const startRetry = (i) => { go(i); setRetry({ i, status: 'ask' }); };
   const nextPractice = (after) => {
     const i = practice.find((n) => n > after);
@@ -86,7 +92,6 @@ export default function Review({ chess, pgn, side, url, share, start = 0 }) {
   const answer = useMemo(() => (retry ? explain(moves, evals, review.items, retry.i).best : null), [retry?.i, moves, evals, review]);
 
   function attempt(uci) {
-    setPicked(null);
     const chessNow = new Chess(target.before);
     const pending = { i: retry.i, status: 'checking', san: '', fen: target.before };
     try {
@@ -99,14 +104,6 @@ export default function Review({ chess, pgn, side, url, share, start = 0 }) {
     const settle = (result) => setRetry((r) => (r === pending ? { i: pending.i, ...result } : r));
     judge(target, evals[pending.i], uci).then(settle, (e) => settle({ status: 'error', message: e.message }));
     return true;
-  }
-  // ponytail: always promotes to a queen on the board, unless the best move promotes to something
-  // else. Typing the move (e8=N) covers the rest.
-  function drop(from, to) {
-    const piece = new Chess(retry ? target.before : here).get(from);
-    const best = retry ? review.items[retry.i].best : '';
-    const promotes = piece?.type === 'p' && /[18]/.test(to[1]);
-    return (retry ? attempt : tryMove)(from + to + (promotes ? (best.startsWith(from + to) && best[4]) || 'q' : ''));
   }
   const asking = retry?.status === 'ask';
 
@@ -138,7 +135,6 @@ export default function Review({ chess, pgn, side, url, share, start = 0 }) {
   }, [trail, extra, evals, ply]);
 
   function tryMove(uci) {
-    setPicked(null);
     const board = new Chess(here);
     let m;
     try {
@@ -150,16 +146,11 @@ export default function Review({ chess, pgn, side, url, share, start = 0 }) {
     else { setPreview(null); setTrail([...(trail ?? []), m]); }
     return true;
   }
-  const undo = () => { setPreview(null); setPicked(null); setTrail(trail.slice(0, -1)); };
+  const undo = () => { setPreview(null); setTrail(trail.slice(0, -1)); };
   const free = !!review && !retry && !preview;
   const playable = asking ? target.before : free ? here : null; // the position a move can be made in
-  const mine = (square) => !!playable && new Chess(playable).get(square)?.color === playable.split(' ')[1];
-  function tap({ square }) {
-    if (!playable) return;
-    if (mine(square)) setPicked(square === picked ? null : square);
-    else if (picked) drop(picked, square);
-  }
-  const hints = picked && playable ? new Chess(playable).moves({ square: picked, verbose: true }).map((m) => m.to) : [];
+  // Lets the board find a best move that promotes to something other than a queen.
+  const promoteTo = (squares) => (retry && review.items[retry.i].best.startsWith(squares) ? review.items[retry.i].best[4] : '');
 
   const own = !preview && trail?.at(-1);
   const shown = preview ?? (own || move);
@@ -174,25 +165,7 @@ export default function Review({ chess, pgn, side, url, share, start = 0 }) {
     heard.current = position;
   }, [position]);
   const arrows = !retry && !preview && !trail && item && !item.isBest && item.cls !== 'book'
-    ? [{ startSquare: item.best.slice(0, 2), endSquare: item.best.slice(2, 4), color: COLORS.best }] : [];
-  // The board library leaves pieces unnamed and puts all 32 in the Tab order. Name them for screen
-  // readers and skip them with Tab: typing a move is the keyboard way to play.
-  const board = useRef(null);
-  useEffect(() => {
-    const label = () => board.current.querySelectorAll('[role=button]').forEach((el) => {
-      const code = el.querySelector('[data-piece]')?.dataset.piece ?? el.dataset.piece;
-      const square = el.closest('[data-square]')?.dataset.square;
-      if (!code || !square) return;
-      const name = `${code[0] === 'w' ? 'White' : 'Black'} ${NAME[code[1].toLowerCase()]} on ${square}`;
-      if (el.ariaLabel !== name) el.ariaLabel = name;
-      if (el.tabIndex !== -1) el.tabIndex = -1;
-    });
-    label();
-    const watch = new MutationObserver(label);
-    watch.observe(board.current, { childList: true, subtree: true });
-    return () => watch.disconnect();
-  }, []);
-
+    ? [item.best] : [];
   const top = orientation === 'white' ? 'b' : 'w';
   const score = (trail ? known(here) : evals?.[ply])?.score;
 
@@ -200,31 +173,15 @@ export default function Review({ chess, pgn, side, url, share, start = 0 }) {
     <main className="review">
       <h1 className="unseen">{headers.White ?? 'White'} against {headers.Black ?? 'Black'}</h1>
       <section className="boardcol">
+        <p className="back"><a href="#/">← All games</a> <small>{openingName(pgn)}</small></p>
         <Player color={top} headers={headers} review={review} />
         <div className="boardrow">
           <div className="evalbar" role="img" aria-label={score ? `Evaluation ${score.text}` : 'Evaluation pending'}
             style={{ transform: orientation === 'black' ? 'rotate(180deg)' : undefined }}>
             <div style={{ height: `${score?.win ?? 50}%` }} />
           </div>
-          <div className="board" ref={board}>
-            <Chessboard options={{
-              id: 'review',
-              position,
-              boardOrientation: orientation,
-              allowDragging: !!playable,
-              canDragPiece: ({ square }) => mine(square),
-              onPieceDrop: ({ sourceSquare, targetSquare }) => !!targetSquare && targetSquare !== sourceSquare && drop(sourceSquare, targetSquare),
-              onSquareClick: tap,
-              allowDrawingArrows: false,
-              arrows,
-              animationDurationInMs: 180,
-              ...BOARD,
-              squareStyles: picked
-                ? Object.fromEntries([[picked, { boxShadow: `inset 0 0 0 100px ${COLORS.best}80` }], ...hints.map((s) => [s, { boxShadow: `inset 0 0 0 4px ${COLORS.best}` }])])
-                : shown && !retry ? Object.fromEntries([shown.from, shown.to].map((s) => [s, { boxShadow: `inset 0 0 0 100px ${tint}80` }])) : {},
-            }} />
-            {!retry && mark && <Badge cls={mark.cls} style={corner(shown.to, orientation)} />}
-          </div>
+          <Board id="review" fen={position} orientation={orientation} playable={playable} onMove={retry ? attempt : tryMove} promoteTo={promoteTo}
+            arrows={arrows} last={retry ? null : shown} tint={tint} badge={retry ? null : mark?.cls} />
         </div>
         <Player color={top === 'w' ? 'b' : 'w'} headers={headers} review={review} />
         {preview && (
@@ -262,47 +219,72 @@ export default function Review({ chess, pgn, side, url, share, start = 0 }) {
             {!item ? (
               <>
                 <h2>Your review is ready</h2>
-                <Overview moves={moves} review={review} headers={headers} />
-                {clocks && <Pace moves={moves} items={review.items} clocks={clocks} color={side[0]} />}
+                <Overview moves={moves} review={review} headers={headers} simple={simple} />
+                {simple && (practice.length ? (
+                  <div className="line">
+                    <small>{practice.length === 1 ? 'The moment that mattered most' : `The ${practice.length} moments that mattered most`} for {side === 'white' ? 'White' : 'Black'}</small>
+                    {practice.map((i) => <button key={i} onClick={() => go(i + 1)}>Move {Math.floor(i / 2) + 1}: {say(moves[i].san)}</button>)}
+                  </div>
+                ) : <p>No real mistakes in this game. Well played!</p>)}
+                <details>
+                  <summary>What do these ratings mean?</summary>
+                  <dl className="key">{Object.entries(CLASSES).map(([k, c]) => <div key={k}><dt><Badge cls={k} /> {c.label}</dt><dd>{c.about}</dd></div>)}</dl>
+                  {!simple && <p>New to chess? <button onClick={() => saveSettings({ ...settings, simple: true })}>Turn on beginner mode</button></p>}
+                </details>
+                {clocks && !simple && <Pace moves={moves} items={review.items} clocks={clocks} color={side[0]} />}
+                {lesson && <Learn lesson={lesson} />}
                 <div className="actions">
                   <button className="primary" onClick={() => go(1)}>Start review</button>
+                  {!url && practice.length > 0 && <button disabled={saved !== null} onClick={() => setSaved(saveMistakes({ ...record, user: '' }))}>{saved === null ? 'Save them for daily practice' : 'Saved in Train'}</button>}
                   {practice.length > 0 && <button onClick={() => startRetry(practice[0])}>Practise {side === 'white' ? 'White' : 'Black'}’s mistakes ({practice.length})</button>}
                 </div>
               </>
             ) : (
               <>
-                <h2><Badge cls={item.cls} /> {move.san} {CLASSES[item.cls].phrase}<span className="score">{score.text}</span></h2>
-                {isBad(item.cls) && <p className="odds">{move.color === 'w' ? 'White' : 'Black'}’s winning chances: {Math.round(item.winBefore)}% → {Math.round(item.winAfter)}%</p>}
+                <h2><Badge cls={item.cls} /> {simple ? capital(say(move.san)) : move.san} {CLASSES[item.cls].phrase}{!simple && <span className="score">{score.text}</span>}</h2>
+                {!simple && isBad(item.cls) && <p className="odds">{move.color === 'w' ? 'White' : 'Black'}’s winning chances: {Math.round(item.winBefore)}% → {Math.round(item.winAfter)}%</p>}
                 {clocks && <Clock clock={clocks[ply - 1]} bad={isBad(item.cls)} />}
                 {isBad(item.cls) && <h3>Why it’s a problem</h3>}
-                {notes.played.map((t) => <p key={t}>{t}</p>)}
+                {notes.played.map((t) => <Text key={t}>{t}</Text>)}
+                {notes.idea && <p className="learn">This is about {BASICS.find((b) => b.id === notes.idea).name.toLowerCase()}. <a href={`#/train/${notes.idea}`}>Learn the idea</a></p>}
+                {lesson?.ply === ply && <Learn lesson={lesson} />}
                 {notes.continuation && <Line title={isBad(item.cls) ? 'How it can go wrong' : 'What could come next'} steps={notes.continuation} active={preview} onPick={setPreview} />}
                 {notes.best && item.cls !== 'book' && (
                   <>
-                    <h3>{isBad(item.cls) ? `Better was ${notes.best.san}` : `The engine’s first choice was ${notes.best.san}`}</h3>
-                    {notes.best.reasons.map((t) => <p key={t}>{t}</p>)}
-                    <Line title={`How ${notes.best.san} could continue`} steps={notes.best.steps} active={preview} onPick={setPreview} />
+                    <h3>{isBad(item.cls) ? `Better was ${say(notes.best.san)}` : `The engine’s first choice was ${say(notes.best.san)}`}</h3>
+                    {notes.best.reasons.map((t) => <Text key={t}>{t}</Text>)}
+                    <Line title={`How ${say(notes.best.san)} could continue`} steps={notes.best.steps} active={preview} onPick={setPreview} />
                   </>
                 )}
               </>
             )}
             <div className="actions">
-              {nextKey(review.items, ply) !== null && <button className={item ? 'primary' : undefined} onClick={() => go(nextKey(review.items, ply))}>{item ? 'Next key moment' : 'Jump to first key moment'}</button>}
+              {key !== null && !(simple && !item) && <button className={item ? 'primary' : undefined} onClick={() => go(key)}>{item ? 'Next key moment' : 'Jump to first key moment'}</button>}
               {item && isBad(item.cls) && <button onClick={() => startRetry(ply - 1)}>Try it yourself</button>}
-              <button onClick={() => { setPreview(null); setTrail([]); }}>Explore from here</button>
+              {item && <button onClick={() => { setPreview(null); setTrail([]); }}>Explore from here</button>}
               {ply > 0 && practice.includes(ply - 1) && nextPractice(ply - 1) && <button onClick={nextPractice(ply - 1)}>Practise next mistake</button>}
             </div>
           </div>
         )}
 
         {review && <Graph evals={evals} items={review.items} ply={ply} onPick={go} />}
-        <MoveList moves={moves} items={review?.items} ply={ply} onPick={go} />
+        <MoveList marked={simple && review ? practice : null} moves={moves} items={review?.items} ply={ply} onPick={go} />
         <div className="actions">
           <Share link={`${share}/${ply}`} />
           {url && <a href={url} target="_blank" rel="noreferrer">View this game on Chess.com</a>}
         </div>
       </section>
     </main>
+  );
+}
+
+// Points from a game to the lesson for its opening.
+function Learn({ lesson: { lesson, ply, played, instead } }) {
+  return (
+    <p className="learn">
+      {ply ? `On move ${Math.ceil(ply / 2)} you left the lesson’s line (${lesson.name}): ${played} instead of ${instead}.` : `Your opening: ${lesson.name}.`}{' '}
+      <a href={`#/openings/${lesson.id}`}>Open the lesson</a>
+    </p>
   );
 }
 
@@ -355,16 +337,6 @@ const nextKey = (items, ply) => {
   return i < 0 ? null : i + 1;
 };
 
-// Top-right corner of a square, as offsets within the board.
-function corner(square, orientation) {
-  const file = square.charCodeAt(0) - 97;
-  const rank = +square[1] - 1;
-  const white = orientation === 'white';
-  const x = white ? file : 7 - file;
-  const y = white ? 7 - rank : rank;
-  return { left: `${Math.min((x + 1) * 12.5, 98)}%`, top: `${Math.max(y * 12.5, 2)}%` };
-}
-
 function Player({ color, headers, review }) {
   const key = color === 'w' ? 'White' : 'Black';
   const elo = headers[`${key}Elo`];
@@ -379,14 +351,17 @@ function Player({ color, headers, review }) {
   );
 }
 
-export const Line = ({ title, steps, active, onPick }) => (
+export function Line({ title, steps, active, onPick }) {
+  const { simple } = useSettings();
+  return (
   <div className="line">
     <small>{title} (select a move to see it)</small>
-    {steps.map((s) => <button key={s.fen} aria-pressed={active?.fen === s.fen} onClick={() => onPick(s)}>{s.label}</button>)}
+    {steps.map((s) => <button key={s.fen} aria-pressed={active?.fen === s.fen} onClick={() => onPick(s)}>{simple ? s.label.replace(/\S+$/, moveInWords) : s.label}</button>)}
   </div>
-);
+  );
+}
 
-function MoveList({ moves, items, ply, onPick }) {
+function MoveList({ marked, moves, items, ply, onPick }) {
   const current = useRef(null);
   useEffect(() => {
     // Scroll only the list itself, never the page.
@@ -406,7 +381,7 @@ function MoveList({ moves, items, ply, onPick }) {
           <span>{r.n}.</span>
           {r.cells.map((i) => i === null ? <span key="gap">…</span> : (
             <button key={i} ref={i === ply - 1 ? current : null} aria-current={i === ply - 1 || undefined} onClick={() => onPick(i + 1)}>
-              {items && <Badge cls={items[i].cls} />} {moves[i].san}
+              {items && (!marked || marked.includes(i)) && <Badge cls={items[i].cls} />} {moves[i].san}
             </button>
           ))}
         </li>
@@ -437,7 +412,7 @@ function Graph({ evals, items, ply, onPick }) {
 }
 
 // Both players side by side: accuracy, then only the move ratings that occurred.
-function Overview({ moves, review, headers }) {
+function Overview({ moves, review, headers, simple }) {
   const count = (cls, color) => review.items.filter((it, i) => it.cls === cls && moves[i].color === color).length;
   const rows = Object.keys(CLASSES).map((c) => [c, count(c, 'w'), count(c, 'b')]).filter(([, w, b]) => w + b);
   const name = (key) => (headers[key] && headers[key] !== '?' ? headers[key] : key);
@@ -446,7 +421,7 @@ function Overview({ moves, review, headers }) {
       <thead><tr><td /><th scope="col">{name('White')}</th><th scope="col">{name('Black')}</th></tr></thead>
       <tbody>
         <tr className="big"><th scope="row">Accuracy</th><td>{review.accuracy.w?.toFixed(1)}</td><td>{review.accuracy.b?.toFixed(1) ?? '–'}</td></tr>
-        {rows.map(([c, w, b]) => (
+        {!simple && rows.map(([c, w, b]) => (
           <tr key={c} style={{ '--tone': COLORS[c] }}><th scope="row"><Badge cls={c} /> {CLASSES[c].label}</th><td>{w}</td><td>{b}</td></tr>
         ))}
       </tbody>

@@ -1,6 +1,7 @@
+import { useSyncExternalStore } from 'react';
 import { storage } from './storage.js';
 
-const DEFAULTS = { theme: 'auto', board: 'slate', sound: true };
+const DEFAULTS = { theme: 'auto', board: 'slate', sound: true, simple: false };
 
 export const BOARDS = { slate: 'Slate', wood: 'Wood', green: 'Green', contrast: 'High contrast' };
 
@@ -21,4 +22,11 @@ export function applySettings(s = settings()) {
 export function saveSettings(s) {
   storage.setItem('settings', JSON.stringify(s));
   applySettings(s);
+  current = settings();
+  listeners.forEach((l) => l());
 }
+
+let current = settings();
+const listeners = new Set();
+const listen = (l) => { listeners.add(l); return () => listeners.delete(l); };
+export const useSettings = () => useSyncExternalStore(listen, () => current);

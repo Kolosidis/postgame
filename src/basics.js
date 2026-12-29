@@ -1,0 +1,141 @@
+// Short lessons on the ideas behind most beginner mistakes, and endgames to play out.
+// A position is a FEN or a list of opening moves. In `solve`, every second move is the reply.
+export const BASICS = [
+  {
+    id: 'hanging', name: 'Free pieces', about: 'Spot pieces nobody protects, yours and theirs.',
+    steps: [
+      { fen: 'r5k1/ppp2ppp/8/3n4/8/5B2/PPP2PPP/R5K1 w - - 0 1', arrows: ['f3d5'], text: 'A piece is free when it is attacked and nobody protects it. The knight on d5 stands alone, and White’s bishop attacks it.' },
+      { fen: 'r5k1/pp3ppp/2p5/3n4/8/5B2/PPP2PPP/R5K1 w - - 0 1', arrows: ['c6d5'], text: 'Now a pawn on c6 protects the knight. If the bishop takes it, the pawn takes the bishop back. That is a trade, not a free piece.' },
+      { fen: 'r5k1/ppp2ppp/8/3n4/8/5B2/PPP2PPP/R5K1 w - - 0 1', text: 'Make it a habit. After every move by your opponent, ask: what did that leave unprotected? Before every move of your own, ask: is everything still protected?' },
+    ],
+    puzzles: [
+      { fen: 'r4rk1/ppp2ppp/3b4/3n4/8/5B2/PPP2PPP/R3R1K1 w - - 0 1', solve: 'Bxd5', text: 'Nothing protected the knight.' },
+      { fen: '6k1/pp3ppp/2p5/3p3r/8/8/PPP2PPP/3Q2K1 w - - 0 1', solve: 'Qxh5', text: 'The rook was free. The pawn on d5 was protected, so taking it would have cost the queen.' },
+      { fen: '6k1/r4ppp/8/4n3/3B4/8/5PPP/6K1 w - - 0 1', solve: 'Bxa7', text: 'Two pieces were free. A rook is worth more than a knight, so take the rook.' },
+      { fen: 'r5k1/ppp2ppp/5n2/8/4N3/8/PPP2PPP/R5K1 b - - 0 1', solve: 'Nxe4', text: 'White’s knight had no protection either.' },
+    ],
+  },
+  {
+    id: 'fork', name: 'Forks', about: 'Attack two things with one move.',
+    steps: [
+      { fen: 'r3k3/ppN2ppp/8/8/8/8/PPP2PPP/6K1 b - - 0 1', arrows: ['c7e8', 'c7a8'], text: 'A fork is one piece attacking two at once. This knight attacks the king and the rook. The king must move, and then the rook falls.' },
+      { fen: '4k3/ppp3pp/8/2n1n3/3P4/8/PP3PPP/R5K1 b - - 0 1', arrows: ['d4c5', 'd4e5'], text: 'Every piece can fork, even a pawn. Black can save only one of these knights.' },
+      { fen: 'r3k3/ppp2ppp/8/3N4/8/8/PPP2PPP/6K1 w - - 0 1', arrows: ['d5c7'], text: 'Look for two enemy pieces a knight could reach from the same square. Forks that give check are the strongest, because the opponent has no time for anything else.' },
+    ],
+    puzzles: [
+      { fen: 'r3k3/ppp2ppp/8/3N4/8/8/PPP2PPP/6K1 w - - 0 1', solve: 'Nxc7+ Kd7 Nxa8', text: 'Check to the king, and the rook was lost.' },
+      { fen: '4k3/ppp3pp/8/2n1n3/8/8/PP1P1PPP/R5K1 w - - 0 1', solve: 'd4', text: 'The pawn attacks both knights, and only one can get away safely.' },
+      { fen: 'r5k1/6pp/8/8/8/7P/5PP1/3Q2K1 w - - 0 1', solve: 'Qd5+ Kh8 Qxa8#', text: 'The queen looked along two diagonals at once: one to the king, one to the rook. Taking the rook was even checkmate.' },
+      { fen: 'r5k1/ppp2ppp/8/8/3n4/8/PPP2PPP/R3K2R b - - 0 1', solve: 'Nxc2+ Kd2 Nxa1', text: 'This square, c2 or c7, is the most common fork in beginner games. Watch it on both sides.' },
+    ],
+  },
+  {
+    id: 'pin', name: 'Pins', about: 'Freeze a piece because something bigger stands behind it.',
+    steps: [
+      { fen: '4k3/pp3ppp/2n5/1B6/3P4/8/PP3PPP/6K1 w - - 0 1', arrows: ['b5e8'], text: 'The knight on c6 is pinned. If it moved, the bishop would attack the king, so the rules forbid it.' },
+      { fen: '4k3/pp3ppp/2n5/1B1P4/8/8/PP3PPP/6K1 b - - 0 1', arrows: ['d5c6'], text: 'A pinned piece cannot run away. So attack it again, best of all with a pawn.' },
+      { fen: '4k3/pp3ppp/4p3/3n4/8/1B6/PP3PPP/4R1K1 w - - 0 1', arrows: ['e1e8'], text: 'A pinned piece is also a bad protector. The pawn on e6 seems to protect the knight, but it may not leave the e-file.' },
+    ],
+    puzzles: [
+      { fen: '4k3/pp3ppp/2q5/8/P7/3B4/1P3PPP/6K1 w - - 0 1', solve: 'Bb5', text: 'The queen cannot leave the line to her king, so she is lost for a bishop.' },
+      { fen: '4k3/pp3ppp/2n5/1B6/3P4/8/PP3PPP/6K1 w - - 0 1', solve: 'd5', text: 'The knight is pinned and now attacked by a pawn.' },
+      { fen: '4k3/pp3ppp/4p3/3n4/8/1B6/PP3PPP/4R1K1 w - - 0 1', solve: 'Bxd5', text: 'The pawn on e6 is pinned by the rook, so it cannot take back.' },
+      { fen: '3r2k1/ppn2ppp/8/8/8/4Q3/PP3PPP/4K3 b - - 0 1', solve: 'Re8', text: 'The queen is pinned to the king, and the knight protects your rook.' },
+    ],
+  },
+  {
+    id: 'skewer', name: 'Skewers', about: 'Attack a big piece and win what stands behind it.',
+    steps: [
+      { fen: '4q3/6pp/8/4k3/8/8/PP3PPP/4R1K1 b - - 0 1', arrows: ['e1e5', 'e5e8'], text: 'A skewer is a pin the other way round: the bigger piece stands in front. The king must step aside, and the rook takes the queen behind it.' },
+      { fen: '6r1/pp4pp/8/3k4/8/1B6/PP3PPP/6K1 b - - 0 1', arrows: ['b3d5', 'd5g8'], text: 'Bishops do it on diagonals. Look for two enemy pieces on the same line with nothing between them.' },
+    ],
+    puzzles: [
+      { fen: '4q3/6pp/8/4k3/8/8/PP3PPP/R5K1 w - - 0 1', solve: 'Re1+ Kd6 Rxe8', text: 'King and queen stood on the same file.' },
+      { fen: '6r1/pp4pp/8/3k4/8/8/PP3PPP/3B2K1 w - - 0 1', solve: 'Bb3+ Kd6 Bxg8', text: 'King and rook stood on the same diagonal.' },
+      { fen: 'r5k1/5ppp/8/8/3K4/8/5PPP/3Q4 b - - 0 1', solve: 'Rd8+ Kc3 Rxd1', text: 'In endgames the king walks into skewers easily. Check the lines before you step.' },
+      { fen: '8/8/p7/b3k3/8/7R/5PP1/6K1 w - - 0 1', solve: 'Rh5+ Kd4 Rxa5', text: 'It works along a row as well. The bishop stood behind the king.' },
+    ],
+  },
+  {
+    id: 'discovery', name: 'Discovered attacks', about: 'Move one piece to open the line of another.',
+    steps: [
+      { fen: '3q2k1/pp3ppp/8/8/8/3B4/PP3PPP/3R2K1 w - - 0 1', arrows: ['d1d3'], text: 'White’s own bishop stands between the rook and the black queen. When the bishop moves, the rook attacks her.' },
+      { fen: '3q2k1/pp3ppB/8/8/8/8/PP3PPP/3R2K1 b - - 0 1', arrows: ['h7g8', 'd1d8'], text: 'So let the bishop move with a threat of its own, best of all a check. Black must answer the check, and the queen is lost.' },
+    ],
+    puzzles: [
+      { fen: '3q2k1/pp3ppp/8/8/8/3B4/PP3PPP/3R2K1 w - - 0 1', solve: 'Bxh7+ Kxh7 Rxd8', text: 'A bishop for a queen.' },
+      { fen: '4k3/pp3ppp/3q4/4N3/8/8/PP3PPP/4R1K1 w - - 0 1', solve: 'Nc4+', text: 'The rook gives check and the knight attacks the queen at the same time.' },
+      { fen: '3r2k1/pp3ppp/8/8/3b4/8/PP3PPP/3Q2K1 b - - 0 1', solve: 'Bxf2+ Kxf2 Rxd1', text: 'The same trick for Black, on f2.' },
+      { fen: '4q2k/pp3ppp/8/4N3/8/8/PP3PPP/4R1K1 w - - 0 1', solve: 'Ng6+ hxg6 Rxe8+', text: 'The knight gives check and opens the e-file.' },
+    ],
+  },
+  {
+    id: 'back-rank', name: 'Back-rank checkmate', about: 'The most common checkmate in real games.',
+    steps: [
+      { fen: '3R2k1/5ppp/8/8/8/8/5PPP/6K1 b - - 0 1', arrows: ['d8g8'], text: 'The king is shut in by his own pawns. A rook or queen on the last row is checkmate.' },
+      { fen: '6k1/5pp1/7p/8/8/8/5PPP/3R2K1 w - - 0 1', arrows: ['g8h7'], text: 'One small pawn move, such as h6, gives the king a way out. Think of it when the rooks and queens are still on the board.' },
+    ],
+    puzzles: [
+      { fen: '6k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1', solve: 'Rd8#', text: 'No way out and nobody to block.' },
+      { fen: '3r2k1/5ppp/8/8/8/8/3Q1PPP/3R2K1 w - - 0 1', solve: 'Qxd8#', text: 'The rook was the only guard of the last row.' },
+      { fen: 'r2r2k1/5ppp/8/8/8/8/3Q1PPP/3R2K1 w - - 0 1', solve: 'Qxd8+ Rxd8 Rxd8#', text: 'Count: two attackers against two guards, and your last one gives checkmate. The queen was worth giving.' },
+      { fen: '2r3k1/5ppp/8/8/8/5N2/5PPP/6K1 b - - 0 1', solve: 'Rc1+ Ne1 Rxe1#', text: 'Blocking only delays it by a move.' },
+    ],
+  },
+  {
+    id: 'mate', name: 'Checkmate in one', about: 'Four patterns worth knowing by heart.',
+    steps: [
+      { fen: '7k/6Q1/5K2/8/8/8/8/8 b - - 0 1', arrows: ['f6g7'], text: 'The queen next to the king, protected by a friend. The king cannot take her and has nowhere to go. This is the pattern you will use most.' },
+      { fen: '1R5k/R7/8/8/8/8/8/6K1 b - - 0 1', arrows: ['b8h8', 'a7h7'], text: 'Two rooks: one keeps the king on the last row, the other gives check on it.' },
+      { fen: '7k/8/5K2/8/8/8/8/6Q1 w - - 0 1', text: 'Before you give a check, ask three questions. Can the king move? Can something block? Can something take my piece? Three times no is checkmate.' },
+    ],
+    puzzles: [
+      { fen: '7k/8/5K2/8/8/8/8/6Q1 w - - 0 1', solve: 'Qg7#', text: 'The king on f6 protects the queen.' },
+      { fen: 'e4 e5 Bc4 Nc6 Qh5 Nf6', solve: 'Qxf7#', text: 'Scholar’s Mate. As Black, answer an early Qh5 by protecting f7 and e5 first.' },
+      { fen: '7k/R7/8/8/8/8/8/1R4K1 w - - 0 1', solve: 'Rb8#', text: 'The rook on a7 guards the seventh row.' },
+      { fen: '6rk/6pp/8/6N1/8/8/6PP/6K1 w - - 0 1', solve: 'Nf7#', text: 'Smothered mate: the king is shut in by his own pieces, and only a knight can jump over them.' },
+    ],
+  },
+  {
+    id: 'trade', name: 'Good and bad trades', about: 'What pieces are worth, and when to swap them.',
+    steps: [
+      { fen: 'r1bqkbnr/pppppppp/2n5/8/8/2N5/PPPPPPPP/R1BQKBNR w KQkq - 0 1', text: 'Count like this: pawn 1, knight 3, bishop 3, rook 5, queen 9. A trade is good if you get more than you give.' },
+      { fen: '6k1/pp3ppp/1qp5/3n4/8/1B6/PP3PPP/3Q2K1 w - - 0 1', arrows: ['b3d5', 'd1d5', 'c6d5'], text: 'Count attackers and protectors. Two pieces attack the knight and one pawn protects it, so White can take. Start with the least valuable piece.' },
+      { fen: '3q2k1/pp3ppp/8/8/8/8/PP1Q1PPP/3R2K1 w - - 0 1', text: 'When you are ahead, trade pieces: fewer pieces mean fewer surprises. When you are behind, keep them on the board.' },
+    ],
+    puzzles: [
+      { fen: '6k1/pp3ppp/1qp5/3n4/8/1B6/PP3PPP/3Q2K1 w - - 0 1', solve: 'Bxd5', text: 'The bishop goes first. If the queen took first, the pawn would take her.' },
+      { fen: '5rk1/pp3pp1/7p/8/8/B7/PP3PPP/2R3K1 w - - 0 1', solve: 'Bxf8', text: 'The rook was protected, but a rook for a bishop is a good trade: 5 for 3.' },
+      { fen: '2r3k1/pp3ppp/5b2/8/8/2R5/PP3PPP/2R3K1 b - - 0 1', solve: 'Bxc3', text: 'Bishop for rook. Taking with your own rook first would only swap rooks.' },
+    ],
+  },
+];
+
+// `goal`: 'mate', 'promote' or 'draw'. The engine plays the other side.
+export const ENDGAMES = [
+  {
+    id: 'end-two-rooks', name: 'Checkmate with two rooks', goal: 'mate', fen: '8/8/8/3k4/8/8/8/R3K2R w - - 0 1',
+    about: 'The easiest one. The rooks climb the board like a ladder.',
+    tips: ['Put one rook on a row in front of the king, so he cannot cross it.', 'Give check with the other rook on the next row. The king must step back.', 'If the king comes close to a rook, move that rook to the far side of the same row.'],
+  },
+  {
+    id: 'end-queen', name: 'Checkmate with a queen', goal: 'mate', fen: '8/8/8/4k3/8/8/3QK3/8 w - - 0 1',
+    about: 'You will need this one most often.',
+    tips: ['Place the queen a knight’s move away from the king. His space gets smaller.', 'When he moves, copy his step with the queen until he is on the edge.', 'Then stop: leave him two squares to walk on, or it is stalemate and a draw.', 'Bring your king next to his, and give checkmate with the queen protected by your king.'],
+  },
+  {
+    id: 'end-rook', name: 'Checkmate with a rook', goal: 'mate', fen: '8/8/8/4k3/8/8/4K3/7R w - - 0 1',
+    about: 'It needs patience and help from your king.',
+    tips: ['Use the rook to cut off the king along a row or file.', 'Walk your king up until the two kings face each other with one square between them.', 'Now a check from the side pushes him back one row.', 'If you need him to step in front of your king, make a waiting move with the rook.'],
+  },
+  {
+    id: 'end-pawn', name: 'Win with a king and a pawn', goal: 'promote', fen: '4k3/8/4K3/4P3/8/8/8/8 w - - 0 1',
+    about: 'Turn your last pawn into a queen.',
+    tips: ['The king goes first, the pawn follows.', 'Step to the side with your king and take away the squares in front of the pawn.', 'Push the pawn when your king controls the square where it becomes a queen.'],
+  },
+  {
+    id: 'end-hold', name: 'Save a draw against a pawn', goal: 'draw', fen: '8/4k3/8/4PK2/8/8/8/8 b - - 0 1',
+    about: 'You are a pawn down, but you can hold.',
+    tips: ['Stay in front of the pawn.', 'When you must step back, step straight back, in line with the pawn.', 'When the white king steps forward, step in front of him with one square between you.'],
+  },
+];

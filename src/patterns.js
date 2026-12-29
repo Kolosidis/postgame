@@ -1,4 +1,5 @@
 // Turns finished reviews into habits: what keeps going wrong, when, and in which openings.
+import { lessonFor } from './lessons.js';
 import { explain, isBad, parseClocks, reviewGame } from './analysis.js';
 
 const WORTH = { n: 3, b: 3, r: 5, q: 9 };
@@ -30,7 +31,17 @@ export function gameReport({ game, pgn, headers, moves, evals, side, result }) {
     p.n += 1;
     if (isBad(item.cls)) mistakes.push({ i, san: moves[i].san, cls: item.cls, loss: item.loss, phase, pace: clocks?.[i].pace, theme: explain(moves, evals, items, i).theme });
   });
-  return { game, side, result, accuracy: accuracy[color], opening: openingFamily(openingName(pgn)), timed: !!clocks, phases, mistakes };
+  return { game, side, result, accuracy: accuracy[color], opening: openingFamily(openingName(pgn)), lesson: lessonFor(moves, side), timed: !!clocks, phases, mistakes };
+}
+
+// The most common number, if it came up at least twice.
+function usual(numbers) {
+  const top = commonest(numbers, (n) => n);
+  return top?.length > 1 ? top[0] : null;
+}
+// The biggest group of a list.
+function commonest(list, key) {
+  return Object.values(Object.groupBy(list, key)).sort((a, b) => b.length - a.length)[0];
 }
 
 export function summarise(reports) {
@@ -52,9 +63,12 @@ export function summarise(reports) {
   });
 
   const openings = Object.entries(Object.groupBy(reports.filter((r) => r.opening), (r) => `${r.opening}|${r.side}`))
-    .map(([key, list]) => ({
+    .map(([key, list]) => [key, list, commonest(list.filter((r) => r.lesson), (r) => r.lesson.lesson.id)?.[0].lesson.lesson])
+    .map(([key, list, lesson]) => ({
       name: key.split('|')[0],
       side: list[0].side,
+      lesson,
+      left: usual(list.flatMap((r) => (r.lesson?.ply && r.lesson.lesson === lesson ? [Math.ceil(r.lesson.ply / 2)] : []))),
       games: list.length,
       points: list.reduce((t, r) => t + { Won: 1, Drew: 0.5, Lost: 0 }[r.result], 0),
       accuracy: list.reduce((t, r) => t + r.accuracy, 0) / list.length,

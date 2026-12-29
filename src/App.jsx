@@ -1,16 +1,19 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Chess } from 'chess.js';
-import { Chessboard } from 'react-chessboard';
 import { fetchGames, fetchMonths, viewFrom } from './chesscom.js';
 import Patterns from './Patterns.jsx';
 import { openingName } from './patterns.js';
-import Review, { Badge, BOARD } from './Review.jsx';
+import Board from './Board.jsx';
+import Openings from './Openings.jsx';
+import Train from './Train.jsx';
+import { dueCards } from './train.js';
+import Review from './Review.jsx';
 import { gameRoute, parseRoute, pgnRoute } from './route.js';
 import Settings from './Settings.jsx';
 import { storage } from './storage.js';
 import { hasReview } from './store.js';
 
-const monthName = (m) => new Date(`${m.replace('/', '-')}-15`).toLocaleDateString('en', { month: 'long', year: 'numeric' });
+const monthName = (m) => new Date(`${m.replace('/', '-')}-15`).toLocaleDateString('en', { month: 'short', year: 'numeric' });
 
 const PAGE = 20;
 
@@ -35,14 +38,17 @@ export default function App() {
   const [month, setMonth] = useState('');
   const [games, setGames] = useState(null);
   const [error, setError] = useState('');
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState(!!name); // a remembered player is looked up at once
   const [game, setGame] = useState(null); // { chess, pgn, side, url, share, start }
+  const [learn, setLearn] = useState(null); // null: not in the openings; '' the list; else a lesson
+  const [train, setTrain] = useState(null); // the same for the training pages
   const [view, setView] = useState('games');
   const [loading, setLoading] = useState(false); // fetching the game a link points to
 
   const [syncing, setSyncing] = useState(false);
   const [synced, setSynced] = useState(''); // result of the last sync
   const [shown, setShown] = useState(PAGE);
+  const [only, setOnly] = useState(''); // '', 'Won', 'Lost' or 'Drew'
 
   // The address decides what is open, so Back, reload and shared links all work.
   const visit = useRef(0);
@@ -50,6 +56,13 @@ export default function App() {
     const turn = ++visit.current;
     const route = parseRoute(location.hash);
     setLoading(false);
+    setLearn(route?.openings ?? null);
+    setTrain(route?.train ?? null);
+    if (route?.openings !== undefined || route?.train !== undefined) {
+      setGame(null);
+      window.scrollTo(0, 0);
+      return;
+    }
     if (!route) {
       setGame(null);
       if (location.hash.length > 2) setError('That link is not complete. Ask for it again, or find the game below.');
@@ -74,17 +87,11 @@ export default function App() {
     return () => window.removeEventListener('popstate', follow);
   }, []);
 
-  // Come back to the same place in the list after closing a review.
+  // Come back to the same place in the list after a review or the openings.
   const scroll = useRef(0);
-  useLayoutEffect(() => window.scrollTo(0, game ? 0 : scroll.current), [game]);
-
-  function close() {
-    if (history.state === 'review') history.back();
-    else { // opened straight from a link: there is no earlier page of ours to go back to
-      history.replaceState(null, '', location.pathname + location.search);
-      follow();
-    }
-  }
+  const elsewhere = learn !== null || train !== null;
+  const away = !!game || elsewhere;
+  useLayoutEffect(() => window.scrollTo(0, away ? 0 : scroll.current), [game, elsewhere]);
 
   // Returning visitors see their games straight away.
   useEffect(() => { if (name) findPlayer(); }, []);
@@ -166,47 +173,77 @@ export default function App() {
 
   const openGame = (g, user, start) => show(g.pgn, viewFrom(g, user).side, g.url, start, gameRoute(user, g));
 
+  // With a player on screen their games come first and the forms fold away.
+  const known = player || busy;
+  const due = away ? 0 : dueCards().length;
+  const list = games?.filter((g) => !only || viewFrom(g, player.user).result === only);
+  const search = (
+    <form className="search" onSubmit={findPlayer}>
+      <label htmlFor="user">Chess.com username</label>
+      <div>
+        <input id="user" value={name} onChange={(e) => setName(e.target.value)} required maxLength={50}
+          pattern="\s*[A-Za-z0-9_\-]+\s*" title="Letters, numbers, - and _ only" autoComplete="off" autoCapitalize="none" spellCheck="false" />
+        <button className="primary" disabled={busy || syncing}>{busy ? 'Finding…' : 'Find games'}</button>
+      </div>
+    </form>
+  );
+  const paste = (
+    <form onSubmit={(e) => { e.preventDefault(); show(new FormData(e.target).get('pgn').trim(), 'white'); }}>
+      <textarea name="pgn" aria-label="PGN" rows="7" required placeholder="1. e4 e5 2. Nf3 Nc6 …" />
+      <button className="primary">Review this game</button>
+    </form>
+  );
+
   return (
     <>
       <header className="top">
-        <span className="brand"><span aria-hidden="true">♞</span> Postgame</span>
-        <div className="actions">
+        <a className="brand" href="#/" aria-label="Postgame, home" onClick={() => { scroll.current = 0; window.scrollTo(0, 0); }}><span aria-hidden="true">♞</span> Postgame</a>
+        <nav aria-label="Main">
+          <a href="#/" aria-current={elsewhere ? undefined : game ? 'true' : 'page'}>Games</a>
+          <a href="#/openings" aria-current={learn === null ? undefined : learn ? 'true' : 'page'} onClick={() => { if (!away) scroll.current = window.scrollY; }}>Openings</a>
+          <a href="#/train" aria-current={train === null ? undefined : train ? 'true' : 'page'} onClick={() => { if (!away) scroll.current = window.scrollY; }}>Train</a>
           <Settings />
-          {game && <button onClick={close}>← All games</button>}
-        </div>
+        </nav>
       </header>
 
+      {learn !== null && <Openings id={learn} />}
+      {train !== null && <Train id={train} />}
       {loading && <main className="home"><p role="status">Opening the shared game…</p></main>}
       {game && <Review key={game.share + game.start} {...game} />}
       {/* Kept in place while a review is open, so lists and patterns are still there afterwards. */}
-        <main className={player ? 'home' : 'home intro'} hidden={!!game || loading}>
+        <main className={known ? 'home' : 'home intro'} hidden={away || loading}>
           <div className="start">
-          <h1>Review your chess games for free</h1>
-          <p className="lead">Enter a Chess.com username, pick a game, and see which moves went wrong, what to play instead, and why.</p>
-
-          <form className="search" onSubmit={findPlayer}>
-            <label htmlFor="user">Chess.com username</label>
-            <div>
-              <input id="user" value={name} onChange={(e) => setName(e.target.value)} required maxLength={50}
-                pattern="\s*[A-Za-z0-9_\-]+\s*" title="Letters, numbers, - and _ only" autoComplete="off" autoCapitalize="none" spellCheck="false" />
-              <button className="primary" disabled={busy || syncing}>{busy ? 'Finding…' : 'Find games'}</button>
-            </div>
-          </form>
-          {error && <p className="error" role="alert">{error}</p>}
-          <details>
-            <summary>Or paste a PGN</summary>
-            <form onSubmit={(e) => { e.preventDefault(); show(new FormData(e.target).get('pgn').trim(), 'white'); }}>
-              <textarea name="pgn" aria-label="PGN" rows="7" required placeholder="1. e4 e5 2. Nf3 Nc6 …" />
-              <button className="primary">Review this game</button>
-            </form>
-          </details>
+            {known ? (
+              <>
+                <h1>{player ? `${player.user}’s games` : 'Finding games…'}</h1>
+                {error && <p className="error" role="alert">{error}</p>}
+                {player && due > 0 && <p className="learn">{due === 1 ? 'One position' : `${due} positions`} from your own games {due === 1 ? 'is' : 'are'} ready to practise. <a href="#/train/practice">Practise now</a></p>}
+                <details key={player?.user}>
+                  <summary>Another player, or paste a PGN</summary>
+                  {search}
+                  {paste}
+                </details>
+              </>
+            ) : (
+              <>
+                <h1>Review your chess games for free</h1>
+                <p className="lead">Enter a Chess.com username, pick a game, and see which moves went wrong, what to play instead, and why.</p>
+                {search}
+                {error && <p className="error" role="alert">{error}</p>}
+                <details>
+                  <summary>Or paste a PGN</summary>
+                  {paste}
+                </details>
+                <p>New to chess, or no games yet? Start with <a href="#/train">the basics</a> or <a href="#/openings">learn an opening</a>.</p>
+              </>
+            )}
           </div>
 
-          {!player && (
+          {busy && <Ghosts />}
+          {!known && (
             <section className="example">
-              <div className="board" inert>
-                <Chessboard options={{ ...BOARD, id: 'example', position: '1Q2kb1r/p2n1ppp/4q3/4p1B1/4P3/8/PPP2PPP/2KR4 b k - 1 16', allowDragging: false }} />
-                <Badge cls="brilliant" style={{ left: '25%', top: '2%' }} />
+              <div inert>
+                <Board id="example" fen="1Q2kb1r/p2n1ppp/4q3/4p1B1/4P3/8/PPP2PPP/2KR4 b k - 1 16" last={{ from: 'b3', to: 'b8' }} tint="#1fb8a6" badge="brilliant" />
               </div>
               <p><strong>Qb8+ is brilliant.</strong> It gives up the queen to force checkmate on the next move.</p>
               <button onClick={() => show(EXAMPLE, 'white')}>See this example review</button>
@@ -224,21 +261,28 @@ export default function App() {
               </div>
               <div hidden={view !== 'games'}>
               <div className="listhead">
-                <h2>{player.user}’s games</h2>
+                <h2 className="unseen">Game list</h2>
                 <div className="actions">
-                <button onClick={sync} disabled={syncing || busy}>{syncing ? 'Syncing…' : 'Sync games'}</button>
                 <select aria-label="Month" disabled={syncing} value={month} onChange={(e) => setMonth(e.target.value)}>
                   {player.months.map((m) => <option key={m} value={m}>{monthName(m)}</option>)}
                 </select>
+                <select aria-label="Result" value={only} onChange={(e) => { setOnly(e.target.value); setShown(PAGE); }}>
+                  <option value="">All results</option>
+                  <option value="Won">Won</option>
+                  <option value="Lost">Lost</option>
+                  <option value="Drew">Drawn</option>
+                </select>
+                <button onClick={sync} disabled={syncing || busy}>{syncing ? 'Syncing…' : 'Sync games'}</button>
                 </div>
               </div>
               <p className="synced" role="status">{synced}</p>
-              {!games && !error && <ul className="games" aria-label="Loading games">{[1, 2, 3, 4, 5].map((n) => <li key={n} className="ghost" />)}</ul>}
+              {!games && !error && <Ghosts />}
               {games?.length === 0 && <p>No standard chess games this month. Try another month.</p>}
+              {games?.length > 0 && !list.length && <p>No {only === 'Drew' ? 'drawn' : only.toLowerCase()} games this month.</p>}
               <ul className="games">
-                {games?.slice(0, shown).map((g) => <GameRow key={g.url} game={g} user={player.user} onOpen={openGame} />)}
+                {list?.slice(0, shown).map((g) => <GameRow key={g.url} game={g} user={player.user} onOpen={openGame} />)}
               </ul>
-              {games?.length > shown && <button className="more" onClick={() => setShown(shown + PAGE)}>Show more ({games.length - shown} left)</button>}
+              {list?.length > shown && <button className="more" onClick={() => setShown(shown + PAGE)}>Show more ({list.length - shown} left)</button>}
               </div>
             </section>
           )}
@@ -252,6 +296,8 @@ export default function App() {
     </>
   );
 }
+
+const Ghosts = () => <ul className="games" aria-label="Loading games">{[1, 2, 3, 4, 5].map((n) => <li key={n} className="ghost" />)}</ul>;
 
 function GameRow({ game, user, onOpen }) {
   const { side, foe, result } = viewFrom(game, user);
