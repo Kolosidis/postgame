@@ -10,18 +10,19 @@ Postgame reviews your chess games for free. It rates every move, shows what you 
 4. [What the move ratings mean](#what-the-move-ratings-mean)
 5. [Practising your mistakes](#practising-your-mistakes)
 6. [Exploring your own ideas](#exploring-your-own-ideas)
-7. [Finding patterns across your games](#finding-patterns-across-your-games)
-8. [Learning an opening](#learning-an-opening)
-9. [Training](#training)
-10. [Beginner mode](#beginner-mode)
-11. [Sharing a position](#sharing-a-position)
-12. [Settings](#settings)
-13. [Installing it as an app](#installing-it-as-an-app)
-14. [Keyboard shortcuts](#keyboard-shortcuts)
-15. [Privacy and saved data](#privacy-and-saved-data)
-16. [Limits](#limits)
-17. [Troubleshooting](#troubleshooting)
-18. [Running it yourself](#running-it-yourself)
+7. [Analysing any position](#analysing-any-position)
+8. [Finding patterns across your games](#finding-patterns-across-your-games)
+9. [Learning an opening](#learning-an-opening)
+10. [Training](#training)
+11. [Beginner mode](#beginner-mode)
+12. [Sharing a position](#sharing-a-position)
+13. [Settings](#settings)
+14. [Installing it as an app](#installing-it-as-an-app)
+15. [Keyboard shortcuts](#keyboard-shortcuts)
+16. [Privacy and saved data](#privacy-and-saved-data)
+17. [Limits](#limits)
+18. [Troubleshooting](#troubleshooting)
+19. [Running it yourself](#running-it-yourself)
 
 ## Quick start
 
@@ -118,6 +119,18 @@ Ask "what if I had played this?" at any point in a finished review. Move any pie
 - **Undo** takes back a move, and **Back to the game** returns to where you were
 
 On the board, pawns always promote to a queen. For another piece, type the move, for example `a8=N`.
+
+## Analysing any position
+
+Press **Analysis** at the top of any page to find the best move in any position, with the reason for it.
+
+- **Play moves** on the board, for either side. Each move is rated like in a review.
+- **Set up** places pieces by hand. Pick a piece, then tap the squares it should stand on. Drag a piece to move it, or off the board to remove it. Choose who moves next, then press **Find the best move**.
+- **Position as text (FEN)** loads a position copied from another site or a book. The same box lets you copy yours.
+- **Look deeper** gives the engine more time. With **Analysis** set to **Deep** in Settings, this happens by itself.
+- **Share this position** makes a link to the position on the board.
+
+Use it for finished games, study and practice. Using an engine while you play someone else is cheating, and Chess.com can close your account for it.
 
 ## Finding patterns across your games
 

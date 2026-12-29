@@ -185,3 +185,10 @@ progress::-webkit-progress-bar { background: var(--raised); } progress::-webkit-
 .chart a:hover::after, .chart a:focus-visible::after { content: attr(data-tip); position: absolute; z-index: 6; bottom: calc(100% + .4rem); width: max-content; max-width: 15rem; padding: .5rem .7rem; border: 1px solid var(--line); border-radius: 6px; background: var(--card); color: var(--text); font-size: .85rem; box-shadow: 0 4px 14px #0004; }
 .chart .left::after { left: 0; } .chart .right::after { right: 0; } .chart .mid::after { left: 50%; transform: translateX(-50%); }
 .openings section > .card { margin-top: .7rem; }
+.controls.words button { font-size: 1rem; padding: .45rem .3rem; } .controls [aria-pressed=true] { background: var(--accent); border-color: var(--accent); color: #1c1608; }
+.brushes { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .3rem; } .brushes button { display: grid; place-items: center; padding: .15rem; background: var(--sq-dark); } .brushes svg { width: 100%; max-width: 44px; height: auto; }
+.brushes [aria-pressed=true] { background: var(--accent); outline: 3px solid var(--link); outline-offset: 1px; }
+.fen { width: 100%; display: grid; gap: .3rem; } .turn { display: flex; align-items: center; gap: .7rem; }
+fieldset { border: 1px solid var(--line); border-radius: 6px; margin: 0; padding: .4rem .8rem .6rem; display: grid; gap: .4rem; } fieldset input { width: 1.15rem; height: 1.15rem; accent-color: var(--accent); vertical-align: -.2em; }
+/* Four links leave no room for the name on phones; the knight stays. */
+@media (max-width: 480px) { .brand b { display: none; } }

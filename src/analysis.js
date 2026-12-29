@@ -574,6 +574,19 @@ function mateIdea(fen, pv) {
   return chess.isCheckmate() && 'rq'.includes(last.piece) && king[1] === row && last.to[1] === row ? 'back-rank' : 'mate';
 }
 
+// The engine's first choice in a position and why. `prev` is the move that led there, if known,
+// and `avoided` the reply that punished what was played instead.
+export function suggest(fen, { score, lines }, prev, avoided) {
+  const { pv } = lines[0];
+  const steps = lineSteps(fen, pv);
+  const reasons = merits(fen, pv, score, prev, avoided);
+  if (!reasons.length) {
+    const plan = steps[2]?.label.replace(/^\d+\. /, '');
+    reasons.push(`It improves the position without an immediate threat.${plan ? ` The plan is to continue with ${plan}.` : ''}`);
+  }
+  return { san: play(fen, pv[0]).move.san, reasons, steps };
+}
+
 export function explain(moves, evals, items, i) {
   const move = moves[i];
   const item = items[i];
@@ -597,15 +610,7 @@ export function explain(moves, evals, items, i) {
   else if (wrong?.theme === 'tactics') result.idea = ideaOf(play(move.after, after.lines[0].pv[0]).move);
   else if (wrong?.theme === 'missed') result.idea = matesFor(before.score, move.color) ? mateIdea(move.before, pv) : ideaOf(play(move.before, pv[0]).move);
   if (!item.isBest) {
-    const san = play(move.before, item.best).move.san;
-    const steps = lineSteps(move.before, pv);
-    const reply = after.lines.length ? play(move.after, after.lines[0].pv[0]).move : null;
-    const reasons = merits(move.before, pv, before.score, prev, reply);
-    if (!reasons.length) {
-      const plan = steps[2]?.label.replace(/^\d+\. /, '');
-      reasons.push(`It improves the position without an immediate threat.${plan ? ` The plan is to continue with ${plan}.` : ''}`);
-    }
-    result.best = { san, reasons, steps };
+    result.best = suggest(move.before, before, prev, after.lines.length ? play(move.after, after.lines[0].pv[0]).move : null);
   }
   if (after.lines.length) result.continuation = lineSteps(move.after, after.lines[0].pv, 6);
   return result;

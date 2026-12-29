@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { gameRoute, parseRoute, pgnRoute } from './route.js';
+import { gameRoute, parseRoute, pgnRoute, positionRoute } from './route.js';
 import { openingFamily, openingName, phaseOf, summarise } from './patterns.js';
 
 test('links survive a round trip and bad ones are refused', () => {
@@ -10,6 +10,9 @@ test('links survive a round trip and bad ones are refused', () => {
   assert.deepEqual(parseRoute('#/openings'), { openings: '' });
   assert.deepEqual(parseRoute('#/openings/caro-kann'), { openings: 'caro-kann' });
   assert.deepEqual(parseRoute('#/train/end-queen'), { train: 'end-queen' });
+  const fen = '4k3/8/8/8/8/8/8/4K2R w K - 3 20';
+  assert.deepEqual(parseRoute(positionRoute(fen)), { analysis: fen });
+  assert.deepEqual(parseRoute('#/analysis'), { analysis: '' });
   const pgn = '[White "A / B"]\n\n1. e4 e5 1/2-1/2';
   assert.deepEqual(parseRoute(`${pgnRoute(pgn)}/2`), { pgn, ply: 2 });
   for (const bad of ['', '#', '#/game/a/2024/1/5', '#/game/../../x/2024/01/5', '#/pgn/%E0%A4%A/1', '#/game/a/2024/01/x']) assert.equal(parseRoute(bad), null, bad);

@@ -13,7 +13,8 @@ const LOOK = {
 
 // The one chessboard of the app. `playable` is the position a move can be made in (null: look only)
 // and `onMove` gets the move as UCI ("e2e4"). `last` highlights a move, `badge` rates it.
-export default function Board({ id, fen, orientation = 'white', playable = null, onMove, promoteTo, arrows = [], last, tint = '#e8b84a', badge }) {
+// With `onEdit(from, to)` pieces go anywhere instead: `from` is null for a tap, `to` null beside the board.
+export default function Board({ id, fen, orientation = 'white', playable = null, onMove, promoteTo, arrows = [], last, tint = '#e8b84a', badge, onEdit }) {
   const [picked, setPicked] = useState(null); // square tapped while choosing a move
   useEffect(() => setPicked(null), [fen, playable]);
 
@@ -44,6 +45,7 @@ export default function Board({ id, fen, orientation = 'white', playable = null,
     return onMove(from + to + (promotes ? promoteTo?.(from + to) || 'q' : ''));
   }
   function tap({ square }) {
+    if (onEdit) return onEdit(null, square);
     if (!playable) return;
     if (mine(square)) setPicked(square === picked ? null : square);
     else if (picked) drop(picked, square);
@@ -56,13 +58,14 @@ export default function Board({ id, fen, orientation = 'white', playable = null,
         id,
         position: fen,
         boardOrientation: orientation,
-        allowDragging: !!playable,
-        canDragPiece: ({ square }) => mine(square),
-        onPieceDrop: ({ sourceSquare, targetSquare }) => !!targetSquare && targetSquare !== sourceSquare && drop(sourceSquare, targetSquare),
+        allowDragging: !!playable || !!onEdit,
+        canDragPiece: ({ square }) => !!onEdit || mine(square),
+        onPieceDrop: ({ sourceSquare, targetSquare }) => onEdit ? (sourceSquare !== targetSquare && onEdit(sourceSquare, targetSquare), true) : !!targetSquare && targetSquare !== sourceSquare && drop(sourceSquare, targetSquare),
         onSquareClick: tap,
         allowDrawingArrows: false,
         arrows: arrows.map((a) => ({ startSquare: a.slice(0, 2), endSquare: a.slice(2, 4), color: COLORS.best })),
         animationDurationInMs: 180,
+        showAnimations: !onEdit, // a placed piece is there at once
         ...LOOK,
         squareStyles: picked
           ? Object.fromEntries([[picked, { boxShadow: `inset 0 0 0 100px ${COLORS.best}80` }], ...hints.map((s) => [s, { boxShadow: `inset 0 0 0 4px ${COLORS.best}` }])])
@@ -72,6 +75,14 @@ export default function Board({ id, fen, orientation = 'white', playable = null,
     </div>
   );
 }
+
+// White's share of the winning chances, beside the board.
+export const EvalBar = ({ score, orientation }) => (
+  <div className="evalbar" role="img" aria-label={score ? `Evaluation ${score.text}` : 'Evaluation pending'}
+    style={{ transform: orientation === 'black' ? 'rotate(180deg)' : undefined }}>
+    <div style={{ height: `${score?.win ?? 50}%` }} />
+  </div>
+);
 
 // Top-right corner of a square, as offsets within the board.
 function corner(square, orientation) {

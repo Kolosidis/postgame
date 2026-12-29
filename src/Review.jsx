@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Chess } from 'chess.js';
 import { CLASSES, explain, isBad, parseClocks, reviewGame } from './analysis.js';
-import Board from './Board.jsx';
+import Board, { EvalBar } from './Board.jsx';
 import { Badge, COLORS } from './ratings.jsx';
 import { lessonFor } from './lessons.js';
 import { analyseGame, evaluatePosition } from './engine.js';
@@ -179,10 +179,7 @@ export default function Review({ chess, pgn, side, url, share, start = 0 }) {
         <p className="back"><a href="#/">← All games</a> <small>{openingName(pgn)}</small></p>
         <Player color={top} headers={headers} review={review} />
         <div className="boardrow">
-          <div className="evalbar" role="img" aria-label={score ? `Evaluation ${score.text}` : 'Evaluation pending'}
-            style={{ transform: orientation === 'black' ? 'rotate(180deg)' : undefined }}>
-            <div style={{ height: `${score?.win ?? 50}%` }} />
-          </div>
+          <EvalBar score={score} orientation={orientation} />
           <Board id="review" fen={position} orientation={orientation} playable={playable} onMove={retry ? attempt : tryMove} promoteTo={promoteTo}
             arrows={arrows} last={retry ? null : shown} tint={tint} badge={retry ? null : mark?.cls} />
         </div>
@@ -294,7 +291,7 @@ function Learn({ lesson: { lesson, ply, played, instead } }) {
   );
 }
 
-function Share({ link }) {
+export function Share({ link }) {
   const [said, setSaid] = useState('');
   async function send() {
     const url = location.href.split('#')[0] + link;

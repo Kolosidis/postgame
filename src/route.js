@@ -2,12 +2,15 @@
 //   #/game/<user>/<year>/<month>/<game id>/<move>     a Chess.com game, seen from that user's side
 //   #/openings  and  #/openings/<lesson>             opening lessons
 //   #/train  and  #/train/<lesson>                 practice, basics and endgames
+//   #/analysis  and  #/analysis/<FEN with _ for spaces>   any position
 //   #/pgn/<encoded PGN>/<move>                        a pasted game
 export function parseRoute(hash) {
   const o = /^#\/openings(?:\/([a-z0-9-]{1,40}))?$/.exec(hash);
   if (o) return { openings: o[1] ?? '' };
   const t = /^#\/train(?:\/([a-z0-9-]{1,40}))?$/.exec(hash);
   if (t) return { train: t[1] ?? '' };
+  const a = /^#\/analysis(?:\/([\w/-]{1,120}))?$/.exec(hash);
+  if (a) return { analysis: (a[1] ?? '').replaceAll('_', ' ') };
   const g = /^#\/game\/([\w-]{1,50})\/(\d{4}\/\d{2})\/(\d{1,20})(?:\/(\d{1,4}))?$/.exec(hash);
   if (g) return { user: g[1], month: g[2], id: g[3], ply: +(g[4] ?? 0) };
   const p = /^#\/pgn\/([^/]+)(?:\/(\d{1,4}))?$/.exec(hash);
@@ -20,4 +23,5 @@ export function parseRoute(hash) {
 }
 
 export const gameRoute = (user, game) => `#/game/${user}/${game.month}/${game.url.split('/').pop()}`;
+export const positionRoute = (fen) => `#/analysis/${fen.replaceAll(' ', '_')}`;
 export const pgnRoute = (pgn) => `#/pgn/${encodeURIComponent(pgn)}`;
