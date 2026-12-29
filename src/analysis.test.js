@@ -1,0 +1,100 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { Chess } from 'chess.js';
+import { classify, explain, makeScore, moveLoss, parseClocks, parseInfo, reviewGame, terminalEval } from './analysis.js';
+import { isBook } from './book.js';
+
+const game = (sans) => {
+  const c = new Chess();
+  sans.split(' ').forEach((s) => c.move(s));
+  return c;
+};
+const ev = (turn, ...lines) => {
+  const l = lines.map(([s, pv]) => ({ score: makeScore(s, turn), pv: pv.split(' ') }));
+  return { score: l[0].score, lines: l };
+};
+
+test('scores are from White’s side', () => {
+  assert.equal(makeScore({ cp: 100 }, 'b').text, '-1.0');
+  assert.equal(makeScore({ mate: -2 }, 'b').win, 100);
+  assert.equal(makeScore({ cp: 0 }, 'w').win, 50);
+});
+
+test('parses engine output', () => {
+  assert.deepEqual(parseInfo('info depth 12 seldepth 18 multipv 2 score cp -31 nodes 5 nps 9 time 1 pv e7e5 g1f3'), { multipv: 2, cp: -31, pv: ['e7e5', 'g1f3'] });
+  assert.equal(parseInfo('info depth 12 multipv 1 score mate 3 nodes 5 pv e7e5').mate, 3);
+  assert.equal(parseInfo('info depth 12 multipv 1 score cp 3 upperbound nodes 5 pv e7e5'), null);
+  assert.equal(parseInfo('info string hello'), null);
+});
+
+test('every book line is legal and is matched by position', () => {
+  assert.ok(isBook(game('Nf3 Nc6 e4 e5').fen())); // transposition
+  assert.ok(!isBook(game('a4 h5').fen()));
+});
+
+test('classification thresholds', () => {
+  const base = { book: false, legalMoves: 2, isBest: false, loss: 0, winAfter: 50, secondLoss: 1, prevLoss: 0, sacrifice: false, recapture: false };
+  const is = (o) => classify({ ...base, ...o });
+  assert.equal(is({ loss: 4 }), 'good');
+  assert.equal(is({ loss: 8 }), 'inaccuracy');
+  assert.equal(is({ loss: 15 }), 'mistake');
+  assert.equal(is({ loss: 30 }), 'blunder');
+  assert.equal(is({ loss: 30, prevLoss: 25 }), 'miss');
+  assert.equal(is({ isBest: true, secondLoss: 20 }), 'great');
+  assert.equal(is({ isBest: true, secondLoss: 20, recapture: true }), 'best');
+  assert.equal(is({ isBest: true, secondLoss: null }), 'best');
+  assert.equal(is({ isBest: true, sacrifice: true, winAfter: 70 }), 'brilliant');
+});
+
+test('explains a hung mate and the better move', () => {
+  const c = game('e4 e5 Bc4 Nc6 Qh5 Nf6 Qxf7#');
+  const moves = c.history({ verbose: true });
+  const evals = moves.map((m) => ev(m.color, [{ cp: 0 }, m.from + m.to], [{ cp: 0 }, m.from + m.to]));
+  evals[5] = ev('b', [{ cp: 0 }, 'g7g6 h5f3'], [{ cp: -20 }, 'd8e7']);
+  evals[6] = ev('w', [{ mate: 1 }, 'h5f7'], [{ cp: 0 }, 'h5f3']);
+  evals.push(terminalEval(c));
+  const { items } = reviewGame(moves, evals);
+  assert.equal(items[5].cls, 'blunder');
+  const x = explain(moves, evals, items, 5);
+  assert.match(x.played[0], /forced checkmate in 1, starting with Qxf7#/);
+  assert.equal(x.best.san, 'g6');
+  assert.deepEqual(explain(moves, evals, items, 6).played.at(-1), 'It is checkmate.');
+});
+
+test('explains a piece left hanging', () => {
+  const c = game('e4 e5 Nf3 Nc6 Nxe5 a6');
+  const moves = c.history({ verbose: true });
+  const evals = moves.map((m) => ev(m.color, [{ cp: 0 }, m.from + m.to]));
+  evals[4] = ev('w', [{ cp: 30 }, 'f1b5 a7a6'], [{ cp: 20 }, 'f1c4']);
+  evals[5] = ev('b', [{ cp: 350 }, 'c6e5 d2d4 e5g6'], [{ cp: 0 }, 'a7a6']);
+  evals.push(ev('w', [{ cp: 100 }, 'e5c6']));
+  const { items } = reviewGame(moves, evals);
+  assert.equal(items[4].cls, 'blunder');
+  assert.match(explain(moves, evals, items, 4).played[0], /knight on e5 where it can be taken: Nxe5/);
+});
+
+test('a recapture is not described as winning a piece', () => {
+  const c = game('e4 e5 Nf3 Nc6 Bb5 a6 Bxc6 dxc6');
+  const moves = c.history({ verbose: true });
+  const evals = moves.map((m) => ev(m.color, [{ cp: 0 }, m.from + m.to]));
+  evals.push(ev('w', [{ cp: 0 }, 'e1g1']));
+  const { items } = reviewGame(moves, evals);
+  assert.equal(explain(moves, evals, items, 7).played[0], 'It recaptures the bishop on c6.');
+  assert.equal(explain(moves, evals, items, 6).played[0], 'It exchanges on c6.');
+});
+
+test('move loss is from the mover’s side and never negative', () => {
+  assert.equal(moveLoss('w', { win: 60 }, { win: 40 }), 20);
+  assert.equal(moveLoss('b', { win: 40 }, { win: 60 }), 20);
+  assert.equal(moveLoss('b', { win: 60 }, { win: 40 }), 0);
+});
+
+test('clock: time spent, increment, rushed and time trouble', () => {
+  const moves = [1, 2, 3, 4];
+  const pgn = '1. e4 {[%clk 0:03:01]} e5 {[%clk 0:02:32]} 2. Nf3 {[%clk 0:03:01.5]} Nc6 {[%clk 0:00:09.9]}';
+  const c = parseClocks(pgn, '180+2', moves);
+  assert.deepEqual(c.map((x) => +x.spent.toFixed(1)), [1, 30, 1.5, 144.1]);
+  assert.deepEqual(c.map((x) => x.pace), ['rushed', 'normal', 'rushed', 'trouble']);
+  assert.equal(parseClocks(pgn, '1/86400', moves), null);
+  assert.equal(parseClocks('1. e4 e5', '180', moves), null);
+});
