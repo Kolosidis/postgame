@@ -36,10 +36,11 @@ function startEngine() {
 }
 
 // One-off evaluation, for a move the player tries out.
-export async function evaluatePosition(chess) {
+export async function evaluatePosition(chess, signal) {
   const over = terminalEval(chess);
   if (over) return over;
   const engine = startEngine();
+  signal?.addEventListener('abort', engine.stop);
   try {
     await engine.init();
     return await engine.evaluate(chess.fen());

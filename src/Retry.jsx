@@ -16,21 +16,31 @@ export async function judge(move, before, uci) {
   return { ...tried, status: 'wrong', reply, chances: Math.round(move.color === 'w' ? win : 100 - win) };
 }
 
-export default function Retry({ move, retry, best, onTry, onReset, onShow, onNext }) {
-  const side = move.color === 'w' ? 'White' : 'Black';
-  const solved = retry.status === 'best' || retry.status === 'good';
-
+// For keyboard users, and for anyone who thinks in notation.
+export function MoveInput({ fen, label, onMove }) {
   function submit(e) {
     e.preventDefault();
     const input = e.target.elements.move;
     try {
-      const m = new Chess(move.before).move(input.value.trim());
-      onTry(m.from + m.to + (m.promotion ?? ''));
+      const m = new Chess(fen).move(input.value.trim());
+      input.value = '';
+      onMove(m.from + m.to + (m.promotion ?? ''));
     } catch {
       input.setCustomValidity('That is not a legal move here. Try something like Nf3 or e4.');
       input.reportValidity();
     }
   }
+  return (
+    <form className="type" onSubmit={submit}>
+      <input name="move" aria-label={label} placeholder="Or type it, e.g. Nf3" autoComplete="off" required onInput={(e) => e.target.setCustomValidity('')} />
+      <button>Try</button>
+    </form>
+  );
+}
+
+export default function Retry({ move, retry, best, onTry, onReset, onShow, onNext }) {
+  const side = move.color === 'w' ? 'White' : 'Black';
+  const solved = retry.status === 'best' || retry.status === 'good';
 
   return (
     <div className="card coach" aria-live="polite">
@@ -38,11 +48,7 @@ export default function Retry({ move, retry, best, onTry, onReset, onShow, onNex
       {retry.status === 'ask' && (
         <>
           <p>In the game {side} played {move.san}. Drag a piece, or tap it and then tap where it should go.</p>
-          <form className="type" onSubmit={submit}>
-            <input name="move" aria-label="Type a move" placeholder="Or type it, e.g. Nf3" autoComplete="off" required
-              onInput={(e) => e.target.setCustomValidity('')} />
-            <button>Try</button>
-          </form>
+          <MoveInput fen={move.before} label="Type a move" onMove={onTry} />
         </>
       )}
       {retry.status === 'checking' && <p>Checking your move…</p>}

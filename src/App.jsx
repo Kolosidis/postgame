@@ -1,8 +1,12 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Chess } from 'chess.js';
 import { Chessboard } from 'react-chessboard';
-import { fetchGames, fetchMonths } from './chesscom.js';
+import { fetchGames, fetchMonths, viewFrom } from './chesscom.js';
+import Patterns from './Patterns.jsx';
+import { openingName } from './patterns.js';
 import Review, { Badge, BOARD } from './Review.jsx';
+import { gameRoute, parseRoute, pgnRoute } from './route.js';
+import Settings from './Settings.jsx';
 import { hasReview } from './store.js';
 
 const monthName = (m) => new Date(`${m.replace('/', '-')}-15`).toLocaleDateString('en', { month: 'long', year: 'numeric' });
@@ -31,18 +35,55 @@ export default function App() {
   const [games, setGames] = useState(null);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
-  const [game, setGame] = useState(null); // { chess, pgn, side, url }
+  const [game, setGame] = useState(null); // { chess, pgn, side, url, share, start }
+  const [view, setView] = useState('games');
+  const [loading, setLoading] = useState(false); // fetching the game a link points to
 
   const [syncing, setSyncing] = useState(false);
   const [synced, setSynced] = useState(''); // result of the last sync
   const [shown, setShown] = useState(PAGE);
 
-  // The browser's Back button closes a review instead of leaving the site.
+  // The address decides what is open, so Back, reload and shared links all work.
+  const visit = useRef(0);
+  async function follow() {
+    const turn = ++visit.current;
+    const route = parseRoute(location.hash);
+    setLoading(false);
+    if (!route) {
+      setGame(null);
+      if (location.hash.length > 2) setError('That link is not complete. Ask for it again, or find the game below.');
+      return;
+    }
+    if (route.pgn) return show(route.pgn, 'white', undefined, route.ply);
+    setGame(null);
+    setLoading(true);
+    try {
+      const found = (await fetchGames(route.user, route.month)).find((g) => g.url.endsWith(`/${route.id}`));
+      if (turn !== visit.current) return;
+      if (found) openGame(found, route.user, route.ply);
+      else setError('The game in that link could not be found on Chess.com.');
+    } catch (err) {
+      if (turn === visit.current) setError(err.message);
+    }
+    if (turn === visit.current) setLoading(false);
+  }
   useEffect(() => {
-    const onBack = () => setGame(null);
-    window.addEventListener('popstate', onBack);
-    return () => window.removeEventListener('popstate', onBack);
+    follow();
+    window.addEventListener('popstate', follow);
+    return () => window.removeEventListener('popstate', follow);
   }, []);
+
+  // Come back to the same place in the list after closing a review.
+  const scroll = useRef(0);
+  useLayoutEffect(() => window.scrollTo(0, game ? 0 : scroll.current), [game]);
+
+  function close() {
+    if (history.state === 'review') history.back();
+    else { // opened straight from a link: there is no earlier page of ours to go back to
+      history.replaceState(null, '', location.pathname + location.search);
+      follow();
+    }
+  }
 
   // Returning visitors see their games straight away.
   useEffect(() => { if (name) findPlayer(); }, []);
@@ -104,26 +145,40 @@ export default function App() {
     setSyncing(false);
   }
 
-  function open(pgn, side, url) {
+  // Puts a game on screen, and its address in the address bar unless it is already there.
+  function show(pgn, side, url, start = 0, route) {
     try {
-      setGame({ chess: parsePgn(pgn), pgn, side, url });
-      history.pushState('review', '');
+      const chess = parsePgn(pgn);
+      if (!route) {
+        const plain = parsePgn(pgn);
+        plain.removeComments();
+        route = pgnRoute(plain.pgn());
+      }
+      if (!game) scroll.current = window.scrollY;
+      if (!parseRoute(location.hash)) history.pushState('review', '', route);
+      setGame({ chess, pgn, side, url, share: route, start });
       setError('');
-      window.scrollTo(0, 0);
     } catch {
       setError('That game could not be read. Paste the full PGN of a standard chess game.');
     }
   }
 
+  const openGame = (g, user, start) => show(g.pgn, viewFrom(g, user).side, g.url, start, gameRoute(user, g));
+
   return (
     <>
       <header className="top">
         <span className="brand"><span aria-hidden="true">♞</span> Postgame</span>
-        {game && <button onClick={() => history.back()}>← All games</button>}
+        <div className="actions">
+          <Settings />
+          {game && <button onClick={close}>← All games</button>}
+        </div>
       </header>
 
-      {game ? <Review {...game} /> : (
-        <main className={player ? 'home' : 'home intro'}>
+      {loading && <main className="home"><p role="status">Opening the shared game…</p></main>}
+      {game && <Review key={game.share + game.start} {...game} />}
+      {/* Kept in place while a review is open, so lists and patterns are still there afterwards. */}
+        <main className={player ? 'home' : 'home intro'} hidden={!!game || loading}>
           <div className="start">
           <h1>Review your chess games for free</h1>
           <p className="lead">Enter a Chess.com username, pick a game, and see which moves went wrong, what to play instead, and why.</p>
@@ -139,7 +194,7 @@ export default function App() {
           {error && <p className="error" role="alert">{error}</p>}
           <details>
             <summary>Or paste a PGN</summary>
-            <form onSubmit={(e) => { e.preventDefault(); open(new FormData(e.target).get('pgn').trim(), 'white'); }}>
+            <form onSubmit={(e) => { e.preventDefault(); show(new FormData(e.target).get('pgn').trim(), 'white'); }}>
               <textarea name="pgn" aria-label="PGN" rows="7" required placeholder="1. e4 e5 2. Nf3 Nc6 …" />
               <button className="primary">Review this game</button>
             </form>
@@ -153,12 +208,20 @@ export default function App() {
                 <Badge cls="brilliant" style={{ left: '25%', top: '2%' }} />
               </div>
               <p><strong>Qb8+ is brilliant.</strong> It gives up the queen to force checkmate on the next move.</p>
-              <button onClick={() => open(EXAMPLE, 'white')}>See this example review</button>
+              <button onClick={() => show(EXAMPLE, 'white')}>See this example review</button>
             </section>
           )}
 
           {player && (
             <section>
+              <div className="tabs" role="group" aria-label={`${player.user}’s games`}>
+                <button aria-pressed={view === 'games'} onClick={() => setView('games')}>Games</button>
+                <button aria-pressed={view === 'patterns'} onClick={() => setView('patterns')}>Patterns</button>
+              </div>
+              <div hidden={view !== 'patterns'}>
+                <Patterns key={player.user} user={player.user} months={player.months} onOpen={(g, start) => openGame(g, player.user, start)} />
+              </div>
+              <div hidden={view !== 'games'}>
               <div className="listhead">
                 <h2>{player.user}’s games</h2>
                 <div className="actions">
@@ -172,13 +235,13 @@ export default function App() {
               {!games && !error && <ul className="games" aria-label="Loading games">{[1, 2, 3, 4, 5].map((n) => <li key={n} className="ghost" />)}</ul>}
               {games?.length === 0 && <p>No standard chess games this month. Try another month.</p>}
               <ul className="games">
-                {games?.slice(0, shown).map((g) => <GameRow key={g.url} game={g} user={player.user} onOpen={open} />)}
+                {games?.slice(0, shown).map((g) => <GameRow key={g.url} game={g} user={player.user} onOpen={openGame} />)}
               </ul>
               {games?.length > shown && <button className="more" onClick={() => setShown(shown + PAGE)}>Show more ({games.length - shown} left)</button>}
+              </div>
             </section>
           )}
         </main>
-      )}
 
       <footer>
         Not affiliated with Chess.com. Analysis runs on your device with{' '}
@@ -189,18 +252,15 @@ export default function App() {
 }
 
 function GameRow({ game, user, onOpen }) {
-  const side = game.black.username.toLowerCase() === user.toLowerCase() ? 'black' : 'white';
-  const me = game[side];
-  const foe = game[side === 'white' ? 'black' : 'white'];
-  const result = me.result === 'win' ? 'Won' : foe.result === 'win' ? 'Lost' : 'Drew';
+  const { side, foe, result } = viewFrom(game, user);
   const accuracy = game.accuracies?.[side];
   return (
     <li>
-      <button onClick={() => onOpen(game.pgn, side, game.url)}>
+      <button onClick={() => onOpen(game, user)}>
         <span className={`result ${result}`}>{result}</span>
         <span className="foe">
           <span><i className={`chip ${side}`} title={`Played ${side}`} /> vs {foe.username} <small>({foe.rating})</small></span>
-          <small>{opening(game.pgn)}</small>
+          <small>{openingName(game.pgn)}</small>
         </span>
         <span className="meta">
           <span>{accuracy ? `Chess.com accuracy ${accuracy.toFixed(1)}` : hasReview(game.url) ? '' : 'Not reviewed yet'}{hasReview(game.url) && <b> Reviewed</b>}</span>
@@ -210,6 +270,3 @@ function GameRow({ game, user, onOpen }) {
     </li>
   );
 }
-
-// "…/openings/Closed-Sicilian-Defense-Grand-Prix-Attack-3...g6-4.Bc4" -> "Closed Sicilian Defense Grand Prix Attack"
-const opening = (pgn) => (/\[ECOUrl ".*\/openings\/([^"]+)"/.exec(pgn)?.[1] ?? '').replace(/(-with)?-?(\d|\.\.\.).*$/, '').replaceAll('-', ' ');

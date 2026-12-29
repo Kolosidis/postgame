@@ -1,0 +1,22 @@
+const DEFAULTS = { theme: 'auto', board: 'slate', sound: true };
+
+export const BOARDS = { slate: 'Slate', wood: 'Wood', green: 'Green', contrast: 'High contrast' };
+
+export function settings() {
+  try {
+    return { ...DEFAULTS, ...JSON.parse(localStorage.getItem('settings')) };
+  } catch {
+    return DEFAULTS;
+  }
+}
+
+// The colours themselves live in style.css, keyed by these two attributes.
+export function applySettings(s = settings()) {
+  document.documentElement.dataset.theme = s.theme;
+  document.documentElement.dataset.board = s.board;
+}
+
+export function saveSettings(s) {
+  localStorage.setItem('settings', JSON.stringify(s));
+  applySettings(s);
+}

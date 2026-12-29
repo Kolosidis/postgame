@@ -2,33 +2,37 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Chessboard } from 'react-chessboard';
 import { Chess } from 'chess.js';
 import { CLASSES, explain, isBad, parseClocks, reviewGame } from './analysis.js';
-import { analyseGame } from './engine.js';
+import { analyseGame, evaluatePosition } from './engine.js';
+import Explore from './Explore.jsx';
 import Retry, { judge } from './Retry.jsx';
+import { playMove } from './sound.js';
 import { loadReview, saveReview } from './store.js';
 
-const COLORS = {
+export const COLORS = {
   brilliant: '#1fb8a6', great: '#5b9bd5', best: '#7fb04f', excellent: '#8fbc5f', good: '#93a68a', book: '#b08d6a',
   forced: '#8b93a3', inaccuracy: '#f0c04a', mistake: '#ee9443', miss: '#ee7b6b', blunder: '#e0483e',
 };
 export const BOARD = {
-  darkSquareStyle: { backgroundColor: '#6f8796' },
-  lightSquareStyle: { backgroundColor: '#e6e4da' },
-  darkSquareNotationStyle: { color: '#e6e4da' },
-  lightSquareNotationStyle: { color: '#566b78' },
+  darkSquareStyle: { backgroundColor: 'var(--sq-dark)' },
+  lightSquareStyle: { backgroundColor: 'var(--sq-light)' },
+  darkSquareNotationStyle: { color: 'var(--sq-light)' },
+  lightSquareNotationStyle: { color: 'var(--sq-note)' },
 };
 export const Badge = ({ cls, ...rest }) => <span className={`badge ${cls}`} title={CLASSES[cls].label} {...rest} style={{ background: COLORS[cls], ...rest.style }}>{CLASSES[cls].icon}</span>;
 
-export default function Review({ chess, pgn, side, url }) {
+export default function Review({ chess, pgn, side, url, share, start = 0 }) {
   const moves = useMemo(() => chess.history({ verbose: true }), [chess]);
   const headers = useMemo(() => chess.getHeaders(), [chess]);
-  const [ply, setPly] = useState(0); // number of moves played on the board
+  const [ply, setPly] = useState(() => Math.min(start, moves.length)); // number of moves played on the board
   const [preview, setPreview] = useState(null); // a step of an engine line
   const [flipped, setFlipped] = useState(false);
   const [progress, setProgress] = useState(0);
   const id = url ?? moves[0].before + moves.map((m) => m.lan).join(' ');
   const [evals, setEvals] = useState(() => loadReview(id, moves.length + 1));
   const [retry, setRetry] = useState(null); // { i, status, san?, fen? } while re-solving moves[i]
-  const [picked, setPicked] = useState(null); // square tapped while retrying
+  const [picked, setPicked] = useState(null); // square tapped while choosing a move
+  const [trail, setTrail] = useState(null); // the player's own moves from this position, or null
+  const [extra, setExtra] = useState({}); // engine results for positions outside the game, by FEN
   const [error, setError] = useState('');
 
   useEffect(() => {
@@ -46,13 +50,16 @@ export default function Review({ chess, pgn, side, url }) {
 
   const review = useMemo(() => evals && reviewGame(moves, evals), [moves, evals]);
   const clocks = useMemo(() => parseClocks(pgn, headers.TimeControl, moves), [pgn, headers, moves]);
-  const go = (n) => { setPreview(null); setRetry(null); setPicked(null); setPly(Math.max(0, Math.min(moves.length, n))); };
+  const go = (n) => { setPreview(null); setRetry(null); setPicked(null); setTrail(null); setPly(Math.max(0, Math.min(moves.length, n))); };
 
   useEffect(() => {
     const onKey = (e) => {
       if (e.target.closest('input') || e.ctrlKey || e.metaKey || e.altKey) return;
       const target = { ArrowLeft: ply - 1, ArrowRight: ply + 1, Home: 0, End: moves.length }[e.key];
-      if (target !== undefined) { e.preventDefault(); go(target); }
+      if (target === undefined) return;
+      e.preventDefault();
+      if (trail?.length && e.key === 'ArrowLeft') undo();
+      else go(target);
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
@@ -96,26 +103,80 @@ export default function Review({ chess, pgn, side, url }) {
   // ponytail: always promotes to a queen on the board, unless the best move promotes to something
   // else. Typing the move (e8=N) covers the rest.
   function drop(from, to) {
-    const piece = new Chess(target.before).get(from);
-    const best = review.items[retry.i].best;
+    const piece = new Chess(retry ? target.before : here).get(from);
+    const best = retry ? review.items[retry.i].best : '';
     const promotes = piece?.type === 'p' && /[18]/.test(to[1]);
-    return attempt(from + to + (promotes ? (best.startsWith(from + to) && best[4]) || 'q' : ''));
+    return (retry ? attempt : tryMove)(from + to + (promotes ? (best.startsWith(from + to) && best[4]) || 'q' : ''));
   }
   const asking = retry?.status === 'ask';
-  const mine = (square) => asking && new Chess(target.before).get(square)?.color === target.color;
+
+  // ---- Trying moves freely from any position ----
+  const base = move ? move.after : moves[0].before;
+  const known = (fen) => (fen === base ? evals?.[ply] : extra[fen]);
+  const here = trail ? trail.at(-1)?.after ?? base : base;
+  const missing = trail && [here, trail.at(-1)?.before].find((fen) => fen && !known(fen));
+  useEffect(() => {
+    if (!missing) return;
+    const ctl = new AbortController();
+    setError('');
+    evaluatePosition(new Chess(missing), ctl.signal)
+      .then((r) => !ctl.signal.aborted && setExtra((x) => ({ ...x, [missing]: r })))
+      .catch((e) => !ctl.signal.aborted && setError(e.message));
+    return () => ctl.abort();
+  }, [missing]);
+
+  // The last tried move, judged exactly like a game move (with the move before it for context).
+  const verdict = useMemo(() => {
+    const last = trail?.at(-1);
+    if (!last || !known(last.before) || !known(last.after)) return null;
+    const before = trail.at(-2) ?? move;
+    const beforeEval = trail.length > 1 ? known(before.before) : ply > 0 ? evals[ply - 1] : null;
+    const list = beforeEval ? [before, last] : [last];
+    const scores = [...(beforeEval ? [beforeEval] : []), known(last.before), known(last.after)];
+    const { items } = reviewGame(list, scores);
+    return { item: items.at(-1), notes: explain(list, scores, items, list.length - 1) };
+  }, [trail, extra, evals, ply]);
+
+  function tryMove(uci) {
+    setPicked(null);
+    const board = new Chess(here);
+    let m;
+    try {
+      m = board.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] });
+    } catch {
+      return false;
+    }
+    if (!trail?.length && m.lan === moves[ply]?.lan) go(ply + 1); // simply the next move of the game
+    else { setPreview(null); setTrail([...(trail ?? []), m]); }
+    return true;
+  }
+  const undo = () => { setPreview(null); setPicked(null); setTrail(trail.slice(0, -1)); };
+  const free = !!review && !retry && !preview;
+  const playable = asking ? target.before : free ? here : null; // the position a move can be made in
+  const mine = (square) => !!playable && new Chess(playable).get(square)?.color === playable.split(' ')[1];
   function tap({ square }) {
-    if (!asking) return;
+    if (!playable) return;
     if (mine(square)) setPicked(square === picked ? null : square);
     else if (picked) drop(picked, square);
   }
-  const hints = picked ? new Chess(target.before).moves({ square: picked, verbose: true }).map((m) => m.to) : [];
+  const hints = picked && playable ? new Chess(playable).moves({ square: picked, verbose: true }).map((m) => m.to) : [];
 
-  const shown = preview ?? move;
-  const tint = preview || !item ? '#e8b84a' : COLORS[item.cls];
-  const arrows = !retry && !preview && item && !item.isBest && item.cls !== 'book'
+  const own = !preview && trail?.at(-1);
+  const shown = preview ?? (own || move);
+  const mark = preview ? null : own ? verdict?.item : item; // rating shown on the board
+  const tint = mark ? COLORS[mark.cls] : '#e8b84a';
+
+  // Sound for each new position, but not for the one the page opens on.
+  const heard = useRef(null);
+  const position = retry ? retry.fen ?? target.before : shown ? shown.fen ?? shown.after : moves[0].before;
+  useEffect(() => {
+    if (heard.current && heard.current !== position && shown && !retry) playMove(shown.san ?? shown.label);
+    heard.current = position;
+  }, [position]);
+  const arrows = !retry && !preview && !trail && item && !item.isBest && item.cls !== 'book'
     ? [{ startSquare: item.best.slice(0, 2), endSquare: item.best.slice(2, 4), color: COLORS.best }] : [];
   const top = orientation === 'white' ? 'b' : 'w';
-  const score = evals?.[ply].score;
+  const score = (trail ? known(here) : evals?.[ply])?.score;
 
   return (
     <main className="review">
@@ -129,9 +190,9 @@ export default function Review({ chess, pgn, side, url }) {
           <div className="board">
             <Chessboard options={{
               id: 'review',
-              position: retry ? retry.fen ?? target.before : shown ? shown.fen ?? shown.after : moves[0].before,
+              position,
               boardOrientation: orientation,
-              allowDragging: asking,
+              allowDragging: !!playable,
               canDragPiece: ({ square }) => mine(square),
               onPieceDrop: ({ sourceSquare, targetSquare }) => !!targetSquare && targetSquare !== sourceSquare && drop(sourceSquare, targetSquare),
               onSquareClick: tap,
@@ -143,12 +204,12 @@ export default function Review({ chess, pgn, side, url }) {
                 ? Object.fromEntries([[picked, { boxShadow: `inset 0 0 0 100px ${COLORS.best}80` }], ...hints.map((s) => [s, { boxShadow: `inset 0 0 0 4px ${COLORS.best}` }])])
                 : shown && !retry ? Object.fromEntries([shown.from, shown.to].map((s) => [s, { boxShadow: `inset 0 0 0 100px ${tint}80` }])) : {},
             }} />
-            {!retry && !preview && item && <Badge cls={item.cls} style={corner(move.to, orientation)} />}
+            {!retry && mark && <Badge cls={mark.cls} style={corner(shown.to, orientation)} />}
           </div>
         </div>
         <Player color={top === 'w' ? 'b' : 'w'} headers={headers} review={review} />
         {preview && (
-          <p className="previewing">Viewing an engine line <button onClick={() => setPreview(null)}>Back to the game</button></p>
+          <p className="previewing">Viewing an engine line <button onClick={() => setPreview(null)}>{trail ? 'Back to your line' : 'Back to the game'}</button></p>
         )}
         <nav className="controls" aria-label="Move navigation">
           <button onClick={() => go(0)} aria-label="First position">«</button>
@@ -160,7 +221,7 @@ export default function Review({ chess, pgn, side, url }) {
       </section>
 
       <section className="panel">
-        {error && <p className="error" role="alert">{error}</p>}
+        {error && !trail && <p className="error" role="alert">{error}</p>}
         {!review && !error && (
           <div className="card">
             <label htmlFor="progress">Analysing the game… {Math.round(progress * 100)}%</label>
@@ -173,7 +234,11 @@ export default function Review({ chess, pgn, side, url }) {
           <Retry key={retry.i} move={target} retry={retry} best={answer} onTry={attempt}
             onReset={() => setRetry({ i: retry.i, status: 'ask' })} onShow={() => go(retry.i + 1)} onNext={nextPractice(retry.i)} />
         )}
-        {review && !retry && (
+        {review && trail && (
+          <Explore fen={here} trail={trail} score={score} verdict={verdict} error={error} best={known(here)?.lines[0]?.pv[0]} active={preview}
+            onMove={tryMove} onUndo={undo} onClose={() => go(ply)} onPick={setPreview} />
+        )}
+        {review && !retry && !trail && (
           <div className="card coach" aria-live="polite" style={item && { '--tone': COLORS[item.cls] }}>
             {!item ? (
               <>
@@ -205,6 +270,7 @@ export default function Review({ chess, pgn, side, url }) {
             <div className="actions">
               {nextKey(review.items, ply) !== null && <button className={item ? 'primary' : undefined} onClick={() => go(nextKey(review.items, ply))}>{item ? 'Next key moment' : 'Jump to first key moment'}</button>}
               {item && isBad(item.cls) && <button onClick={() => startRetry(ply - 1)}>Try it yourself</button>}
+              <button onClick={() => { setPreview(null); setTrail([]); }}>Explore from here</button>
               {ply > 0 && practice.includes(ply - 1) && nextPractice(ply - 1) && <button onClick={nextPractice(ply - 1)}>Practise next mistake</button>}
             </div>
           </div>
@@ -212,10 +278,32 @@ export default function Review({ chess, pgn, side, url }) {
 
         {review && <Graph evals={evals} items={review.items} ply={ply} onPick={go} />}
         <MoveList moves={moves} items={review?.items} ply={ply} onPick={go} />
-        {url && <a href={url} target="_blank" rel="noreferrer">View this game on Chess.com</a>}
+        <div className="actions">
+          <Share link={`${share}/${ply}`} />
+          {url && <a href={url} target="_blank" rel="noreferrer">View this game on Chess.com</a>}
+        </div>
       </section>
     </main>
   );
+}
+
+function Share({ link }) {
+  const [said, setSaid] = useState('');
+  async function send() {
+    const url = location.href.split('#')[0] + link;
+    try {
+      // Phones get their own share sheet; elsewhere the link is copied.
+      if (navigator.share && matchMedia('(pointer: coarse)').matches) await navigator.share({ title: 'Chess game review', url });
+      else {
+        await navigator.clipboard.writeText(url);
+        setSaid('Link copied. It opens at this move.');
+      }
+    } catch (e) {
+      if (e.name !== 'AbortError') setSaid(`Copy this link: ${url}`);
+    }
+  }
+  useEffect(() => setSaid(''), [link]);
+  return <><button onClick={send}>Share this position</button><span className="said" role="status">{said}</span></>;
 }
 
 const time = (s) => (s < 10 ? `${s.toFixed(1)}s` : s < 60 ? `${Math.floor(s)}s` : `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`);
@@ -272,7 +360,7 @@ function Player({ color, headers, review }) {
   );
 }
 
-const Line = ({ title, steps, active, onPick }) => (
+export const Line = ({ title, steps, active, onPick }) => (
   <div className="line">
     <small>{title} (select a move to see it)</small>
     {steps.map((s) => <button key={s.fen} aria-pressed={active?.fen === s.fen} onClick={() => onPick(s)}>{s.label}</button>)}

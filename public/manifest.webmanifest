@@ -1,0 +1,15 @@
+{
+  "name": "Postgame: free chess game review",
+  "short_name": "Postgame",
+  "description": "Review your Chess.com games for free.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#182026",
+  "theme_color": "#182026",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
