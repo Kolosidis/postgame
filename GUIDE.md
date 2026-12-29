@@ -47,7 +47,7 @@ No Chess.com account? Press **See this example review** on the first page.
 
 Use the month menu for older games and **Show more** for the rest of the month. The results menu shows only the games you won, lost or drew. **Sync games** checks for games you have just finished. Chess.com can take a while to list a new game, so try again later if it is missing.
 
-The app remembers the last username and shows its games first on your next visit. To look up someone else, open **Another player, or paste a PGN** at the top.
+The first username you look up is remembered as yours, and its games open on your next visit. To look up someone else, open **Another player, or paste a PGN** at the top. Your practice and progress stay with your own username. If the other account is yours, press **… is me** to switch.
 
 **From a PGN.** Open **Or paste a PGN** (with games on screen: **Another player, or paste a PGN**), paste the game's text and press **Review this game**. PGN is the standard text format for chess games, and most chess sites can export it. Pasted games are shown from White's side; press **Flip** to turn the board.
 
@@ -76,7 +76,7 @@ The app remembers the last username and shows its games first on your next visit
 
 **The move list** shows every move with its rating. Click one to go there.
 
-**Analyse deeper**, on the summary, repeats the analysis of this game with more time per move. To always do that, set **Analysis** to **Deep** in Settings. **Patterns** and practice always use the normal speed.
+**Analyse deeper**, on the summary, repeats the analysis of this game with more time per move. To always do that, set **Analysis** to **Deep** in Settings. **Stop and use the normal analysis** ends a deep analysis early. **Patterns** and practice always use the normal speed.
 
 ## What the move ratings mean
 
@@ -160,7 +160,7 @@ Press **Train** at the top of any page.
 - solved: after 1, 3, 7, 16 and then 35 days
 - solved six times in a row: learned, and it doesn't come back
 
-To add many positions at once, run **Patterns** next to your game list. You only practise the games of the username the app remembers. For a pasted game, press **Save them for daily practice** on its summary. This saves White's mistakes.
+To add many positions at once, run **Patterns** next to your game list. You only practise the games of your own username. For a pasted game, press **Save them for daily practice** on its summary. This saves White's mistakes.
 
 **The basics.** Eight short lessons: free pieces, forks, pins, skewers, discovered attacks, back-rank checkmate, checkmate in one, and trades. Each shows the idea on the board, then gives you puzzles. When a mistake in a review fits one of them, the review links to it.
 
@@ -220,7 +220,8 @@ When practising or exploring you can type moves, for example `Nf3`, `exd5`, `O-O
 
 - The analysis runs on your device. There is no account and no tracking.
 - The app contacts Chess.com only to read public games.
-- Your last username, settings, latest 100 reviews, practice positions and training progress are saved in your browser. They don't move to other devices, and clearing the browser's site data removes them.
+- Your last username, settings, latest 100 reviews, practice positions and training progress are saved in your browser. Clearing the browser's site data removes them.
+- To keep them safe or move them to another device, open **Settings** and press **Save a backup**. On the other device, press **Restore a backup** and pick that file. Restoring adds to what is already there. The file holds your username, settings, practice positions, progress and learned lessons, but not full reviews.
 
 ## Limits
 

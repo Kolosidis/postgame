@@ -33,7 +33,9 @@ function parsePgn(pgn) {
 }
 
 export default function App() {
-  const [name, setName] = useState(() => storage.getItem('username') ?? '');
+  // The player practice and progress belong to. Looking up someone else does not change it.
+  const [mine, setMine] = useState(() => storage.getItem('username') ?? '');
+  const [name, setName] = useState(mine);
   const [player, setPlayer] = useState(null); // { user, months }
   const [month, setMonth] = useState('');
   const [games, setGames] = useState(null);
@@ -99,18 +101,17 @@ export default function App() {
   useLayoutEffect(() => window.scrollTo(0, away ? 0 : scroll.current), [game, elsewhere]);
 
   // Returning visitors see their games straight away.
-  useEffect(() => { if (name) findPlayer(); }, []);
+  useEffect(() => { if (mine) findPlayer(mine); }, []);
 
-  async function findPlayer(e) {
-    e?.preventDefault();
-    const user = name.trim();
+  const claim = (user) => { save('username', user); setMine(user); };
+  async function findPlayer(user) {
     setError('');
     setPlayer(null);
     setGames(null);
     setBusy(true);
     try {
       const months = await fetchMonths(user);
-      save('username', user);
+      if (!mine) claim(user);
       if (!months.length) setError(`${user} has not finished any games on Chess.com yet.`);
       else {
         setPlayer({ user, months });
@@ -187,7 +188,7 @@ export default function App() {
   const due = away ? 0 : dueCards().length;
   const list = games?.filter((g) => !only || viewFrom(g, player.user).result === only);
   const search = (
-    <form className="search" onSubmit={findPlayer}>
+    <form className="search" onSubmit={(e) => { e.preventDefault(); findPlayer(name.trim()); }}>
       <label htmlFor="user">Chess.com username</label>
       <div>
         <input id="user" value={name} onChange={(e) => setName(e.target.value)} required maxLength={50}
@@ -226,6 +227,15 @@ export default function App() {
               <>
                 <h1>{player ? `${player.user}’s games` : 'Finding games…'}</h1>
                 {problem && <p className="error" role="alert">{problem}</p>}
+                {player && player.user.toLowerCase() !== mine.toLowerCase() && (
+                  <div className="learn other">
+                    <p>Practice and progress follow <strong>{mine}</strong>.</p>
+                    <div className="actions">
+                      <button onClick={() => { setName(mine); findPlayer(mine); }}>Back to {mine}</button>
+                      <button onClick={() => claim(player.user)}>{player.user} is me</button>
+                    </div>
+                  </div>
+                )}
                 {player && due > 0 && <p className="learn">{due === 1 ? 'One position' : `${due} positions`} from your own games {due === 1 ? 'is' : 'are'} ready to practise. <a href="#/train/practice">Practise now</a></p>}
                 <details key={player?.user}>
                   <summary>Another player, or paste a PGN</summary>

@@ -46,6 +46,8 @@ export default function Review({ chess, pgn, side, url, share, start = 0 }) {
     return () => ctl.abort();
   }, [chess, id, evals, deep]);
 
+  // The normal review is still saved while a deep one runs, so stopping brings it straight back.
+  const stopDeep = () => { setError(''); setProgress(0); setDeep(false); setEvals(loadReview(id, moves.length + 1)); };
   const review = useMemo(() => evals && reviewGame(moves, evals), [moves, evals]);
   const say = (san) => (simple ? moveInWords(san) : san);
   // Reviewed games feed the training pages. Pasted games only when asked: we can't tell who the player is.
@@ -199,11 +201,13 @@ export default function Review({ chess, pgn, side, url, share, start = 0 }) {
 
       <section className="panel">
         {error && !trail && <p className="error" role="alert">{error}</p>}
+        {error && !review && deep && <button onClick={stopDeep}>Use the normal analysis</button>}
         {!review && !error && (
           <div className="card">
             <label htmlFor="progress">Analysing the game… {Math.round(progress * 100)}%</label>
             <progress id="progress" value={progress} />
             <p className="odds">{deep ? 'A deep analysis can take a few minutes.' : 'This usually takes under a minute.'} You can step through the moves while you wait.</p>
+            {deep && <div className="actions"><button onClick={stopDeep}>Stop and use the normal analysis</button></div>}
           </div>
         )}
 

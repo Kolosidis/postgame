@@ -71,7 +71,8 @@ textarea { width: 100%; }
 
 .top nav, .brand { white-space: nowrap; }
 #settings { inset: 60px 1rem auto auto; margin: 0; padding: 1rem; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--text); box-shadow: 0 8px 24px #0006; }
-#settings:popover-open { display: grid; gap: .8rem; }
+#settings:popover-open { display: grid; grid-template-columns: minmax(0, 1fr); white-space: normal; gap: .8rem; width: 21rem; max-width: calc(100vw - 2rem); max-height: calc(100dvh - 76px); overflow: auto; }
+.backup { border-top: 1px solid var(--line); padding-top: .8rem; } .backup p { margin: .2rem 0 .5rem; color: var(--muted); font-size: .9rem; } .backup p:empty { display: none; }
 #settings label { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; }
 #settings .check { justify-content: flex-start; gap: .6rem; } #settings input { width: 1.15rem; height: 1.15rem; accent-color: var(--accent); }
 .lessons { list-style: none; margin: .7rem 0 0; padding: 0; display: grid; gap: .4rem; }
@@ -81,7 +82,7 @@ textarea { width: 100%; }
 .lessonhead { grid-column: 1 / -1; display: grid; grid-template-columns: auto minmax(0, auto); justify-content: space-between; align-items: center; gap: .3rem 1rem; } .lessonhead h1, .lessonhead .tabs { grid-column: 1 / -1; } .lessonhead select { padding-block: .3rem; min-width: 0; } .lessonhead h1 { font-size: 1.6rem; } .lessonhead .tabs { margin: 0; flex-wrap: wrap; column-gap: 1.2rem; row-gap: 0; }
 .review.lesson { grid-template-columns: minmax(0, min(58vw, calc(100vh - 265px))) minmax(320px, 430px); }
 .lesson .controls button:nth-child(3) { font-size: 1rem; }
-.learn { background: var(--raised); border-radius: 6px; padding: .5rem .8rem; width: 100%; } .under { display: block; }
+.learn { background: var(--raised); border-radius: 6px; padding: .5rem .8rem; width: 100%; } .under { display: block; } .other { display: grid; gap: .5rem; } .other p { margin: 0; overflow-wrap: anywhere; } .other button { overflow-wrap: anywhere; }
 .tabs { display: flex; gap: 1.2rem; border-bottom: 1px solid var(--line); margin-bottom: 1.2rem; }
 .tabs button { background: none; border: 0; border-bottom: 3px solid transparent; border-radius: 0; padding: .5rem .1rem; font-weight: 600; color: var(--muted); }
 .tabs button:hover:not(:disabled) { background: none; color: var(--text); }

@@ -1,9 +1,32 @@
+import { useRef, useState } from 'react';
+import { makeBackup, restoreBackup } from './backup.js';
 import { playMove } from './sound.js';
 import { BOARDS, saveSettings, useSettings } from './settings.js';
 
 export default function Settings() {
   const s = useSettings();
   const set = (change) => saveSettings({ ...s, ...change });
+  const file = useRef(null);
+  const [said, setSaid] = useState('');
+  function download() {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([makeBackup()], { type: 'application/json' }));
+    a.download = `postgame-backup-${new Date().toLocaleDateString('sv')}.json`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+    setSaid('Backup saved to your downloads.');
+  }
+  async function restore(e) {
+    const [chosen] = e.target.files;
+    e.target.value = ''; // so the same file can be picked again
+    if (!chosen) return;
+    try {
+      restoreBackup(await chosen.text());
+      location.reload();
+    } catch (err) {
+      setSaid(err.message);
+    }
+  }
   return (
     <>
       <button popoverTarget="settings" aria-label="Settings"><span className="wide">Settings</span><span className="narrow" aria-hidden="true">⚙</span></button>
@@ -28,6 +51,16 @@ export default function Settings() {
         </label>
         <label className="check"><input type="checkbox" checked={s.sound} onChange={(e) => { set({ sound: e.target.checked }); playMove('Nf3+'); }} /> Move sounds</label>
         <label className="check"><input type="checkbox" checked={s.simple} onChange={(e) => set({ simple: e.target.checked })} /> Beginner mode</label>
+        <div className="backup">
+          <strong>Practice and progress</strong>
+          <p>Save them to a file, to keep them safe or move them to another device.</p>
+          <div className="actions">
+            <button onClick={download}>Save a backup</button>
+            <button onClick={() => file.current.click()}>Restore a backup</button>
+            <input ref={file} type="file" accept=".json,application/json" hidden aria-label="Backup file" onChange={restore} />
+          </div>
+          <p role="status">{said}</p>
+        </div>
       </div>
     </>
   );

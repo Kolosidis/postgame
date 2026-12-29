@@ -2,7 +2,7 @@ import { useSyncExternalStore } from 'react';
 import { storage } from './storage.js';
 import { save } from './store.js';
 
-const DEFAULTS = { theme: 'auto', board: 'slate', sound: true, simple: false, deep: false };
+export const DEFAULTS = { theme: 'auto', board: 'slate', sound: true, simple: false, deep: false };
 
 export const BOARDS = { slate: 'Slate', wood: 'Wood', green: 'Green', contrast: 'High contrast' };
 
