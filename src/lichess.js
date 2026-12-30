@@ -9,7 +9,7 @@ async function get(path, accept, signal) {
     res = await fetch(API + path, { signal, headers: { Accept: accept } });
   } catch (e) {
     if (e.name === 'AbortError') throw e;
-    throw new Error('Could not reach Lichess. Check your connection and try again, or paste the game’s PGN below.');
+    throw new Error('Could not reach Lichess. Check your connection and try again, or paste the game’s PGN below.', { cause: e });
   }
   if (res.status === 404) throw new Error('Lichess has no player with that username. Check the spelling.');
   if (res.status === 429) throw new Error('Lichess asks us to slow down. Wait a minute, then try again.');

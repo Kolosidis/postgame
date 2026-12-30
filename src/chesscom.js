@@ -6,7 +6,7 @@ async function get(url, signal) {
     res = await fetch(url, { signal, cache: 'no-cache' });
   } catch (e) {
     if (e.name === 'AbortError') throw e;
-    throw new Error('Could not reach Chess.com. Check your connection and try again, or paste the game’s PGN below.');
+    throw new Error('Could not reach Chess.com. Check your connection and try again, or paste the game’s PGN below.', { cause: e });
   }
   if (res.status === 404) throw new Error('Chess.com has no player with that username. Check the spelling.');
   if (!res.ok) throw new Error(`Chess.com is not answering right now (error ${res.status}). Try again in a minute, or paste the game’s PGN below.`);

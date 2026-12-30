@@ -8,6 +8,8 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
+    "format": "prettier --write .",
+    "lint": "eslint . && prettier --check .",
     "test": "node --test",
     "test:ui": "playwright test",
     "screenshots": "node docs/screenshots.js"
@@ -20,10 +22,15 @@
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
     "@picocss/pico": "^2.1.1",
     "@playwright/test": "^1.66.1",
     "@vitejs/plugin-react": "^6.4.0",
+    "eslint": "^10.17.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.15.1",
     "marked": "^18.4.5",
+    "prettier": "^3.10.3",
     "sass": "^1.109.0",
     "vite": "^8.4.6"
   }

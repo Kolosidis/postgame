@@ -1,0 +1,13 @@
+dist
+public
+test-results
+package-lock.json
+*.md
+# Content, laid out by hand
+src/basics.js
+src/book.js
+src/lessons.js
+src/more-openings.js
+src/variations.js
+src/*.json
+eslint-suppressions.json
