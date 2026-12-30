@@ -2,6 +2,19 @@
 
 Postgame reviews your chess games for free. It rates every move, shows what you should have played, and explains why. It works with games from Chess.com and with any standard game you paste in.
 
+## What's in the app
+
+| Page | What you can do there |
+|---|---|
+| **Games** | [Find a game](#finding-a-game), [read its review](#reading-a-review), [practise its mistakes](#practising-your-mistakes) and [try your own ideas](#exploring-your-own-ideas) |
+| **Games → Patterns** | [See which mistakes keep coming back](#finding-patterns-across-your-games) |
+| **Openings** | [Learn 28 openings and their traps](#learning-an-opening) |
+| **Train** | [Practise positions from your games, the basics and endgames, and see your progress](#training) |
+| **Analysis** | [Find the best move in any position](#analysing-any-position) |
+| **Settings** | [Change the look, sounds and analysis, turn on beginner mode, and save a backup](#settings) |
+
+The player in the pictures is invented, and the games are famous short ones and opening traps.
+
 **Contents**
 
 1. [Quick start](#quick-start)
@@ -35,6 +48,8 @@ The Postgame logo at the top always brings you back to the first page.
 
 No Chess.com account? Press **See this example review** on the first page.
 
+![The first page, with the username box and an example](docs/home.png)
+
 ## Finding a game
 
 **From Chess.com.** The list shows your newest month first. Each game shows:
@@ -48,17 +63,21 @@ No Chess.com account? Press **See this example review** on the first page.
 
 Use the month menu for older games and **Show more** for the rest of the month. The results menu shows only the games you won, lost or drew. **Sync games** checks for games you have just finished. Chess.com can take a while to list a new game, so try again later if it is missing.
 
+![The game list: results, opponents, openings and which games are reviewed](docs/games.png)
+
 The first username you look up is remembered as yours, and its games open on your next visit. To look up someone else, open **Another player, or paste a PGN** at the top. Your practice and progress stay with your own username. If the other account is yours, press **… is me** to switch.
 
 **From a PGN.** Open **Or paste a PGN** (with games on screen: **Another player, or paste a PGN**), paste the game's text and press **Review this game**. PGN is the standard text format for chess games, and most chess sites can export it. Set **Your side** to the colour you played, so the review and practice are about your moves.
 
 ## Reading a review
 
-![A review showing the board, the rating of a move and the reason for it](docs/review.png)
-
 **The summary** comes first: both players' accuracy and how many moves of each rating they made. If the game has clock times, it also says how many weak moves were rushed or made in time trouble. **What do these ratings mean?** explains each one. Press **«** at any time to come back to the summary, or **← All games** to go back to the list.
 
+![The summary: accuracy and move ratings for both players](docs/summary.png)
+
 **The board** shows the last move in the colour of its rating, with a badge. A green arrow shows the engine's choice when it was different.
+
+![A review showing the board, the rating of a move and the reason for it](docs/review.png)
 
 **The bar beside the board** shows who is ahead. The more white it has, the better for White.
 
@@ -120,9 +139,13 @@ Ask "what if I had played this?" at any point in a finished review. Move any pie
 
 When a pawn reaches the last row, choose the piece it becomes. You can also type the move, for example `a8=N`.
 
+![Choosing between a queen, rook, bishop and knight](docs/promotion.png)
+
 ## Analysing any position
 
 Press **Analysis** at the top of any page to find the best move in any position, with the reason for it.
+
+![The Analysis page: the best move, the reason and how it could go on](docs/analysis.png)
 
 - **Play moves** on the board, for either side. Each move is rated like in a review.
 - **Set up** places pieces by hand. Pick a piece, then tap the squares it should stand on. Drag a piece to move it, or off the board to remove it. Choose who moves next, then press **Find the best move**.
@@ -132,6 +155,8 @@ Press **Analysis** at the top of any page to find the best move in any position,
 
 Use it for finished games, study and practice. Using an engine while you play someone else is cheating, and Chess.com can close your account for it.
 
+![Setting up a position by hand](docs/setup.png)
+
 ## Finding patterns across your games
 
 Open the **Patterns** tab above your game list. Choose 10 or 20 games and a game speed, then press **Find my patterns**. You get:
@@ -140,6 +165,8 @@ Open the **Patterns** tab above your game list. Choose 10 or 20 games and a game
 - **what keeps costing you**: types of mistake, ordered by how much they hurt. The buttons open real examples from your games
 - **when it happens**: your accuracy in the opening, middlegame and endgame, and how many weak moves were rushed or made in time trouble
 - **your openings**: score and accuracy for each one you played more than once, with a link to the lesson if there is one
+
+![Patterns: what to work on first, and which mistakes cost the most](docs/patterns.png)
 
 Games you haven't reviewed can take up to a minute each, so the first run may take 10 to 20 minutes. Leave the page open while it works. **Stop and show results** uses the games finished so far. Reviewed games are saved, so later runs are much faster.
 
@@ -153,6 +180,8 @@ Press **Openings** at the top of any page. There are 28 openings and 86 variatio
 
 Type in the search box to find an opening, a variation or a trap by name, or by its moves, such as `e4 c5`. You can also show only one side or one level.
 
+![The list of openings with its search box](docs/openings.png)
+
 Press "variations" under an opening to see its variations, or switch with the **Variation** menu inside a lesson. A variation is a full lesson, just like the main line.
 
 Each lesson has these parts:
@@ -161,11 +190,15 @@ Each lesson has these parts:
 - **Now you try**: play your side from memory while the app plays the other side. After one wrong move you get a hint, after a second you see the answer. The list remembers your best try and shows **Learned** once you find every move the first time.
 - **Trap to use** and **Trap to avoid**: every lesson has at least one of each. Some come from a related line; the lesson says which.
 
+![An opening lesson: the move, an arrow and the reason for it](docs/lesson.png)
+
 If your game followed one of these openings, its review links to the closest lesson, variation included, and shows the move where you left its line. **Patterns** links to lessons too. Leaving the line is not always a mistake: check the move's rating.
 
 ## Training
 
 Press **Train** at the top of any page.
+
+![The Train page: positions to practise, basics, endgames and progress](docs/train.png)
 
 **From your own games.** Every Chess.com game you review adds up to three positions where you went wrong. Practise five at a time: find the move you missed. The engine checks your answer, so any strong move counts. Only your first answer decides when a position comes back:
 
@@ -175,9 +208,15 @@ Press **Train** at the top of any page.
 
 To add many positions at once, run **Patterns** next to your game list. You only practise the games of your own username. For a pasted game, press **Save them for daily practice** on its summary. This saves the mistakes of the side you chose.
 
+![Practising a position from your own game](docs/practice.png)
+
 **The basics.** Eight short lessons: free pieces, forks, pins, skewers, discovered attacks, back-rank checkmate, checkmate in one, and trades. Each shows the idea on the board, then gives you puzzles. When a mistake in a review fits one of them, the review links to it.
 
+![The first step of the lesson about forks](docs/basics.png)
+
 **Endgames against the engine.** Checkmate with two rooks, with a queen and with a rook, win with a king and a pawn, and save a draw against a pawn. If a move lets the result slip, the app says so and you can take it back. **Show me a good move** draws an arrow.
+
+![An endgame against the engine: checkmate with a queen](docs/endgame.png)
 
 **Your progress.** After three reviewed games you see your accuracy and serious mistakes (mistakes, misses and blunders) for your last 30 reviewed games. Pick a game in the chart to open it.
 
@@ -189,6 +228,8 @@ Turn it on in **Settings** or on the **Train** page. In reviews and practice:
 - evaluation numbers and percentages are hidden
 - the summary and **Next key moment** show only the three moments that cost you the most
 - chess terms with a dotted line can be tapped for a short explanation
+
+![The same review in beginner mode, with moves in words and no numbers](docs/beginner.png)
 
 ## Sharing a position
 
@@ -208,6 +249,8 @@ Press **Settings** at the top of any page.
 | Move sounds | On or off. A move, a capture, a check and a checkmate each sound different |
 | Beginner mode | On or off. See [Beginner mode](#beginner-mode) |
 
+![The Settings menu](docs/settings.png)
+
 ## Installing it as an app
 
 This works once the site is online, or on your own computer.
@@ -217,6 +260,8 @@ This works once the site is online, or on your own computer.
 - **iPhone or iPad:** press Share, then **Add to Home Screen**
 
 After the first visit and first review, the app also opens without internet. You can analyse pasted games and open the Chess.com games you have reviewed, but loading new ones from Chess.com needs a connection.
+
+<img src="docs/phone.png" alt="A review on a phone, in beginner mode" width="300">
 
 ## Keyboard shortcuts
 
