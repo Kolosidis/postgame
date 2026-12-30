@@ -23,7 +23,7 @@ export const toBotRating = (rating) => Math.min(3000, Math.max(200, Math.round(r
 export function strength(rating) {
   if (rating >= 2900) return {};
   if (rating <= 1600) return { spread: Math.exp((1980 - rating) / 870) };
-  return { elo: Math.min(3190, Math.round(2380 + (rating - 1600) * 0.78)) };
+  return { elo: Math.min(3190, Math.round(2540 + (rating - 1600) * 0.78)) };
 }
 
 // Picks one of the engine's moves for `turn`. Moves that cost more are less likely.

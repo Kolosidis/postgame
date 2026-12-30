@@ -9,6 +9,12 @@ export default class Crash extends Component {
   static getDerivedStateFromError() {
     return { broken: true };
   }
+  // After an update an open tab may ask for a file that is gone. Reloading gets the new version; once is enough.
+  componentDidCatch(error) {
+    if (!/import|module script/i.test(error?.message) || Date.now() - history.state?.reloaded < 10000) return;
+    history.replaceState({ reloaded: Date.now() }, '');
+    location.reload();
+  }
   render() {
     if (!this.state.broken) return this.props.children;
     return (

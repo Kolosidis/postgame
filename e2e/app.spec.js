@@ -623,3 +623,80 @@ test('an attack is taught from both sides', async ({ page }) => {
   await page.getByRole('button', { name: 'Finish' }).click();
   await expect(page.getByRole('link', { name: /Next: Légal/ })).toBeVisible();
 });
+
+test('the coach still warns after a kept move was taken back', async ({ page }) => {
+  await page.addInitScript(() => {
+    Math.random = () => 0;
+  });
+  const blunder = async () => {
+    await expect(page.getByRole('heading', { name: 'Your move' })).toBeVisible({ timeout: 15000 });
+    await square(page, 'd1').click();
+    await square(page, 'g4').click();
+    await expect(page.getByRole('heading', { name: 'Careful with Qg4' })).toBeVisible({ timeout: 15000 });
+  };
+  // The queen on g4 can be taken by the bishop on c8.
+  await page.goto('/#/play/rnbqkbnr/ppp1pppp/3p4/8/4P3/8/PPPP1PPP/RNBQKBNR_w_KQkq_-_0_2_white');
+  await page.getByRole('button', { name: 'Start the game' }).click();
+  await blunder();
+  await page.getByRole('button', { name: 'Play it anyway' }).click();
+  await expect(page.getByText(/The bot played/)).toBeVisible({ timeout: 15000 });
+  await page.getByRole('button', { name: 'Take back' }).click();
+  await blunder();
+});
+
+test('stepping on while a pawn waits for its new piece does no harm', async ({ page }) => {
+  const pgn = '[SetUp "1"]\n[FEN "7k/P7/6K1/8/8/8/8/8 w - - 0 1"]\n[Result "1-0"]\n\n1. a8=Q# 1-0';
+  await page.goto(`/#/pgn/${encodeURIComponent(pgn)}`);
+  await reviewed(page);
+  await square(page, 'a7').click();
+  await square(page, 'a8').click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await page.keyboard.press('ArrowRight');
+  await expect(square(page, 'a8').locator('[data-piece="wQ"]')).toHaveCount(1);
+  await expect(page.getByText('Something went wrong')).toHaveCount(0);
+});
+
+test('a page file that a new version replaced is fetched again', async ({ page }) => {
+  let fail = true;
+  await page.goto('/#/');
+  await page.route(/assets\/Openings-.*\.js/, (route) => {
+    if (!fail) return route.continue();
+    fail = false;
+    return route.fulfill({ status: 404 });
+  });
+  await page.getByRole('link', { name: 'Openings', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Learn an opening' })).toBeVisible();
+});
+
+test('a review points to the attack that was played', async ({ page }) => {
+  const pgn = '1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. Ng5 d5 5. exd5 Nxd5 6. Nxf7 Kxf7 7. Qf3+ Ke6 *';
+  await page.goto(`/#/pgn/${encodeURIComponent(pgn)}/black`);
+  await reviewed(page);
+  await expect(page.getByText(/Move 5, Nxd5, is about the Fried Liver Attack/)).toBeVisible();
+  await page.getByRole('link', { name: 'Learn to play it and to stop it' }).click();
+  await expect(page.getByRole('heading', { name: 'The Fried Liver Attack' })).toBeVisible();
+});
+
+test('a whole game against a bot counts in your progress', async ({ page }) => {
+  await page.goto('/#/play');
+  await expect(page.getByRole('button', { name: 'Start the game' })).toBeVisible();
+  await page.evaluate(
+    () =>
+      new Promise((done) => {
+        const moves =
+          'e2e4 e7e5 g1f3 b8c6 f1c4 f8c5 c2c3 g8f6 d2d3 d7d6 e1g1 e8g8 f1e1 a7a6 c4b3 c5a7 h2h3 h7h6 b1d2 f8e8';
+        const game = { level: 400, side: 'white', moves: moves.split(' '), resigned: true, coach: false };
+        indexedDB.open('postgame', 1).onsuccess = (e) => {
+          const tx = e.target.result.transaction('kept', 'readwrite');
+          tx.objectStore('kept').put(JSON.stringify({ ...game, began: new Date().toISOString() }), 'play');
+          tx.oncomplete = done;
+        };
+      }),
+  );
+  await page.reload();
+  await page.getByRole('link', { name: 'Review this game' }).click();
+  await reviewed(page);
+  await expect(page.getByRole('row', { name: /^Game rating/ })).toHaveCount(0); // only the bot has a rating
+  await page.getByRole('link', { name: 'Train', exact: true }).click();
+  await expect(page.getByText(/1 game reviewed/)).toBeVisible();
+});

@@ -1,7 +1,7 @@
 // What the review page shows around the board. Review.jsx decides which parts, and when.
 import { useEffect, useRef, useState } from 'react';
 import { CLASSES, gameRating, isBad, THEMES } from './analysis.js';
-import { BASICS } from './basics.js';
+import { ATTACKS, BASICS, HABITS } from './basics.js';
 import { Badge, COLORS } from './ratings.jsx';
 import { saveSettings, useSettings } from './settings.js';
 import Text from './Text.jsx';
@@ -17,6 +17,7 @@ export function Ready({
   practice,
   learned,
   lesson,
+  attack,
   saved,
   onSave,
   onPractise,
@@ -53,7 +54,7 @@ export function Ready({
             </div>
           ))}
         </dl>
-        {(+headers.WhiteElo > 0 || +headers.BlackElo > 0) && (
+        {rated(headers) && (
           <p>
             <strong>Game rating</strong> estimates how strong the play was in this one game. It starts from the player’s
             rating, and goes up or down when the accuracy was better or worse than usual for it.
@@ -67,6 +68,7 @@ export function Ready({
         )}
       </details>
       {clocks && !simple && <Pace moves={moves} items={review.items} clocks={clocks} color={side[0]} />}
+      {attack && <Attack attack={attack} move={moves[attack.i]} say={say} />}
       {lesson && <Learn lesson={lesson} />}
       {onSave && (
         <button disabled={saved} onClick={onSave}>
@@ -78,7 +80,7 @@ export function Ready({
 }
 
 // One move of the game: how good it was, why, and what was better.
-export function MoveNotes({ move, item, notes, score, clock, lesson, preview, onPreview }) {
+export function MoveNotes({ move, item, notes, score, clock, lesson, attack, preview, onPreview }) {
   const { simple } = useSettings();
   const say = (san) => (simple ? moveInWords(san) : san);
   return (
@@ -106,6 +108,7 @@ export function MoveNotes({ move, item, notes, score, clock, lesson, preview, on
           </a>
         </p>
       )}
+      {attack && <Attack attack={attack} move={move} say={say} />}
       {lesson && <Learn lesson={lesson} />}
       {notes.continuation && (
         <Line
@@ -168,6 +171,21 @@ function Takeaways({ list, moves, side, say, onPick }) {
         ))}
       </ul>
     </>
+  );
+}
+
+// Points from a well-known attack in the game to its lesson.
+function Attack({ attack: { id }, move, say }) {
+  const { name } = [...ATTACKS, ...HABITS].find((x) => x.id === id);
+  // c7 and h7 are c2 and h2 when Black attacks.
+  const shown = name.replace(/^(The|Falling|Queen)/, (w) => w.toLowerCase()).replace(/7$/, move.to[1]);
+  return (
+    <p className="learn">
+      Move {move.before.split(' ')[5]}, {say(move.san)}, is about {shown}.{' '}
+      <a className="button" href={`#/train/${id}`}>
+        Learn to play it and to stop it
+      </a>
+    </p>
   );
 }
 
@@ -339,14 +357,15 @@ export function Graph({ evals, items, ply, onPick }) {
   );
 }
 
-// What each player's moves were worth in this game: [White, Black]. Without a rating of their own, as for "You"
-// against a bot, the other player's is the starting point.
+// What each player's moves were worth in this game: [White, Black]. Only when both have a rating: "You" against a
+// bot have none, and starting from the bot's would call anyone who loses to the strongest one a master.
+const rated = (headers) => +headers.WhiteElo > 0 && +headers.BlackElo > 0;
 function ratingsOf(headers, moves, review) {
-  const [white, black] = [+headers.WhiteElo, +headers.BlackElo];
+  if (!rated(headers)) return [null, null];
   const count = (color) => moves.filter((m) => m.color === color).length;
   return [
-    gameRating(review.accuracy.w, white || black, count('w')),
-    gameRating(review.accuracy.b, black || white, count('b')),
+    gameRating(review.accuracy.w, +headers.WhiteElo, count('w')),
+    gameRating(review.accuracy.b, +headers.BlackElo, count('b')),
   ];
 }
 

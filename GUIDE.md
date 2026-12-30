@@ -121,6 +121,8 @@ Most ratings depend on how much a move lowers your chance of winning.
 
 **Game rating** says how strong your play was in this one game, for example 950 in a good game by a player rated 800. It starts from the player's real rating, and goes up or down when the accuracy was better or worse than usual for that rating. It is this app's own estimate: Chess.com doesn't publish its formula, so the numbers will differ. Games without ratings, or with fewer than ten moves each, have none.
 
+**Famous attacks.** When a game has one, such as the Fried Liver Attack or the Greek gift, the summary and that move link to its short lesson, so you can learn to play it and to stop it.
+
 **Accuracy** is a score out of 100 for the whole game. It is tuned to be close to Chess.com's, but it won't be identical: in testing it was about 6 points away on average. Move ratings can differ too, because Chess.com doesn't publish its full method.
 
 ## Practising your mistakes
@@ -269,7 +271,7 @@ Choose one of eight bots, from **First steps** (400) to **Full strength** (3000)
 
 ![The coach warns that a move allows checkmate](docs/coach.png)
 
-When the game is over, press **Review this game** to see it analysed like any other. Its worst mistakes then join your daily practice by themselves.
+When the game is over, press **Review this game** to see it analysed like any other. Its worst mistakes then join your daily practice by themselves. A whole game, from the start and with at least ten moves each, also counts in **Your progress**.
 
 ![Choosing an opponent](docs/play.png)
 

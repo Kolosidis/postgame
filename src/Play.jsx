@@ -20,7 +20,7 @@ function replay(moves, start) {
   moves.forEach((u) => chess.move(toMove(u)));
   return chess;
 }
-// The game goes on after a reload: { level, side, start, moves, resigned, coach, kept }.
+// The game goes on after a reload: { level, side, start, moves, resigned, coach, kept, began }.
 // `level` is the bot's rating.
 // `start` is a FEN, or missing for a normal game. `kept` is the
 // number of moves when the player chose to keep a move the coach warned about.
@@ -105,6 +105,7 @@ function Choose({ from, onStart }) {
       moves: [],
       resigned: false,
       coach: form.has('coach'),
+      began: new Date().toISOString(),
     });
   }
   return (
@@ -222,7 +223,7 @@ function Game({ game, onChange }) {
   }
   // Back to the player's previous turn.
   const back = mine ? 2 : 1;
-  const undo = () => onChange({ ...game, moves: moves.slice(0, -back) });
+  const undo = () => onChange({ ...game, moves: moves.slice(0, -back), kept: undefined });
   const review = useMemo(() => {
     if (!over || !moves.length) return null;
     const copy = replay(moves, game.start);
@@ -231,6 +232,10 @@ function Game({ game, onChange }) {
     copy.setHeader('Black', names[side === 'white' ? 1 : 0]);
     copy.setHeader(side === 'white' ? 'BlackElo' : 'WhiteElo', String(level));
     copy.setHeader('Result', over.result);
+    if (game.began) {
+      copy.setHeader('UTCDate', game.began.slice(0, 10).replaceAll('-', '.'));
+      copy.setHeader('UTCTime', game.began.slice(11, 19));
+    }
     return pgnRoute(copy.pgn(), side);
   }, [game]);
   const last = history.at(-1);
@@ -298,7 +303,11 @@ function Game({ game, onChange }) {
               </button>
             )}
             {over && game.start && (
-              <button onClick={() => onChange({ ...game, moves: [], resigned: false, kept: undefined })}>
+              <button
+                onClick={() =>
+                  onChange({ ...game, moves: [], resigned: false, kept: undefined, began: new Date().toISOString() })
+                }
+              >
                 Same position again
               </button>
             )}

@@ -1,4 +1,5 @@
 // Turns finished reviews into habits: what keeps going wrong, when, and in which openings.
+import { Chess, SQUARES } from 'chess.js';
 import { openingName } from './chesscom.js';
 import { lessonFor } from './lessons.js';
 import { explain, isBad, parseClocks, reviewGame, THEMES } from './analysis.js';
@@ -68,6 +69,52 @@ export function gameReport({ game, pgn, headers, moves, evals, side, result }) {
     phases,
     mistakes,
   };
+}
+
+// The first well-known attack in a game: { i: the move, id: its lesson in basics.js }, or null.
+export function attackIn(moves) {
+  const line = moves.map((m) => m.san).join(' ');
+  for (const [i, m] of moves.entries()) {
+    const id = attackAt(moves, i, line);
+    if (id) return { i, id, color: m.color };
+  }
+  return null;
+}
+const FREE_PAWN = 'e4 e5 Nf3 Nc6 Bc4 Nd4 Nxe5';
+const LIVER = 'e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5 Nxd5'; // Black walks into it, whether White sees it or not
+function attackAt(moves, i, line) {
+  if (i === 6 && line.startsWith(FREE_PAWN)) return 'a-shilling';
+  if (i === 9 && line.startsWith(LIVER)) return 'a-liver';
+  const { color, piece, to, san, captured, after } = moves[i];
+  if (!'nbq'.includes(piece)) return null;
+  // The same square seen from the attacker's side: f7 is f2 for Black.
+  const flip = (square) => (color === 'w' ? square : square[0] + (9 - square[1]));
+  const mate = san.endsWith('#');
+  const chess = new Chess(after);
+  const enemy = chess.turn();
+  const has = (square, type, side) => {
+    const p = chess.get(flip(square));
+    return p?.type === type && p.color === side;
+  };
+  const helped = (type) => chess.attackers(to, color).some((s) => chess.get(s).type === type);
+  if (piece === 'n') {
+    if (mate) {
+      const king = chess.findPiece({ type: 'k', color: enemy })[0];
+      const near = (s) => Math.max(Math.abs(s.charCodeAt(0) - king.charCodeAt(0)), Math.abs(s[1] - king[1])) === 1;
+      if (SQUARES.filter(near).every((s) => chess.get(s)?.color === enemy)) return 'a-smother';
+    }
+    if (to === flip('f7') && captured === 'p' && has('e8', 'k', enemy) && helped('b')) return 'a-liver';
+    if (to === flip('c7') && has('e8', 'k', enemy) && has('a8', 'r', enemy)) return 'a-c7';
+  }
+  if (mate && piece !== 'q' && moves[i - 3]?.captured === 'q') return 'a-legal';
+  if (mate && piece === 'q' && helped('b')) {
+    if (to === flip('f7') && i < 20) return 'h-scholar';
+    if (to === flip('h7')) return 'a-h7';
+  }
+  const next = moves[i + 2];
+  if (piece === 'b' && to === flip('h7') && captured === 'p' && moves[i + 1]?.captured === 'b')
+    return next?.piece === 'n' && next.to === flip('g5') && next.san.endsWith('+') ? 'a-gift' : null;
+  return null;
 }
 
 // What one game teaches: the three costliest of the mistakes at `at`, grouped by what went wrong.

@@ -29,7 +29,7 @@ function trim(all, max, worth) {
 
 export const today = () => Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 86400000);
 const me = () => (storage.getItem('username') ?? '').toLowerCase();
-const isMine = (user) => !user || user === me(); // positions from pasted games have no user
+const isMine = (user) => !user || user === me(); // games against bots and positions from pasted games have no user
 
 // Saves up to three costly mistakes of `side` from a finished review. Returns how many were new.
 export function saveMistakes({ id, user, side, moves, evals, items, route }) {
@@ -69,9 +69,9 @@ export function saveMistakes({ id, user, side, moves, evals, items, route }) {
   return worst.length;
 }
 
-// Called for every finished review of a Chess.com game.
-export function recordGame({ id, side, moves, evals, items, accuracy, headers, route }) {
-  const user = (headers[side === 'white' ? 'White' : 'Black'] ?? '').toLowerCase();
+const nameOf = (headers, side) => (headers[side === 'white' ? 'White' : 'Black'] ?? '').toLowerCase();
+// Called for every finished review of a Chess.com or Lichess game, and of a game against a bot (`user` is '').
+export function recordGame({ id, side, moves, evals, items, accuracy, headers, route, user = nameOf(headers, side) }) {
   saveMistakes({ id, user, side, moves, evals, items, route });
   // Opening a friend's link to a game you both played must not replace your own entry.
   if (read('log')[id]?.user === me() && user !== me()) return;
@@ -102,7 +102,7 @@ export function recordGame({ id, side, moves, evals, items, accuracy, headers, r
 // The current player's reviewed games, oldest first.
 export const gameLog = () =>
   Object.values(read('log'))
-    .filter((g) => g.user === me() && g.accuracy != null)
+    .filter((g) => isMine(g.user) && g.accuracy != null)
     .sort((a, b) => a.date.localeCompare(b.date));
 
 // The last seven days and the seven before, by the date of each game: { games, accuracy, serious }, or null.

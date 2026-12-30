@@ -1,10 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { Chess } from 'chess.js';
-import { THEMES } from './analysis.js';
+import { reviewGame, THEMES } from './analysis.js';
 import { viewFrom } from './chesscom.js';
 import { analyseGame } from './engine.js';
 import { gameReport, summarise } from './patterns.js';
-import { reviewGame } from './analysis.js';
 import { gameRoute } from './route.js';
 import { fetchRecent } from './sites.js';
 import { recordGame } from './train.js';
@@ -73,11 +72,12 @@ export default function Patterns({ site, user, months, onOpen }) {
         reports.push(gameReport({ game, pgn: game.pgn, headers: chess.getHeaders(), moves, evals, side, result }));
         await new Promise((r) => setTimeout(r)); // let the page repaint
       }
-      if (reports.length) setResult(summarise(reports));
-      else if (!signal.aborted) throw new Error('Those games were too short to learn from. Try including more games.');
+      if (!reports.length && !signal.aborted)
+        throw new Error('Those games were too short to learn from. Try including more games.');
     } catch (err) {
       if (!signal.aborted) setError(err.message);
     }
+    if (reports.length) setResult(summarise(reports)); // also after a problem halfway
     setRun(null);
   }
 
@@ -98,6 +98,7 @@ export default function Patterns({ site, user, months, onOpen }) {
           <option value="bullet">Bullet</option>
           <option value="blitz">Blitz</option>
           <option value="rapid">Rapid</option>
+          {site === 'lichess' && <option value="classical">Classical</option>}
           <option value="daily">Daily</option>
         </select>
         <select aria-label="Your colour" value={colour} disabled={!!run} onChange={(e) => setColour(e.target.value)}>

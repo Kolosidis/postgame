@@ -125,7 +125,7 @@ export default function Board({
               : {},
         }}
       />
-      {promoting && (
+      {promoting && playable && (
         <Promotion
           color={playable.split(' ')[1]}
           onPick={(type) => {

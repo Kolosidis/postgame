@@ -67,6 +67,8 @@ test('a mistake is saved, comes back later each time, and is learned in the end'
   assert.deepEqual([gameLog().length, gameLog()[0].result, gameLog()[0].serious], [1, 'Lost', 1]);
   recordGame({ ...game, side: 'white' }); // Ann's link to the same game leaves Bob's entry alone
   assert.deepEqual([gameLog().length, gameLog()[0].side], [1, 'black']);
+  recordGame({ ...game, id: 'bot', user: '', items: [] }); // a game against a bot counts for whoever plays here
+  assert.equal(gameLog().length, 2);
   const { id } = dueCards()[0];
   const waits = [true, true, false, true, true, true, true, true].map((right) => {
     answerCard(id, right);

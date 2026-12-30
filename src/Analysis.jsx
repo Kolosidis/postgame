@@ -40,6 +40,7 @@ export default function Analysis({ text }) {
   const [evals, setEvals] = useState({}); // engine results by FEN
   const [deeper, setDeeper] = useState(null); // the position to look at for longer
   const [error, setError] = useState(opened.error ?? '');
+  const [tries, setTries] = useState(0); // goes up to ask the engine again
   const { start, trail } = game;
   const here = fenOf(game);
   const last = trail.at(-1);
@@ -70,7 +71,7 @@ export default function Analysis({ text }) {
       )
       .catch((e) => !ctl.signal.aborted && setError(e.message));
     return () => ctl.abort();
-  }, [task, level]);
+  }, [task, level, tries]);
 
   const now = evals[here];
   const over = isOver(here, now);
@@ -157,7 +158,22 @@ export default function Analysis({ text }) {
         )}
         <div className="card coach" aria-live="polite">
           {!now ? (
-            <h2>{error ? 'No answer yet' : 'Looking for the best move…'}</h2>
+            <>
+              <h2>{error ? 'No answer yet' : 'Looking for the best move…'}</h2>
+              {error && (
+                <div className="actions">
+                  <button
+                    className="primary"
+                    onClick={() => {
+                      setError('');
+                      setTries(tries + 1);
+                    }}
+                  >
+                    Try again
+                  </button>
+                </div>
+              )}
+            </>
           ) : best ? (
             <>
               <h2>

@@ -1,9 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { Chess } from 'chess.js';
 import { gameRoute, parseRoute, pgnRoute, playRoute, positionRoute } from './route.js';
 import { openingName } from './chesscom.js';
 import { fetchGames, fetchMonths, toGame } from './lichess.js';
-import { openingFamily, openingParts, phaseOf, summarise } from './patterns.js';
+import { attackIn, openingFamily, openingParts, phaseOf, summarise } from './patterns.js';
 
 test('links survive a round trip and bad ones are refused', () => {
   const g = gameRoute('Some_User-1', { month: '2024/01', url: 'https://www.chess.com/game/live/123' });
@@ -133,4 +134,25 @@ test('Lichess games come in the same shape, and their links work', async () => {
   answer(404, '');
   await assert.rejects(fetchMonths('nobody'), /no player/);
   globalThis.fetch = fetch;
+});
+
+test('well-known attacks are found in a game, for both sides', () => {
+  const found = (line, fen) => {
+    const chess = new Chess(fen);
+    line.split(' ').forEach((san) => chess.move(san));
+    const a = attackIn(chess.history({ verbose: true }));
+    return a && [a.id, a.i];
+  };
+  assert.deepEqual(found('e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5 Nxd5 Nxf7'), ['a-liver', 9]);
+  assert.deepEqual(found('e4 e5 Nf3 Nc6 Bc4 h6 O-O Nf6 Nxe5 Nxe5 d4'), null);
+  assert.deepEqual(found('e4 e5 Nf3 d6 Bc4 Bg4 Nc3 g6 Nxe5 Bxd1 Bxf7+ Ke7 Nd5#'), ['a-legal', 12]);
+  assert.deepEqual(found('d4 d5 Bf4 Nc6 Nc3 Bf5 Nb5 e6 Nxc7+'), ['a-c7', 8]);
+  assert.deepEqual(found('e4 e5 Nf3 Nc6 Bc4 Nd4 Nxe5 Qg5'), ['a-shilling', 6]);
+  assert.deepEqual(found('e4 e5 Bc4 Nc6 Qh5 Nf6 Qxf7#'), ['h-scholar', 6]);
+  assert.deepEqual(found('Qxh7#', 'r1bq1rk1/pp1nbppp/2p1p3/3p4/3P4/2PQP3/PPBN1PPP/R1B2RK1 w - - 0 1'), ['a-h7', 0]);
+  assert.deepEqual(found('Qxh2#', 'r1b2rk1/ppbn1ppp/2pqp3/3p4/3P4/2P1P3/PP1NBPPP/R1BQ1RK1 b - - 0 1'), ['a-h7', 0]);
+  const gift = 'rnbq1rk1/pppn1ppp/4p3/3pP3/1b1P4/2NB1N2/PPP2PPP/R1BQK2R w KQ - 0 1';
+  assert.deepEqual(found('Bxh7+ Kxh7 Ng5+', gift), ['a-gift', 0]);
+  assert.deepEqual(found('Bxh7+ Kxh7 O-O', gift), null);
+  assert.deepEqual(found('Qg8+ Rxg8 Nf7#', '3q1r1k/6pp/7N/8/2Q5/8/6PP/4R1K1 w - - 0 1'), ['a-smother', 2]);
 });

@@ -7,12 +7,13 @@ import { openingName } from './chesscom.js';
 import Explore from './Explore.jsx';
 import { useMoveKeys } from './keys.js';
 import { lessonFor } from './lessons.js';
-import { takeaways } from './patterns.js';
+import { attackIn, takeaways } from './patterns.js';
 import { COLORS } from './ratings.jsx';
 import Retry from './Retry.jsx';
 import { useAnalysis, useRetry, useTrail } from './reviewHooks.js';
 import { Graph, MoveList, MoveNotes, Player, Ready, Share } from './ReviewParts.jsx';
 import { toBotRating } from './opponent.js';
+import { START } from './position.js';
 import { playRoute } from './route.js';
 import { useSettings } from './settings.js';
 import { SITES, siteOf } from './sites.js';
@@ -79,7 +80,11 @@ export default function Review({ chess, pgn, side, url, source, share, start = 0
     if (url) {
       recordGame(record);
       saveGame(source);
-    } else if (playedHere(moves, side)) keepMistakes();
+    } else if (playedHere(moves, side)) {
+      // Whole games only: a few moves, or another try at one position, would bend the charts.
+      if (moves.length >= 20 && moves[0].before === START) recordGame({ ...record, user: '' });
+      keepMistakes();
+    }
   }, [review]);
 
   const move = moves[ply - 1];
@@ -96,6 +101,7 @@ export default function Review({ chess, pgn, side, url, source, share, start = 0
   );
   const clocks = useMemo(() => parseClocks(pgn, headers.TimeControl, moves), [pgn, headers, moves]);
   const lesson = useMemo(() => lessonFor(moves, side), [moves, side]);
+  const attack = useMemo(() => attackIn(moves), [moves]);
   const practice = useMemo(
     () => (review ? mistakesOf(moves, review.items, side, simple) : []),
     [review, moves, side, simple],
@@ -232,6 +238,7 @@ export default function Review({ chess, pgn, side, url, source, share, start = 0
                 score={score}
                 clock={clocks?.[ply - 1]}
                 lesson={lesson?.ply === ply ? lesson : null}
+                attack={attack?.i === ply - 1 ? attack : null}
                 preview={preview}
                 onPreview={setPreview}
               />
@@ -245,6 +252,7 @@ export default function Review({ chess, pgn, side, url, source, share, start = 0
                 practice={practice}
                 learned={learned}
                 lesson={lesson}
+                attack={attack}
                 saved={saved}
                 onSave={!url && practice.length > 0 ? keepMistakes : null}
                 onPractise={() => practise(practice[0])}
