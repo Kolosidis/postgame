@@ -69,7 +69,17 @@ export function recordGame({ id, side, moves, evals, items, accuracy, headers, r
 // The current player's reviewed games, oldest first.
 export const gameLog = () => Object.values(read('log')).filter((g) => g.user === me() && g.accuracy != null).sort((a, b) => a.date.localeCompare(b.date));
 
-const own = () => Object.entries(read('cards')).map(([id, c]) => ({ id, ...c })).filter((c) => isMine(c.user));
+// The last seven days and the seven before, by the date of each game: { games, accuracy, serious }, or null.
+export function weeks(now = today()) {
+  const log = gameLog().map((g) => ({ ...g, ago: Math.max(0, now - Date.parse(g.date.split(' ')[0].replaceAll('.', '-')) / 86400000) }));
+  return [0, 1].map((week) => {
+    const list = log.filter((g) => Math.floor(g.ago / 7) === week);
+    const mean = (key) => list.reduce((t, g) => t + g[key], 0) / list.length;
+    return list.length ? { games: list.length, accuracy: mean('accuracy'), serious: mean('serious') } : null;
+  });
+}
+
+export const own = () => Object.entries(read('cards')).map(([id, c]) => ({ id, ...c })).filter((c) => isMine(c.user));
 
 // Positions to practise now: ones seen before come first, then the most costly.
 export const dueCards = () => own().filter((c) => !c.learned && c.due <= today()).sort((a, b) => !!b.due - !!a.due || b.loss - a.loss);
@@ -88,7 +98,7 @@ export function answerCard(id, right) {
   if (c.streak > WAIT.length) c.learned = true;
   c.due = today() + WAIT[Math.max(0, Math.min(c.streak, WAIT.length) - 1)];
   write('cards', cards);
-  tick('mistakes');
+  tick('mistakes', right);
 }
 
 export const finished = () => read('trained');
@@ -98,7 +108,7 @@ export function finish(id) {
 }
 
 // ---------- Today's plan ----------
-// { day, mistakes, puzzles, safe, endgame: what was done that day, streak, last: the last finished day }
+// { day, mistakes, puzzles, safe, endgame: what was done that day, puzzlesRight and so on, streak, last: the last finished day }
 
 const GOALS = { mistakes: 3, puzzles: 5, safe: 5, endgame: 1 };
 
@@ -107,7 +117,7 @@ export function todaysPlan() {
   const p = read('plan');
   const done = (kind) => (p.day === today() ? p[kind] ?? 0 : 0);
   const goals = { ...GOALS, mistakes: Math.min(GOALS.mistakes, done('mistakes') + dueCards().length) };
-  const steps = Object.entries(goals).filter(([, goal]) => goal).map(([kind, goal]) => ({ kind, goal, done: Math.min(goal, done(kind)), extra: done(kind) > goal }));
+  const steps = Object.entries(goals).filter(([, goal]) => goal).map(([kind, goal]) => ({ kind, goal, done: Math.min(goal, done(kind)), extra: done(kind) > goal, count: done(kind), right: p[`${kind}Right`] }));
   // `extra`: the player went on after reaching the goal. One missed day is forgiven.
   return { steps, next: steps.find((s) => s.done < s.goal), streak: today() - p.last <= 2 ? p.streak : 0, endgame: endgameOf(today()) };
 }
@@ -118,11 +128,11 @@ function endgameOf(day) {
 }
 
 // Counts one position, puzzle or endgame towards today.
-export function tick(kind) {
+export function tick(kind, right) {
   const old = read('plan');
   const kept = { streak: old.streak ?? 0, ...(old.last !== undefined && { last: old.last }) };
   const p = old.day === today() ? old : { day: today(), ...kept };
-  write('plan', { ...p, [kind]: (p[kind] ?? 0) + 1 });
+  write('plan', { ...p, [kind]: (p[kind] ?? 0) + 1, ...(right !== undefined && { [`${kind}Right`]: (p[`${kind}Right`] ?? 0) + right }) });
   if (p.last === today() || todaysPlan().next) return;
   write('plan', { ...read('plan'), streak: today() - p.last <= 2 ? p.streak + 1 : 1, last: today() });
 }

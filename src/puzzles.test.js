@@ -9,7 +9,7 @@ import { choose } from './opponent.js';
 const kept = {};
 globalThis.localStorage = { getItem: (k) => kept[k] ?? null, setItem: (k, v) => { kept[k] = v; }, removeItem: (k) => { delete kept[k]; } };
 const { finish, solution, tick, today, todaysPlan } = await import('./train.js');
-const { answerPuzzle, levels, listOf, nextPuzzle, solvedOf, TOPICS } = await import('./puzzles.js');
+const { answerPuzzle, bests, levels, listOf, nextPuzzle, rushPuzzle, saveBest, solvedOf, TOPICS, weakSpot } = await import('./puzzles.js');
 const load = (name) => JSON.parse(readFileSync(new URL(name, import.meta.url)));
 const all = load('./puzzles.json');
 
@@ -63,4 +63,21 @@ test('weak opponents err more, and full strength never does', () => {
   assert.equal(choose(lines, 'w', 0), 'm0');
   assert.ok(share(1) > 0.95 && share(30) < 0.6, `${share(1)} ${share(30)}`);
   assert.equal(choose(lines.toReversed(), 'b', 0.1, () => 0.5), 'm2'); // for Black, low is good
+});
+
+test('puzzle rush gets harder and never repeats, and only a better score is kept', () => {
+  const list = [['a', 600], ['b', 700], ['c', 1200]];
+  assert.equal(rushPuzzle(list, 0, new Set(), () => 0)[0], 'a');
+  assert.equal(rushPuzzle(list, 24, new Set(), () => 0)[0], 'c');
+  assert.equal(rushPuzzle(list, 0, new Set(['a']), () => 0)[0], 'b');
+  assert.deepEqual([saveBest('rush', 5), saveBest('rush', 5), saveBest('rush', 4), bests().rush], [true, false, false, 5]);
+});
+
+test('the weak spot is the topic of most saved mistakes', () => {
+  const cards = (...list) => { kept.cards = JSON.stringify(Object.fromEntries(list.map((c, i) => [i, { user: '', ...c }]))); };
+  cards({ idea: 'fork' }, { idea: 'pin' });
+  assert.equal(weakSpot(), null); // one of each says nothing
+  cards({ idea: 'fork' }, { idea: 'pin' }, { theme: 'tactics' }, { idea: 'pin', learned: true }, { theme: 'plan' });
+  assert.equal(weakSpot(), 'fork');
+  delete kept.cards;
 });

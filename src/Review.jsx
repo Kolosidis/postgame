@@ -15,6 +15,7 @@ import { capital, moveInWords } from './words.js';
 import { openingName } from './chesscom.js';
 import { takeaways } from './patterns.js';
 import { playMove } from './sound.js';
+import { playRoute } from './route.js';
 import { SITES, siteOf } from './sites.js';
 import { loadReview, playedHere, saveGame, saveReview } from './store.js';
 import { useTitle } from './title.js';
@@ -113,7 +114,7 @@ export default function Review({ chess, pgn, side, url, source, share, start = 0
     setRetry(pending);
     // Ignore the verdict if the player has moved on in the meantime.
     const settle = (result) => setRetry((r) => (r === pending ? { i: pending.i, ...result } : r));
-    judge(target, evals[pending.i], uci).then(settle, (e) => settle({ status: 'error', message: e.message }));
+    judge(target, evals[pending.i], uci).then((r) => settle({ ...r, flash: { to: uci.slice(2, 4), good: r.status === 'best' || r.status === 'good' } }), (e) => settle({ status: 'error', message: e.message }));
     return true;
   }
   const asking = retry?.status === 'ask';
@@ -189,7 +190,7 @@ export default function Review({ chess, pgn, side, url, source, share, start = 0
         <div className="boardrow">
           <EvalBar score={score} orientation={orientation} />
           <Board id="review" fen={position} orientation={orientation} playable={playable} onMove={retry ? attempt : tryMove}
-            arrows={arrows} last={retry ? null : shown} tint={tint} badge={retry ? null : mark?.cls} />
+            arrows={arrows} flash={retry?.flash} last={retry ? null : shown} tint={tint} badge={retry ? null : mark?.cls} />
         </div>
         <Player color={top === 'w' ? 'b' : 'w'} headers={headers} review={review} />
         {preview && (
@@ -274,6 +275,7 @@ export default function Review({ chess, pgn, side, url, source, share, start = 0
               {key !== null && !(simple && !item) && <button className={item ? 'primary' : undefined} onClick={() => go(key)}>{item ? 'Next key moment' : 'Jump to first key moment'}</button>}
               {item && isBad(item.cls) && <button onClick={() => startRetry(ply - 1)}>Try it yourself</button>}
               {item && !over && <button onClick={() => { setPreview(null); setTrail([]); }}>Explore from here</button>}
+              {item && (isBad(item.cls) || !over) && <a className="button" href={playRoute(isBad(item.cls) ? move.before : move.after)}>{isBad(item.cls) ? 'Replay from here against the computer' : 'Play on against the computer'}</a>}
               {ply > 0 && practice.includes(ply - 1) && nextPractice(ply - 1) && <button onClick={nextPractice(ply - 1)}>Practise next mistake</button>}
             </div>
           </div>

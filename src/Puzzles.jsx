@@ -96,6 +96,7 @@ function Safe() {
   const [at, setAt] = useState(safeAt);
   const [said, setSaid] = useState(null); // the player's answer: true for safe
   const [tally, setTally] = useState([0, 0]);
+  const [flash, setFlash] = useState(null);
   const [fen, uci, line, isSafe] = drill[at % drill.length];
   const { move, replies } = useMemo(() => {
     const chess = new Chess(fen);
@@ -108,13 +109,14 @@ function Safe() {
     setSaid(safe);
     setTally(([a, b]) => [a + (safe === !!isSafe), b + 1]);
     playMove(move.san);
-    answerSafe();
+    answerSafe(safe === !!isSafe);
+    setFlash({ to: move.to, good: safe === !!isSafe });
   }
   return (
     <main className="review lesson">
       <Head to="#/train" back="Train">Is this move safe? {tally[1] > 0 && <small>{tally[0]} of {tally[1]} right</small>}</Head>
       <section className="boardcol">
-        <Board id="safe" fen={said === null ? fen : move.after} orientation={me.toLowerCase()} last={said === null ? null : move} arrows={[said === null ? move.lan : replies[0].lan]} />
+        <Board id="safe" fen={said === null ? fen : move.after} orientation={me.toLowerCase()} last={said === null ? null : move} flash={flash} arrows={[said === null ? move.lan : replies[0].lan]} />
       </section>
       <section className="panel">
         <div className="card coach" aria-live="polite">

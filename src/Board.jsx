@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { Chess } from 'chess.js';
-import { Chessboard, defaultPieces } from 'react-chessboard';
+import { Chessboard } from 'react-chessboard';
 import { NAME } from './analysis.js';
+import { usePieces } from './pieces.jsx';
 import { Badge, COLORS } from './ratings.jsx';
 
 // Where a piece can go: a dot on empty squares, a ring around a piece it can take.
@@ -17,8 +18,9 @@ const LOOK = {
 
 // The one chessboard of the app. `playable` is the position a move can be made in (null: look only)
 // and `onMove` gets the move as UCI ("e2e4"). `last` highlights a move, `badge` rates it.
+// `flash` ({ to, good }, a new object each time) lights a square up green or red for a moment.
 // With `onEdit(from, to)` pieces go anywhere instead: `from` is null for a tap, `to` null beside the board.
-export default function Board({ id, fen, orientation = 'white', playable = null, onMove, arrows = [], last, tint = '#e8b84a', badge, onEdit }) {
+export default function Board({ id, fen, orientation = 'white', playable = null, onMove, arrows = [], last, tint = '#e8b84a', badge, flash, onEdit }) {
   const [picked, setPicked] = useState(null); // square tapped, or dragged from, while choosing a move
   const [promoting, setPromoting] = useState(''); // a pawn move ('e7e8') that waits for its new piece
   useEffect(() => { setPicked(null); setPromoting(''); }, [fen, playable]);
@@ -41,6 +43,12 @@ export default function Board({ id, fen, orientation = 'white', playable = null,
     return () => watch.disconnect();
   }, []);
 
+  useEffect(() => {
+    if (!flash) return;
+    const color = flash.good ? '#3fae5a' : '#d9483b';
+    box.current.querySelector(`[data-square="${flash.to}"]`)?.animate([{ boxShadow: `inset 0 0 0 100px ${color}` }, { boxShadow: `inset 0 0 0 100px ${color}00` }], { duration: 700, easing: 'ease-in' });
+  }, [flash]);
+
   const mine = (square) => !!playable && new Chess(playable).get(square)?.color === playable.split(' ')[1];
   function drop(from, to) {
     setPicked(null);
@@ -60,6 +68,7 @@ export default function Board({ id, fen, orientation = 'white', playable = null,
     <div className="board" ref={box}>
       <Chessboard options={{
         id,
+        pieces: usePieces(),
         position: fen,
         boardOrientation: orientation,
         allowDragging: !!playable || !!onEdit,
@@ -90,6 +99,7 @@ export default function Board({ id, fen, orientation = 'white', playable = null,
 
 // Asks what a pawn becomes. `onPick` gets 'q', 'r', 'b' or 'n', or nothing when cancelled.
 function Promotion({ color, onPick }) {
+  const pieces = usePieces();
   const box = useRef(null);
   useEffect(() => { if (!box.current.open) box.current.showModal(); }, []);
   return (
@@ -97,7 +107,7 @@ function Promotion({ color, onPick }) {
       onClick={(e) => { if (e.target === box.current) onPick(); }}>
       <div className="brushes">
         {[...'qrbn'].map((type) => {
-          const Piece = defaultPieces[color + type.toUpperCase()];
+          const Piece = pieces[color + type.toUpperCase()];
           return <button key={type} aria-label={NAME[type]} onClick={() => onPick(type)}><Piece /></button>;
         })}
       </div>

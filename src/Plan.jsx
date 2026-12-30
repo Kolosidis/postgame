@@ -1,3 +1,5 @@
+import { TOPICS, weakSpot } from './puzzles.js';
+import { useTitle } from './title.js';
 import { dueCards, todaysPlan } from './train.js';
 
 const STEP = {
@@ -6,7 +8,10 @@ const STEP = {
   safe: ['Is this move safe?', '#/train/safe'],
   endgame: ['An endgame against the engine', null],
 };
-const link = (plan, kind = plan.next.kind) => STEP[kind][1] ?? `#/train/${plan.endgame}`;
+// Puzzles are about the player's weak spot, when there is one.
+const spot = (kind) => kind === 'puzzles' && weakSpot();
+const nameOf = (kind) => STEP[kind][0] + (spot(kind) ? `: ${TOPICS[weakSpot()].name.toLowerCase()}` : '');
+const link = (plan, kind = plan.next.kind) => (spot(kind) ? `#/train/puzzles-${weakSpot()}` : STEP[kind][1]) ?? `#/train/${plan.endgame}`;
 const days = (n) => (n === 1 ? 'Your first day in a row.' : `${n} days in a row.`);
 
 // The daily plan at the top of the training page.
@@ -21,14 +26,44 @@ export default function Plan() {
           return (
             <li key={kind} className={over ? 'done' : undefined}>
               <span aria-hidden="true">{over ? '✓' : ''}</span>
-              <div>{STEP[kind][0]} <small>{done} of {goal}</small></div>
-              {(kind !== 'mistakes' || dueCards().length > 0) && <a className="button" href={link(plan, kind)} aria-label={`${STEP[kind][0]}: ${over ? 'do more' : done ? 'continue' : 'start'}`}>{over ? 'Do more' : done ? 'Continue' : 'Start'}</a>}
+              <div>{nameOf(kind)} <small>{done} of {goal}</small></div>
+              {(kind !== 'mistakes' || dueCards().length > 0) && <a className="button" href={link(plan, kind)} aria-label={`${nameOf(kind)}: ${over ? 'do more' : done ? 'continue' : 'start'}`}>{over ? 'Do more' : done ? 'Continue' : 'Start'}</a>}
             </li>
           );
         })}
       </ul>
+      {weakSpot() && plan.next && <p className="odds">The puzzles are about what goes wrong most often in your games.</p>}
+      {!plan.next && <a className="button" href="#/train/done">See today’s results</a>}
       {plan.next && <a className="button primary" href={link(plan)}>{plan.steps.some((s) => s.done) ? 'Continue' : 'Start'} today’s plan</a>}
     </div>
+  );
+}
+
+// The end of the plan: what was done today, and the streak.
+export function Done() {
+  useTitle('Today’s results');
+  const plan = todaysPlan();
+  return (
+    <main className="home">
+      <div className="start">
+        <p className="back"><a href="#/train">← Train</a></p>
+        <h1>{plan.next ? 'Today’s plan is not finished yet' : 'Done for today. Well played!'}</h1>
+        {plan.next ? <Plan /> : (
+          <>
+            <p className="streak"><b>{plan.streak}</b> {plan.streak === 1 ? 'day' : 'days'} in a row</p>
+            <ul className="results">
+              {plan.steps.map(({ kind, count, right }) => <li key={kind}><span>{STEP[kind][0]}</span> <strong>{right === undefined ? 'Done' : `${right} of ${count} right`}</strong></li>)}
+            </ul>
+            <p className="lead">A new plan is ready tomorrow. What you missed today comes back too.</p>
+            <div className="actions">
+              <a className="button primary" href="#/play">Play the computer</a>
+              <a className="button" href="#/train/rush">Puzzle rush</a>
+              <a className="button" href="#/train">Back to Train</a>
+            </div>
+          </>
+        )}
+      </div>
+    </main>
   );
 }
 
@@ -44,7 +79,7 @@ export function PlanNext({ kind, next, more, children }) {
   const plan = todaysPlan();
   const step = plan.steps.find((s) => s.kind === kind);
   const over = !!step && step.done === step.goal;
-  const onward = over && (plan.next ? { label: `Next: ${STEP[plan.next.kind][0]}`, href: link(plan) } : { label: 'Finish', href: '#/train' });
+  const onward = over && (plan.next ? { label: `Next: ${nameOf(plan.next.kind)}`, href: link(plan) } : { label: 'Finish', href: '#/train/done' });
   const lead = over && (!step.extra || !next); // just reached the goal, or nothing else to do here
   return (
     <>

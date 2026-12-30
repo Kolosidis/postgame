@@ -16,6 +16,7 @@ export default function Puzzle({ puzzle, title, onAnswer, children }) {
   const [at, setAt] = useState(0); // moves played, replies included
   const [other, setOther] = useState(null); // a checkmate other than the expected one
   const [misses, setMisses] = useState(0);
+  const [flash, setFlash] = useState(null);
   const step = other ? undefined : moves[at];
   const turn = at % 2 === 0 && !!step;
   const white = start.split(' ')[1] === 'w';
@@ -31,6 +32,7 @@ export default function Puzzle({ puzzle, title, onAnswer, children }) {
     let m;
     try { m = new Chess(step.before).move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] }); } catch { return false; }
     const mate = m.san.endsWith('#');
+    setFlash({ to: m.to, good: m.lan === step.lan || mate });
     if (m.lan !== step.lan && !mate) { setMisses(misses + 1); answer(false); return false; }
     playMove(m.san);
     setMisses(0);
@@ -43,7 +45,7 @@ export default function Puzzle({ puzzle, title, onAnswer, children }) {
   return (
     <>
       <section className="boardcol">
-        <Board id="puzzle" fen={shown?.after ?? start} orientation={white ? 'white' : 'black'} playable={turn ? step.before : null} onMove={onMove} last={shown} arrows={turn && misses > 1 ? [step.lan] : []} />
+        <Board id="puzzle" fen={shown?.after ?? start} orientation={white ? 'white' : 'black'} playable={turn ? step.before : null} onMove={onMove} last={shown} flash={flash} arrows={turn && misses > 1 ? [step.lan] : []} />
       </section>
       <section className="panel">
         <div className="card coach" aria-live="polite">

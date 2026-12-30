@@ -1,4 +1,5 @@
 // Finished reviews, kept in this browser so a game opens instantly the second time.
+import { START } from './position.js';
 import { storage } from './storage.js';
 
 // Change the prefix when the engine, its depth or the stored shape changes.
@@ -52,7 +53,7 @@ export function saveReview(id, evals) {
 export function playedHere(moves, side) {
   try {
     const g = JSON.parse(storage.getItem('play'));
-    return g.side === side && g.moves.join() === moves.map((m) => m.lan).join();
+    return g.side === side && (g.start ?? START) === moves[0].before && g.moves.join() === moves.map((m) => m.lan).join();
   } catch { return false; }
 }
 

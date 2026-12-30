@@ -1,3 +1,4 @@
+import { Chess } from 'chess.js';
 import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 
@@ -255,7 +256,8 @@ test('the last part of the plan ends it', async ({ page }) => {
   await page.getByRole('button', { name: 'It is safe' }).click();
   await expect(page.getByText('Today’s plan is done. Well played! 3 days in a row.')).toBeVisible();
   await page.getByRole('link', { name: 'Finish' }).click();
-  await expect(page.getByText('Done for today. Well played!')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Done for today. Well played!' })).toBeVisible();
+  await expect(page.getByText('3 days in a row')).toBeVisible();
 });
 
 test('a complete beginner can learn how the pieces move', async ({ page }) => {
@@ -354,6 +356,84 @@ test('after three of your own mistakes the plan moves on', async ({ page }) => {
   }
   await expect(page.getByText('3 of 3 done.')).toBeVisible();
   await expect(page.getByRole('button', { name: 'More of my mistakes' })).toBeVisible();
-  await page.getByRole('link', { name: 'Next: Puzzles' }).click();
-  await expect(page.getByRole('heading', { name: 'Mixed puzzles' })).toBeVisible();
+  // Four mistakes about forks: the puzzles are about them too.
+  await page.getByRole('link', { name: 'Next: Puzzles: forks' }).click();
+  await expect(page.getByRole('heading', { name: 'Forks' })).toBeVisible();
+});
+
+test('a position can be played against the computer, then reviewed', async ({ page }) => {
+  await page.goto('/#/analysis/6k1/5ppp/8/8/8/8/5PPP/R5K1_w_-_-_0_1');
+  await page.getByRole('link', { name: 'Play this against the computer' }).click();
+  await expect(page.getByText('with White to move')).toBeVisible();
+  await page.getByRole('button', { name: 'Start the game' }).click();
+  await expect(page).toHaveURL(/#\/play$/);
+  await page.reload(); // the game and its starting position are kept
+  await square(page, 'a1').click();
+  await square(page, 'a8').click();
+  await expect(page.getByRole('heading', { name: 'Checkmate. You won!' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Same position again' })).toBeVisible();
+  await page.getByRole('link', { name: 'Review this game' }).click();
+  await reviewed(page);
+  await expect(square(page, 'a1').locator('[data-piece="wR"]')).toHaveCount(1);
+  await page.goto('/#/play/nonsense');
+  await expect(page.getByText('could not be read')).toBeVisible();
+});
+
+test('the games against the clock count and keep the best score', async ({ page }) => {
+  await page.clock.install();
+  await page.goto('/#/train/squares');
+  await page.getByRole('button', { name: 'Start' }).click();
+  for (let i = 0; i < 3; i++) {
+    const name = (await page.getByRole('heading', { name: /^Tap/ }).textContent()).slice(4);
+    await square(page, name).click();
+    await expect(page.getByText(`${i + 1} found`)).toBeVisible();
+  }
+  await page.clock.runFor(61000);
+  await expect(page.getByRole('heading', { name: '3 found' })).toBeVisible();
+  await expect(page.getByText('A new best.')).toBeVisible();
+
+  await page.goto('/#/train/rush');
+  await page.getByRole('button', { name: 'Start' }).click();
+  await expect(page.getByRole('heading', { name: /Find the best move/ })).toBeVisible();
+  await page.clock.runFor(181000);
+  await expect(page.getByRole('heading', { name: '0 solved' })).toBeVisible();
+});
+
+test('other pieces can be chosen, and a right move lights up', async ({ page }) => {
+  await page.goto('/#/train/m-rook');
+  await page.getByRole('button', { name: 'Settings' }).click();
+  await page.getByLabel('Pieces').selectOption('merida');
+  await page.keyboard.press('Escape');
+  const picture = page.locator('main:not([hidden]) .board img.piece').first();
+  await expect.poll(() => picture.evaluate((i) => i.complete && i.naturalWidth > 0)).toBe(true);
+  await page.goto('/#/train/safe');
+  await page.evaluate(() => { const old = Element.prototype.animate; Element.prototype.animate = function (...a) { if (this.dataset?.square) window.lit = a[0][0].boxShadow; return old.apply(this, a); }; });
+  await page.getByRole('button', { name: 'It is safe' }).click();
+  expect(await page.evaluate(() => window.lit)).toMatch(/#3fae5a|#d9483b/);
+});
+
+test('puzzle rush counts a solved puzzle and moves on after a wrong move', async ({ page }) => {
+  await page.addInitScript(() => { Math.random = () => 0; }); // always the puzzle closest to the level
+  const all = Object.values(JSON.parse(readFileSync('src/puzzles.json'))).flat();
+  const closest = (level, ...used) => all.filter((p) => !used.includes(p[0])).sort((a, b) => Math.abs(a[1] - level) - Math.abs(b[1] - level))[0];
+  const type = async (san) => { await page.getByLabel('Type a move').fill(san); await page.keyboard.press('Enter'); };
+  const open = (p) => { const chess = new Chess(p[2]); return p[3].split(' ').map((u) => chess.move(u)); };
+  await page.goto('/#/train/rush');
+  await page.getByRole('button', { name: 'Start' }).click();
+  const first = closest(600);
+  for (const m of open(first).filter((_, i) => i % 2)) {
+    await expect(page.getByLabel('Type a move')).toBeVisible();
+    await type(m.san);
+  }
+  await expect(page.getByText('1 solved')).toBeVisible();
+  const second = closest(625, first[0]);
+  const [before, best] = open(second);
+  const shown = page.locator('main:not([hidden]) .board [data-piece]'); // the first page stays loaded, with a board of its own
+  const count = (fen) => fen.split(' ')[0].replace(/[^a-z]/gi, '').length;
+  await expect(page.getByText(`Level ${second[1]}`)).toBeVisible();
+  await expect(shown).toHaveCount(count(before.after));
+  await type(new Chess(before.after).moves({ verbose: true }).find((m) => m.san !== best.san && !m.san.includes('#')).san);
+  const [third] = open(closest(625, first[0], second[0]));
+  await expect(shown).toHaveCount(count(third.after));
+  await expect(page.getByText('1 solved')).toBeVisible();
 });

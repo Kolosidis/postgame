@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Chess } from 'chess.js';
-import { defaultPieces } from 'react-chessboard';
 import { CLASSES, isBad, isOver, NAME, reviewGame, suggest } from './analysis.js';
 import Board, { EvalBar } from './Board.jsx';
 import { evaluatePosition } from './engine.js';
@@ -8,7 +7,8 @@ import { castlingFor, EMPTY, ending, place, readFen, standing, START, withField 
 import { Badge, COLORS } from './ratings.jsx';
 import { MoveInput } from './Retry.jsx';
 import { Line, Share } from './Review.jsx';
-import { positionRoute } from './route.js';
+import { usePieces } from './pieces.jsx';
+import { playRoute, positionRoute } from './route.js';
 import { useSettings } from './settings.js';
 import { playMove } from './sound.js';
 import { useTitle } from './title.js';
@@ -115,6 +115,7 @@ export default function Analysis({ text }) {
               <div className="actions">
                 <button className="primary" onClick={() => onMove(now.lines[0].pv[0])}>Play it</button>
                 {!now.deep && <button disabled={wantsDeep} onClick={() => setDeeper(here)}>{wantsDeep ? 'Looking deeper…' : 'Look deeper'}</button>}
+                <a className="button" href={playRoute(here)}>Play this against the computer</a>
               </div>
             </>
           ) : <><h2>Game over</h2><p>{ending(new Chess(here))}</p></>}
@@ -157,6 +158,7 @@ function Paste({ fen, onDone }) {
 const RIGHTS = { K: 'White, king’s side', Q: 'White, queen’s side', k: 'Black, king’s side', q: 'Black, queen’s side' };
 
 function Setup({ fen, onChange, orientation, flip, onDone, onCancel }) {
+  const pieces = usePieces();
   const [brush, setBrush] = useState('wP'); // the piece to place; '' removes
   const [, turn, rights] = fen.split(' ');
   const possible = castlingFor(fen);
@@ -183,7 +185,7 @@ function Setup({ fen, onChange, orientation, flip, onDone, onCancel }) {
         <Board id="setup" fen={fen} orientation={orientation} onEdit={edit} />
         <div className="brushes" role="group" aria-label="Piece to place">
           {['w', 'b'].flatMap((c) => [...'KQRBNP'].map((t) => {
-            const Piece = defaultPieces[c + t];
+            const Piece = pieces[c + t];
             return <button key={c + t} aria-pressed={brush === c + t} aria-label={`${c === 'w' ? 'White' : 'Black'} ${NAME[t.toLowerCase()]}`} onClick={() => setBrush(c + t)}><Piece /></button>;
           }))}
         </div>

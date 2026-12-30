@@ -1,7 +1,8 @@
 // The puzzle trainer: which puzzle comes next, and what was solved. Kept in this browser.
+import { THEMES } from './analysis.js';
 import { storage } from './storage.js';
 import { save } from './store.js';
-import { tick, today } from './train.js';
+import { own, tick, today } from './train.js';
 
 // Ids are those of the lessons in basics.js, where there is one.
 export const TOPICS = {
@@ -34,8 +35,29 @@ export function nextPuzzle(list, random = Math.random) {
   const again = list.find(([id]) => seen[id] && seen[id] < today());
   if (again) return again;
   const level = seen[LEVEL] ?? LOW + 100;
-  const near = list.filter(([id]) => seen[id] === undefined).sort((a, b) => Math.abs(a[1] - level) - Math.abs(b[1] - level)).slice(0, 8);
-  return near[Math.floor(random() * near.length)] ?? null;
+  return near(list.filter(([id]) => seen[id] === undefined), level, random);
+}
+function near(list, level, random) {
+  const best = list.toSorted((a, b) => Math.abs(a[1] - level) - Math.abs(b[1] - level)).slice(0, 8);
+  return best[Math.floor(random() * best.length)] ?? null;
+}
+
+// Puzzle rush: easy at first, harder with every solved one. `used` holds the ids already shown.
+export const rushPuzzle = (list, solved, used, random = Math.random) => near(list.filter(([id]) => !used.has(id)), LOW + solved * STEP, random);
+
+// Best results of the timed games: { rush, squares }. Returns whether this one is a new best.
+export const bests = () => read('best');
+export function saveBest(game, score) {
+  if (score <= (bests()[game] ?? 0)) return false;
+  save('best', JSON.stringify({ ...bests(), [game]: score }));
+  return true;
+}
+
+// The topic behind most of the player's saved mistakes, once there are two of a kind.
+export function weakSpot() {
+  const topics = own().filter((c) => !c.learned).map((c) => c.idea ?? THEMES[c.theme]?.lesson).filter((id) => TOPICS[id]);
+  const [top] = Object.entries(Object.groupBy(topics, (id) => id)).sort((a, b) => b[1].length - a[1].length);
+  return top?.[1].length > 1 ? top[0] : null;
 }
 
 // Only the first try counts. The level follows the player up and down.
@@ -44,12 +66,12 @@ export function answerPuzzle(id, right) {
   const level = Math.max(LOW, Math.min(HIGH, (seen[LEVEL] ?? LOW + 100) + (right ? STEP : -STEP)));
   save('puzzles', JSON.stringify({ ...seen, [id]: right ? 0 : today(), [LEVEL]: level }));
   save('levels', JSON.stringify(Object.fromEntries([...levels().filter(([day]) => day !== today()).slice(-364), [today(), level]])));
-  tick('puzzles');
+  tick('puzzles', right);
 }
 
 // The "is this move safe?" drill goes through its list in order, and starts over at the end.
 export const safeAt = () => read()._safe ?? 0;
-export function answerSafe() {
+export function answerSafe(right) {
   save('puzzles', JSON.stringify({ ...read(), _safe: safeAt() + 1 }));
-  tick('safe');
+  tick('safe', right);
 }

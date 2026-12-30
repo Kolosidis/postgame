@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { makeBackup, restoreBackup } from './backup.js';
 import { playMove } from './sound.js';
-import { BOARDS, saveSettings, useSettings } from './settings.js';
+import { BOARDS, PIECES, saveSettings, useSettings } from './settings.js';
 
 export default function Settings() {
   const s = useSettings();
@@ -42,6 +42,11 @@ export default function Settings() {
         <label>Board
           <select value={s.board} onChange={(e) => set({ board: e.target.value })}>
             {Object.entries(BOARDS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+          </select>
+        </label>
+        <label>Pieces
+          <select value={s.pieces} onChange={(e) => set({ pieces: e.target.value })}>
+            {Object.entries(PIECES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
           </select>
         </label>
         <label>Analysis

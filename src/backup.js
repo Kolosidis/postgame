@@ -30,10 +30,11 @@ const VALID = {
   lessons: Number.isInteger,
   puzzles: Number.isInteger,
   levels: Number.isInteger,
+  best: Number.isInteger,
   plan: (x, id) => ['streak', 'last'].includes(id) && Number.isInteger(x),
 };
 // When both sides have an entry, the one with more practice behind it stays.
-const BETTER = { cards: (a, b) => (a.learned ? Infinity : a.due) >= (b.learned ? Infinity : b.due), lessons: (a, b) => a >= b, puzzles: (a, b) => a === 0 || b !== 0 };
+const BETTER = { cards: (a, b) => (a.learned ? Infinity : a.due) >= (b.learned ? Infinity : b.due), lessons: (a, b) => a >= b, best: (a, b) => a >= b, puzzles: (a, b) => a === 0 || b !== 0 };
 
 export const makeBackup = () => JSON.stringify({
   app: 'postgame', username: storage.getItem('username') ?? '', site: storage.getItem('site') ?? '', settings: settings(),

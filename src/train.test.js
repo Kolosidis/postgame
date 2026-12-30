@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 
 const kept = {};
 globalThis.localStorage = { getItem: (k) => kept[k] ?? null, setItem: (k, v) => { kept[k] = v; }, removeItem: (k) => { delete kept[k]; } };
-const { answerCard, cardStats, dueCards, gameLog, recordGame, solution, openPosition, today } = await import('./train.js');
+const { answerCard, cardStats, dueCards, gameLog, recordGame, solution, openPosition, today, weeks } = await import('./train.js');
 const { BASICS, ENDGAMES, MOVES } = await import('./basics.js');
 const { THEMES, makeScore, reviewGame } = await import('./analysis.js');
 const { inWords, moveInWords, findTerm } = await import('./words.js');
@@ -79,4 +79,16 @@ test('moves in words', () => {
   assert.equal(inWords('It leaves the knight on e5 weak, and Black can play Rxe5#.'), 'It leaves the knight on e5 weak, and Black can play rook takes on e5 (checkmate).');
   assert.equal(findTerm('It pins the knight.')[1], 'pins');
   assert.equal(findTerm('Nothing here.'), null);
+});
+
+test('weeks compare the last seven days with the seven before', () => {
+  const now = Date.UTC(2026, 0, 20) / 86400000;
+  const game = (date, accuracy, serious) => ({ user: 'zoe', date, accuracy, serious });
+  const old = { ...kept };
+  kept.username = 'Zoe';
+  kept.log = JSON.stringify([game('2026.01.21 01:00:00', 80, 1), game('2026.01.14 10:00:00', 70, 3), game('2026.01.13 10:00:00', 60, 4), game('2026.01.06', 99, 0), game('????.??.??', 5, 9)]);
+  assert.deepEqual(weeks(now), [{ games: 2, accuracy: 75, serious: 2 }, { games: 1, accuracy: 60, serious: 4 }]);
+  kept.log = '{}';
+  assert.deepEqual(weeks(now), [null, null]);
+  Object.assign(kept, old);
 });

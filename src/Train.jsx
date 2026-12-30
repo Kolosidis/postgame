@@ -4,16 +4,17 @@ import { terminalEval } from './analysis.js';
 import { BASICS, ENDGAMES, MOVES } from './basics.js';
 import Board from './Board.jsx';
 import { evaluatePosition } from './engine.js';
-import Plan, { PlanNext } from './Plan.jsx';
+import Plan, { Done, PlanNext } from './Plan.jsx';
 import Puzzle from './Puzzle.jsx';
-import { levels, TOPICS } from './puzzles.js';
+import { levels, TOPICS, weakSpot } from './puzzles.js';
 import Retry, { judge, MoveInput } from './Retry.jsx';
 import { saveSettings, useSettings } from './settings.js';
 import { playMove } from './sound.js';
-import { answerCard, cardStats, dueCards, finish, finished, gameLog, openPosition } from './train.js';
+import { answerCard, cardStats, dueCards, finish, finished, gameLog, openPosition, weeks } from './train.js';
 import { useTitle } from './title.js';
 
 const Puzzles = lazy(() => import('./Puzzles.jsx')); // brings its positions along
+const Timed = lazy(() => import('./Timed.jsx')); // and so does this
 
 const DAILY = 5;
 const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
@@ -23,6 +24,8 @@ export default function Train({ id }) {
   const basic = [...MOVES, ...BASICS].find((b) => b.id === id);
   const endgame = ENDGAMES.find((e) => e.id === id);
   if (id === 'practice') return <Practice />;
+  if (id === 'done') return <Done />;
+  if (id === 'rush' || id === 'squares') return <Suspense fallback={<main className="home"><p role="status">Loading…</p></main>}><Timed key={id} id={id} /></Suspense>;
   if (id === 'safe' || /^puzzles(-|$)/.test(id)) return <Suspense fallback={<main className="home"><p role="status">Loading…</p></main>}><Puzzles topic={id.replace(/^puzzles-?/, '')} /></Suspense>;
   if (basic) return <Basic key={id} lesson={basic} />;
   if (endgame) return <Endgame key={id} game={endgame} />;
@@ -63,6 +66,8 @@ function Index() {
         <ul className="lessons">
           {[['#/train/puzzles', 'Puzzles', 'Thousands of positions from real games, by topic or mixed.'],
             ['#/train/safe', 'Is this move safe?', 'Spot the move that loses a piece, before you play it.'],
+            ['#/train/rush', 'Puzzle rush', 'As many puzzles as you can in three minutes.'],
+            ['#/train/squares', 'Find the square', 'Learn names like e4 and f7, one minute at a time.'],
             ['#/play', 'Play the computer', 'Five levels, from first steps to full strength. Review the game afterwards.']].map(([to, name, about]) => (
             <li key={to}><a href={to}><span className="foe"><strong>{name}</strong><span>{about}</span></span></a></li>
           ))}
@@ -106,6 +111,7 @@ function Index() {
       </section>
       <section>
         <h2>Your progress</h2>
+        <Week />
         <Progress />
         <PuzzleLevel />
       </section>
@@ -169,7 +175,7 @@ function Card({ card, onAnswer, onNext, isLast }) {
       if (s !== pending) return s;
       return r;
     });
-    judge(move, before, uci).then((r) => { if (r.status !== 'error') settle(r.status === 'best' || r.status === 'good'); show(r); }, (e) => show({ status: 'error', message: e.message }));
+    judge(move, before, uci).then((r) => { const good = r.status === 'best' || r.status === 'good'; settle(good); show({ ...r, flash: { to: uci.slice(2, 4), good } }); }, (e) => show({ status: 'error', message: e.message }));
     return true;
   }
   const shown = state.status === 'shown';
@@ -177,7 +183,7 @@ function Card({ card, onAnswer, onNext, isLast }) {
   return (
     <>
       <section className="boardcol">
-        <Board id="practice" fen={state.fen ?? move.before} orientation={move.color === 'w' ? 'white' : 'black'} playable={state.status === 'ask' ? move.before : null} onMove={attempt}
+        <Board id="practice" fen={state.fen ?? move.before} orientation={move.color === 'w' ? 'white' : 'black'} playable={state.status === 'ask' ? move.before : null} onMove={attempt} flash={state.flash}
           arrows={shown ? [before.lines[0].pv[0]] : []} />
       </section>
       <section className="panel">
@@ -362,6 +368,27 @@ function Endgame({ game }) {
 }
 
 // ---------- Progress ----------
+
+// The last seven days next to the seven before, and one thing to work on.
+function Week() {
+  const [now, before] = weeks();
+  const spot = weakSpot();
+  if (!now && !before) return null;
+  const change = now && before && now.accuracy - before.accuracy;
+  return (
+    <div className="card progress">
+      <h3>Your last seven days</h3>
+      {now ? (
+        <p><strong>{plural(now.games, 'game')} reviewed, {now.accuracy.toFixed(1)} average accuracy.</strong> {before && (Math.abs(change) < 1 ? 'About the same as the week before. ' : `That is ${Math.abs(change).toFixed(1)} ${change > 0 ? 'better' : 'lower'} than the week before. `)}You made {now.serious.toFixed(1)} serious mistakes a game{before && `, against ${before.serious.toFixed(1)}`}.</p>
+      ) : <p>No games from this week reviewed yet. The week before you averaged {before.accuracy.toFixed(1)} accuracy.</p>}
+      {spot && <p>One thing to work on: <strong>{TOPICS[spot].name.toLowerCase()}</strong>.</p>}
+      <div className="actions">
+        {spot && <a className="button primary" href={`#/train/puzzles-${spot}`}>Practise {TOPICS[spot].name.toLowerCase()}</a>}
+        <a className={spot ? 'button' : 'button primary'} href="#/">Review a game</a>
+      </div>
+    </div>
+  );
+}
 
 // The level of the puzzle trainer, day by day.
 function PuzzleLevel() {

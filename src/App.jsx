@@ -56,7 +56,7 @@ export default function App() {
   const [learn, setLearn] = useState(null); // null: not in the openings; '' the list; else a lesson
   const [train, setTrain] = useState(null); // the same for the training pages
   const [position, setPosition] = useState(null); // and for the analysis board: '' or a FEN
-  const [play, setPlay] = useState(false); // and for the game against the computer
+  const [play, setPlay] = useState(null); // and for the game against the computer: '' or a FEN to start from
   const [guide, setGuide] = useState(null); // and for the guide: { id } of a section
   const [view, setView] = useState('games');
   const [loading, setLoading] = useState(false); // fetching the game a link points to
@@ -76,7 +76,7 @@ export default function App() {
     setLearn(route?.openings ?? null);
     setTrain(route?.train ?? null);
     setPosition(route?.analysis ?? null);
-    setPlay(!!route?.play);
+    setPlay(route?.play ?? null);
     setGuide(route?.guide === undefined ? null : { id: route.guide });
     if (['openings', 'train', 'analysis', 'play', 'guide'].some((k) => route?.[k] !== undefined)) {
       setGame(null);
@@ -114,7 +114,7 @@ export default function App() {
 
   // Come back to the same place in the list after a review or the openings.
   const scroll = useRef(0);
-  const elsewhere = learn !== null || train !== null || position !== null || play || guide !== null;
+  const elsewhere = learn !== null || train !== null || position !== null || play !== null || guide !== null;
   const away = !!game || elsewhere;
   // The braces matter: newer browsers return a promise from scrollTo, and React would call it as a clean-up.
   useLayoutEffect(() => { window.scrollTo(0, away ? 0 : scroll.current); }, [game, elsewhere]);
@@ -237,7 +237,7 @@ export default function App() {
           <a href="#/" aria-current={elsewhere ? undefined : game ? 'true' : 'page'}>Games</a>
           <a href="#/openings" aria-current={learn === null ? undefined : learn ? 'true' : 'page'} onClick={() => { if (!away) scroll.current = window.scrollY; }}>Openings</a>
           <a href="#/train" aria-current={train === null ? undefined : train ? 'true' : 'page'} onClick={() => { if (!away) scroll.current = window.scrollY; }}>Train</a>
-          <a href="#/play" aria-current={play ? 'page' : undefined} onClick={() => { if (!away) scroll.current = window.scrollY; }}>Play</a>
+          <a href="#/play" aria-current={play === null ? undefined : 'page'} onClick={() => { if (!away) scroll.current = window.scrollY; }}>Play</a>
           <a href="#/analysis" aria-current={position === null ? undefined : 'page'} onClick={() => { if (!away) scroll.current = window.scrollY; }}>Analysis</a>
           <Settings />
         </nav>
@@ -247,7 +247,7 @@ export default function App() {
       {learn !== null && <Openings id={learn} />}
       {train !== null && <Train id={train} />}
       {position !== null && <Analysis key={position} text={position} />}
-      {play && <Play />}
+      {play !== null && <Play key={play} from={play} />}
       {guide && <Guide at={guide} />}
       {loading && <main className="home"><p role="status">Opening the shared game…</p></main>}
       {game && <Review key={game.share + game.start} {...game} />}

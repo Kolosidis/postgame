@@ -32,4 +32,4 @@ If you replace the engine files or icons, change `CACHE` in `src/sw.js` so retur
 
 ## Licence
 
-GPL-3.0-or-later, because the site ships [Stockfish.js 19.0.2](https://github.com/nmrugg/stockfish.js/releases/tag/v19.0.2) (unmodified, in `public/engine`). If you publish the site, keep the source available and the footer link in place. Not affiliated with Chess.com or Lichess.
+GPL-3.0-or-later, because the site ships [Stockfish.js 19.0.2](https://github.com/nmrugg/stockfish.js/releases/tag/v19.0.2) (unmodified, in `public/engine`). If you publish the site, keep the source available and the footer link in place. The extra chess pieces have their own free licences, listed in [src/pieces/README.md](src/pieces/README.md). Not affiliated with Chess.com or Lichess.

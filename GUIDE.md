@@ -203,7 +203,7 @@ Press **Train** at the top of any page.
 
 ![The Train page: positions to practise, basics, endgames and progress](docs/train.png)
 
-**Today's plan.** About ten minutes a day: up to three of your own mistakes, five puzzles, five "is this move safe?" questions and one endgame. Press **Start today's plan**, or the button next to any part. When a part is done, the main button takes you to the next one, and a second button lets you do more of the same. Finishing it on several days builds a streak. Missing one day doesn't end it.
+**Today's plan.** About ten minutes a day: up to three of your own mistakes, five puzzles, five "is this move safe?" questions and one endgame. Press **Start today's plan**, or the button next to any part. When a part is done, the main button takes you to the next one, and a second button lets you do more of the same. When your saved mistakes keep pointing to one topic, such as forks, the puzzles are about that. At the end you see the day's results and your streak. Finishing it on several days builds a streak. Missing one day doesn't end it.
 
 **Puzzles.** More than 2,000 positions from real games, by topic or mixed. They start easy, and get harder or easier with your results. Only your first try counts. One you miss comes back on another day. The puzzles come from the free [Lichess collection](https://database.lichess.org/#puzzles), and work without internet.
 
@@ -214,6 +214,12 @@ Press **Train** at the top of any page.
 **Is this move safe?** You see a position and a move, and decide whether it loses a piece. Then you see the opponent's best answer. This trains the check that prevents most beginner mistakes.
 
 ![The drill: a position, a move and two answers](docs/safe.png)
+
+**Puzzle rush.** As many puzzles as you can in three minutes. They start easy and get harder, and after a wrong move the next one comes. Your best score is kept. It doesn't change your puzzle level or the daily plan.
+
+![Puzzle rush, with the time left and the score](docs/rush.png)
+
+**Find the square.** The app names a square, such as f7, and you tap it. One minute, for learning to read chess moves.
 
 **How the pieces move.** Nine short lessons for complete beginners: each piece, then check, checkmate and stalemate, castling, and the special pawn moves.
 
@@ -239,7 +245,7 @@ To add many positions at once, run **Patterns** next to your game list. You only
 
 ![An endgame against the engine: checkmate with a queen](docs/endgame.png)
 
-**Your progress.** After three reviewed games you see your accuracy and serious mistakes (mistakes, misses and blunders) for your last 30 reviewed games. Pick a game in the chart to open it. A second chart shows your puzzle level, from your second day of puzzles.
+**Your progress.** The first card compares the last seven days with the seven before, and names one thing to work on. After three reviewed games you see your accuracy and serious mistakes (mistakes, misses and blunders) for your last 30 reviewed games. Pick a game in the chart to open it. A second chart shows your puzzle level, from your second day of puzzles.
 
 ## Playing the computer
 
@@ -254,6 +260,10 @@ Choose one of five opponents, from **First steps** to **Full strength**, and you
 When the game is over, press **Review this game** to see it analysed like any other. Its worst mistakes then join your daily practice by themselves.
 
 ![Choosing an opponent](docs/play.png)
+
+**From any position.** In a review, press **Replay from here against the computer** on a mistake to try that moment again, or **Play on against the computer** on any other move. In **Analysis**, press **Play this against the computer**. Afterwards, **Same position again** gives you another try.
+
+![Starting a game from a position](docs/from.png)
 
 ## Beginner mode
 
@@ -281,6 +291,7 @@ Press **Settings** at the top of any page.
 |---|---|
 | Theme | Same as device, Light, Dark |
 | Board | Slate, Wood, Green, High contrast |
+| Pieces | Classic, Merida or Chessnut |
 | Analysis | Normal, or Deep: the engine thinks up to 8 seconds per position instead of 3. More accurate, but several times slower |
 | Move sounds | On or off. A move, a capture, a check and a checkmate each sound different |
 | Beginner mode | On or off. See [Beginner mode](#beginner-mode) |

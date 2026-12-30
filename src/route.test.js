@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { gameRoute, parseRoute, pgnRoute, positionRoute } from './route.js';
+import { gameRoute, parseRoute, pgnRoute, playRoute, positionRoute } from './route.js';
 import { openingName } from './chesscom.js';
 import { fetchGames, fetchMonths, toGame } from './lichess.js';
 import { openingFamily, phaseOf, summarise } from './patterns.js';
@@ -12,7 +12,8 @@ test('links survive a round trip and bad ones are refused', () => {
   assert.deepEqual(parseRoute('#/openings'), { openings: '' });
   assert.deepEqual(parseRoute('#/openings/caro-kann'), { openings: 'caro-kann' });
   assert.deepEqual(parseRoute('#/train/end-queen'), { train: 'end-queen' });
-  assert.deepEqual(parseRoute('#/play'), { play: true });
+  assert.deepEqual(parseRoute('#/play'), { play: '' });
+  assert.deepEqual(parseRoute(playRoute('8/8/8/4k3/8/8/4P3/4K3 w - - 0 1')), { play: '8/8/8/4k3/8/8/4P3/4K3 w - - 0 1' });
   const fen = '4k3/8/8/8/8/8/8/4K2R w K - 3 20';
   assert.deepEqual(parseRoute(positionRoute(fen)), { analysis: fen });
   assert.deepEqual(parseRoute('#/analysis'), { analysis: '' });

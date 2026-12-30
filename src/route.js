@@ -5,7 +5,7 @@ import { siteOf } from './sites.js';
 //   #/lichess/<user>/<year>/<month>/<game id>/<move>  the same for a Lichess game
 //   #/openings  and  #/openings/<lesson>             opening lessons
 //   #/train  and  #/train/<lesson>                 practice, basics and endgames
-//   #/play                                          a game against the computer
+//   #/play  and  #/play/<FEN with _ for spaces>     a game against the computer, or a new one from a position
 //   #/guide  and  #/guide/<section>                 the user guide
 //   #/analysis  and  #/analysis/<FEN with _ for spaces>   any position
 //   #/pgn/<encoded PGN>/<move>                        a pasted game, or .../black/<move> from Black's side
@@ -18,7 +18,8 @@ export function parseRoute(hash) {
   if (a) return { analysis: (a[1] ?? '').replaceAll('_', ' ') };
   const u = /^#\/guide(?:\/([a-z0-9-]{1,60}))?$/.exec(hash);
   if (u) return { guide: u[1] ?? '' };
-  if (hash === '#/play') return { play: true };
+  const c = /^#\/play(?:\/([\w/-]{1,120}))?$/.exec(hash);
+  if (c) return { play: (c[1] ?? '').replaceAll('_', ' ') };
   const g = /^#\/game\/([\w-]{1,50})\/(\d{4}\/\d{2})\/(\d{1,20})(?:\/(\d{1,4}))?$/.exec(hash);
   if (g) return { user: g[1], month: g[2], id: g[3], ply: +(g[4] ?? 0) };
   const l = /^#\/lichess\/([\w-]{1,50})\/(\d{4}\/\d{2})\/(\w{8})(?:\/(\d{1,4}))?$/.exec(hash);
@@ -34,4 +35,5 @@ export function parseRoute(hash) {
 
 export const gameRoute = (user, game) => `#/${siteOf(game.url) === 'lichess' ? 'lichess' : 'game'}/${user}/${game.month}/${game.url.split('/').pop()}`;
 export const positionRoute = (fen) => `#/analysis/${fen.replaceAll(' ', '_')}`;
+export const playRoute = (fen) => `#/play/${fen.replaceAll(' ', '_')}`;
 export const pgnRoute = (pgn, side) => `#/pgn/${encodeURIComponent(pgn)}${side === 'black' ? '/black' : ''}`;
