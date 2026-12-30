@@ -4,17 +4,18 @@ import assert from 'node:assert/strict';
 const kept = {};
 globalThis.localStorage = { getItem: (k) => kept[k] ?? null, setItem: (k, v) => { kept[k] = v; }, removeItem: (k) => { delete kept[k]; } };
 const { answerCard, cardStats, dueCards, gameLog, recordGame, solution, openPosition, today } = await import('./train.js');
-const { BASICS, ENDGAMES } = await import('./basics.js');
+const { BASICS, ENDGAMES, MOVES } = await import('./basics.js');
 const { THEMES, makeScore, reviewGame } = await import('./analysis.js');
 const { inWords, moveInWords, findTerm } = await import('./words.js');
 const { Chess } = await import('chess.js');
 
 test('every puzzle can be solved and every lesson link exists', () => {
-  const ids = [...BASICS, ...ENDGAMES].map((x) => x.id);
+  const ids = [...MOVES, ...BASICS, ...ENDGAMES].map((x) => x.id);
   assert.equal(new Set(ids).size, ids.length);
-  for (const b of BASICS) {
+  for (const b of [...MOVES, ...BASICS]) {
     b.steps.forEach((s) => openPosition(s.fen));
     for (const p of b.puzzles) assert.equal(solution(p).moves.length % 2, 1, p.fen); // the player moves last
+    for (const p of b.puzzles) assert.equal(solution(p).moves.map((m) => m.san).join(' '), p.solve); // checks and mates are marked right
   }
   for (const t of Object.values(THEMES)) if (t.lesson) assert.ok(ids.includes(t.lesson));
 });

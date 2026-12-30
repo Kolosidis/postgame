@@ -1,4 +1,5 @@
 import { makeScore, parseInfo, terminalEval } from './analysis.js';
+import { choose, OPPONENTS } from './opponent.js';
 
 const WORKER = `${import.meta.env.BASE_URL}engine/stockfish-19-lite-single.js`;
 const START_MS = 60000; // most time to start, once downloaded
@@ -20,8 +21,7 @@ const download = () => (ready ??= (async () => {
 // 14-second search on 28 real positions: same best move 64% of the time for normal, 89% for deep.
 const LEVELS = { normal: [16, 3000], deep: [22, 8000] };
 
-function startEngine(level = 'normal') {
-  const [depth, ms] = LEVELS[level];
+function startEngine(level = 'normal', [depth, ms] = LEVELS[level], count = 2) {
   const worker = new Worker(WORKER);
   let onLine = () => {};
   worker.onmessage = (e) => onLine(String(e.data));
@@ -36,7 +36,7 @@ function startEngine(level = 'normal') {
 
   return {
     init: () => Promise.race([
-      run(['uci', 'setoption name MultiPV value 2', 'isready'], (l) => l === 'readyok'),
+      run(['uci', `setoption name MultiPV value ${count}`, 'isready'], (l) => l === 'readyok'),
       new Promise((_, reject) => setTimeout(() => reject(new Error('The chess engine could not start in this browser.')), START_MS)),
     ]),
     stop: () => worker.terminate(),
@@ -65,6 +65,21 @@ export async function evaluatePosition(chess, signal, level) {
   try {
     await engine.init();
     return await engine.evaluate(chess.fen());
+  } finally {
+    engine.stop();
+  }
+}
+
+// The computer's move in a game, as UCI. Weaker opponents look less far and pick poor moves more often.
+export async function opponentMove(chess, id, signal) {
+  const { depth, spread } = OPPONENTS.find((o) => o.id === id);
+  await download();
+  signal.throwIfAborted();
+  const engine = startEngine('normal', [depth, 1500], spread ? 50 : 1);
+  signal.addEventListener('abort', engine.stop);
+  try {
+    await engine.init();
+    return choose((await engine.evaluate(chess.fen())).lines, chess.turn(), spread);
   } finally {
     engine.stop();
   }

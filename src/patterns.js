@@ -1,7 +1,7 @@
 // Turns finished reviews into habits: what keeps going wrong, when, and in which openings.
 import { openingName } from './chesscom.js';
 import { lessonFor } from './lessons.js';
-import { explain, isBad, parseClocks, reviewGame } from './analysis.js';
+import { explain, isBad, parseClocks, reviewGame, THEMES } from './analysis.js';
 
 const WORTH = { n: 3, b: 3, r: 5, q: 9 };
 
@@ -31,6 +31,14 @@ export function gameReport({ game, pgn, headers, moves, evals, side, result }) {
     if (isBad(item.cls)) mistakes.push({ i, san: moves[i].san, cls: item.cls, loss: item.loss, phase, pace: clocks?.[i].pace, theme: explain(moves, evals, items, i).theme });
   });
   return { game, side, result, accuracy: accuracy[color], opening: openingFamily(openingName(pgn)), lesson: lessonFor(moves, side), timed: !!clocks, phases, mistakes };
+}
+
+// What one game teaches: the three costliest of the mistakes at `at`, grouped by what went wrong.
+export function takeaways(moves, evals, items, at) {
+  const worst = at.toSorted((a, b) => items[b].loss - items[a].loss).slice(0, 3)
+    .map((i) => { const { theme, idea } = explain(moves, evals, items, i); return { i, theme, lesson: idea ?? THEMES[theme].lesson }; });
+  return Object.values(Object.groupBy(worst, (m) => m.theme))
+    .map((list) => ({ theme: list[0].theme, lesson: list.find((m) => m.lesson)?.lesson, at: list.map((m) => m.i).sort((a, b) => a - b) }));
 }
 
 // The most common number, if it came up at least twice.

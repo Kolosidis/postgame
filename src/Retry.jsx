@@ -1,5 +1,6 @@
+import { useState } from 'react';
 import { Chess } from 'chess.js';
-import { moveLoss } from './analysis.js';
+import { moveLoss, NAME } from './analysis.js';
 import Text from './Text.jsx';
 import { useSettings } from './settings.js';
 import { capital, moveInWords } from './words.js';
@@ -41,13 +42,17 @@ export function MoveInput({ fen, label, onMove }) {
   );
 }
 
-export default function Retry({ move, retry, best, onTry, onReset, onShow, onNext, nextLabel = 'Next mistake' }) {
+export default function Retry({ move, retry, best, onTry, onReset, onHint, onShow, onNext, nextLabel = 'Next mistake' }) {
   const side = move.color === 'w' ? 'White' : 'Black';
   const { simple } = useSettings();
+  const [hinted, setHinted] = useState(false);
   const say = (san) => (simple ? moveInWords(san) : san);
   const Say = (san) => (simple ? capital(moveInWords(san)) : san); // to begin a sentence
   const shown = retry.status === 'shown';
   const solved = retry.status === 'best' || retry.status === 'good';
+
+  const canHint = !solved && !shown && retry.status !== 'checking';
+  const from = hinted && new Chess(move.before).move(best.san);
 
   return (
     <div className="card coach" aria-live="polite">
@@ -66,10 +71,12 @@ export default function Retry({ move, retry, best, onTry, onReset, onShow, onNex
       )}
       {retry.status === 'best' && <p>{Say(retry.san)} is the best move.</p>}
       {retry.status === 'good' && <p>{Say(retry.san)} works well too. The engine’s first choice was {say(best.san)}.</p>}
+      {hinted && !solved && !shown && <p><strong>Hint:</strong> look at the {NAME[from.piece]} on {from.from}.</p>}
       {(solved || shown) && best.reasons.map((t) => <Text key={t}>{t}</Text>)}
       <div className="actions">
         {['wrong', 'same', 'error'].includes(retry.status) && <button className="primary" onClick={onReset}>Try again</button>}
         {(solved || shown) && onNext && <button className="primary" onClick={onNext}>{nextLabel}</button>}
+        {canHint && !hinted && <button onClick={() => { setHinted(true); onHint?.(); }}>Give me a hint</button>}
         {onShow && <button onClick={onShow}>{solved ? 'See the full explanation' : 'Show the answer'}</button>}
       </div>
     </div>

@@ -9,7 +9,8 @@ Postgame reviews your chess games for free. It rates every move, shows what you 
 | **Games** | [Find a game](#finding-a-game), [read its review](#reading-a-review), [practise its mistakes](#practising-your-mistakes) and [try your own ideas](#exploring-your-own-ideas) |
 | **Games → Patterns** | [See which mistakes keep coming back](#finding-patterns-across-your-games) |
 | **Openings** | [Learn 28 openings and their traps](#learning-an-opening) |
-| **Train** | [Practise positions from your games, the basics and endgames, and see your progress](#training) |
+| **Train** | [Follow a daily plan: puzzles, your own mistakes, the basics and endgames](#training) |
+| **Play** | [Play the computer, then review the game](#playing-the-computer) |
 | **Analysis** | [Find the best move in any position](#analysing-any-position) |
 | **Settings** | [Change the look, sounds and analysis, turn on beginner mode, and save a backup](#settings) |
 
@@ -27,24 +28,26 @@ The player in the pictures is invented, and the games are famous short ones and 
 8. [Finding patterns across your games](#finding-patterns-across-your-games)
 9. [Learning an opening](#learning-an-opening)
 10. [Training](#training)
-11. [Beginner mode](#beginner-mode)
-12. [Sharing a position](#sharing-a-position)
-13. [Settings](#settings)
-14. [Installing it as an app](#installing-it-as-an-app)
-15. [Keyboard shortcuts](#keyboard-shortcuts)
-16. [Privacy and saved data](#privacy-and-saved-data)
-17. [Limits](#limits)
-18. [Troubleshooting](#troubleshooting)
-19. [Running it yourself](#running-it-yourself)
+11. [Playing the computer](#playing-the-computer)
+12. [Beginner mode](#beginner-mode)
+13. [Sharing a position](#sharing-a-position)
+14. [Settings](#settings)
+15. [Installing it as an app](#installing-it-as-an-app)
+16. [Keyboard shortcuts](#keyboard-shortcuts)
+17. [Privacy and saved data](#privacy-and-saved-data)
+18. [Limits](#limits)
+19. [Troubleshooting](#troubleshooting)
+20. [Running it yourself](#running-it-yourself)
 
 ## Quick start
 
 The Postgame logo at the top always brings you back to the first page.
 
 1. Type your Chess.com username and press **Find games**. You don't need a password.
-2. Pick a game from the list.
-3. Wait for the analysis, usually under a minute.
-4. Press **Start review**, then step through the game with the arrow buttons.
+2. New to chess? Tick **I'm new to chess** first, to get [beginner mode](#beginner-mode).
+3. Pick a game from the list.
+4. Wait for the analysis, usually under a minute.
+5. Press **Start review**, then step through the game with the arrow buttons.
 
 No Chess.com account? Press **See this example review** on the first page.
 
@@ -71,7 +74,7 @@ The first username you look up is remembered as yours, and its games open on you
 
 ## Reading a review
 
-**The summary** comes first: both players' accuracy and how many moves of each rating they made. If the game has clock times, it also says how many weak moves were rushed or made in time trouble. **What do these ratings mean?** explains each one. Press **«** at any time to come back to the summary, or **← All games** to go back to the list.
+**The summary** comes first: both players' accuracy and how many moves of each rating they made. If the game has clock times, it also says how many weak moves were rushed or made in time trouble. **What do these ratings mean?** explains each one. **What White can learn from this game** (or Black) picks the three mistakes that cost the most, says what to watch for next time, and links to a short lesson if there is one. Press **«** at any time to come back to the summary, or **← All games** to go back to the list.
 
 ![The summary: accuracy and move ratings for both players](docs/summary.png)
 
@@ -122,7 +125,7 @@ Most ratings depend on how much a move lowers your chance of winning.
 
 Press **Practise White's mistakes** (or Black's, if you played Black) on the summary, or **Try it yourself** on any weak move.
 
-The board goes back to the position before the mistake, and you look for something better. Drag a piece, tap it and then its square, or type the move. The engine checks your answer, so any strong move counts, not only its first choice. If you're wrong, you see the reply that refutes your move. You can then try again or press **Show the answer**.
+The board goes back to the position before the mistake, and you look for something better. Drag a piece, tap it and then its square, or type the move. Dots show where a piece can go, and a ring marks a piece it can take. The engine checks your answer, so any strong move counts, not only its first choice. If you're wrong, you see the reply that refutes your move. You can then try again. **Give me a hint** says which piece to look at, and **Show the answer** shows the move.
 
 Practice covers mistakes, misses and blunders. It includes inaccuracies only if there is nothing worse.
 
@@ -200,13 +203,29 @@ Press **Train** at the top of any page.
 
 ![The Train page: positions to practise, basics, endgames and progress](docs/train.png)
 
+**Today's plan.** About ten minutes a day: up to three of your own mistakes, five puzzles, five "is this move safe?" questions and one endgame. Press **Start today's plan**, and each part leads to the next. Finishing it on several days builds a streak. Missing one day doesn't end it.
+
+**Puzzles.** More than 2,000 positions from real games, by topic or mixed. They start easy, and get harder or easier with your results. Only your first try counts. One you miss comes back on another day. The puzzles come from the free [Lichess collection](https://database.lichess.org/#puzzles), and work without internet.
+
+![The puzzle topics, with how many you have solved](docs/puzzles.png)
+
+![A puzzle](docs/puzzle.png)
+
+**Is this move safe?** You see a position and a move, and decide whether it loses a piece. Then you see the opponent's best answer. This trains the check that prevents most beginner mistakes.
+
+![The drill: a position, a move and two answers](docs/safe.png)
+
+**How the pieces move.** Nine short lessons for complete beginners: each piece, then check, checkmate and stalemate, castling, and the special pawn moves.
+
+![The lesson about the knight](docs/moves.png)
+
 **From your own games.** Every Chess.com game you review adds up to three positions where you went wrong. Practise five at a time: find the move you missed. The engine checks your answer, so any strong move counts. Only your first answer decides when a position comes back:
 
-- missed: tomorrow
+- missed, or solved with a hint: tomorrow
 - solved: after 1, 3, 7, 16 and then 35 days
 - solved six times in a row: learned, and it doesn't come back
 
-To add many positions at once, run **Patterns** next to your game list. You only practise the games of your own username. For a pasted game, press **Save them for daily practice** on its summary. This saves the mistakes of the side you chose.
+To add many positions at once, run **Patterns** next to your game list. You only practise the games of your own username. For a pasted game, press **Save these mistakes for daily practice** on its summary. This saves the mistakes of the side you chose.
 
 ![Practising a position from your own game](docs/practice.png)
 
@@ -220,13 +239,24 @@ To add many positions at once, run **Patterns** next to your game list. You only
 
 **Your progress.** After three reviewed games you see your accuracy and serious mistakes (mistakes, misses and blunders) for your last 30 reviewed games. Pick a game in the chart to open it.
 
+## Playing the computer
+
+Press **Play** at the top of any page.
+
+Choose one of five opponents, from **First steps** to **Full strength**, and your colour. There is no clock. **Take back** undoes your last move, and **Resign** ends the game. You can close the page and continue later.
+
+When the game is over, press **Review this game** to see it analysed like any other. To practise its mistakes later, press **Save these mistakes for daily practice** there.
+
+![Choosing an opponent](docs/play.png)
+
 ## Beginner mode
 
-Turn it on in **Settings** or on the **Train** page. In reviews and practice:
+Turn it on with **I'm new to chess** on the first page, in **Settings** or on the **Train** page. In reviews and practice:
 
 - moves are written as words, such as "knight to f3" instead of `Nf3`. The move list keeps the short form, so you can learn it
 - evaluation numbers and percentages are hidden
-- the summary and **Next key moment** show only the three moments that cost you the most
+- the summary starts with what you can learn from the game, and keeps the ratings folded away
+- **Next key moment** shows only the three moments that cost you the most
 - chess terms with a dotted line can be tapped for a short explanation
 
 ![The same review in beginner mode, with moves in words and no numbers](docs/beginner.png)
@@ -278,8 +308,8 @@ When practising or exploring you can type moves, for example `Nf3`, `exd5`, `O-O
 
 - The analysis runs on your device. There is no account and no tracking.
 - The app contacts Chess.com only to read public games.
-- Your last username, settings, latest 300 reviews with their games, practice positions and training progress are saved in your browser. Clearing the browser's site data removes them.
-- To keep them safe or move them to another device, open **Settings** and press **Save a backup**. On the other device, press **Restore a backup** and pick that file. Restoring adds to what is already there. The file holds your username, settings, practice positions, progress and learned lessons, but not full reviews.
+- Your last username, settings, latest 300 reviews with their games, practice positions, solved puzzles, training progress and your game against the computer are saved in your browser. Clearing the browser's site data removes them.
+- To keep them safe or move them to another device, open **Settings** and press **Save a backup**. On the other device, press **Restore a backup** and pick that file. Restoring adds to what is already there. The file holds your username, settings, practice positions, solved puzzles, progress and learned lessons, but not full reviews.
 
 ## Limits
 

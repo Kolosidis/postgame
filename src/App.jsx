@@ -6,6 +6,7 @@ import Train from './Train.jsx';
 import { dueCards } from './train.js';
 import { gameRoute, parseRoute, pgnRoute } from './route.js';
 import Settings from './Settings.jsx';
+import { saveSettings, useSettings } from './settings.js';
 import { storage } from './storage.js';
 import { hasReview, save, savedGame, savedGames } from './store.js';
 
@@ -14,6 +15,7 @@ const Openings = lazy(() => import('./Openings.jsx'));
 const Analysis = lazy(() => import('./Analysis.jsx'));
 const Review = lazy(() => import('./Review.jsx'));
 const Patterns = lazy(() => import('./Patterns.jsx'));
+const Play = lazy(() => import('./Play.jsx'));
 
 const monthName = (m) => new Date(`${m.replace('/', '-')}-15`).toLocaleDateString('en', { month: 'short', year: 'numeric' });
 
@@ -35,6 +37,7 @@ function parsePgn(pgn) {
 }
 
 export default function App() {
+  const settings = useSettings();
   // The player practice and progress belong to. Looking up someone else does not change it.
   const [mine, setMine] = useState(() => storage.getItem('username') ?? '');
   const [name, setName] = useState(mine);
@@ -48,6 +51,7 @@ export default function App() {
   const [learn, setLearn] = useState(null); // null: not in the openings; '' the list; else a lesson
   const [train, setTrain] = useState(null); // the same for the training pages
   const [position, setPosition] = useState(null); // and for the analysis board: '' or a FEN
+  const [play, setPlay] = useState(false); // and for the game against the computer
   const [view, setView] = useState('games');
   const [loading, setLoading] = useState(false); // fetching the game a link points to
 
@@ -66,7 +70,8 @@ export default function App() {
     setLearn(route?.openings ?? null);
     setTrain(route?.train ?? null);
     setPosition(route?.analysis ?? null);
-    if (['openings', 'train', 'analysis'].some((k) => route?.[k] !== undefined)) {
+    setPlay(!!route?.play);
+    if (['openings', 'train', 'analysis', 'play'].some((k) => route?.[k] !== undefined)) {
       setGame(null);
       window.scrollTo(0, 0);
       return;
@@ -102,7 +107,7 @@ export default function App() {
 
   // Come back to the same place in the list after a review or the openings.
   const scroll = useRef(0);
-  const elsewhere = learn !== null || train !== null || position !== null;
+  const elsewhere = learn !== null || train !== null || position !== null || play;
   const away = !!game || elsewhere;
   // The braces matter: newer browsers return a promise from scrollTo, and React would call it as a clean-up.
   useLayoutEffect(() => { window.scrollTo(0, away ? 0 : scroll.current); }, [game, elsewhere]);
@@ -222,6 +227,7 @@ export default function App() {
           <a href="#/" aria-current={elsewhere ? undefined : game ? 'true' : 'page'}>Games</a>
           <a href="#/openings" aria-current={learn === null ? undefined : learn ? 'true' : 'page'} onClick={() => { if (!away) scroll.current = window.scrollY; }}>Openings</a>
           <a href="#/train" aria-current={train === null ? undefined : train ? 'true' : 'page'} onClick={() => { if (!away) scroll.current = window.scrollY; }}>Train</a>
+          <a href="#/play" aria-current={play ? 'page' : undefined} onClick={() => { if (!away) scroll.current = window.scrollY; }}>Play</a>
           <a href="#/analysis" aria-current={position === null ? undefined : 'page'} onClick={() => { if (!away) scroll.current = window.scrollY; }}>Analysis</a>
           <Settings />
         </nav>
@@ -231,6 +237,7 @@ export default function App() {
       {learn !== null && <Openings id={learn} />}
       {train !== null && <Train id={train} />}
       {position !== null && <Analysis key={position} text={position} />}
+      {play && <Play />}
       {loading && <main className="home"><p role="status">Opening the shared game…</p></main>}
       {game && <Review key={game.share + game.start} {...game} />}
       </Suspense>
@@ -267,7 +274,8 @@ export default function App() {
                   <summary>Or paste a PGN</summary>
                   {paste}
                 </details>
-                <p>New to chess, or no games yet? Start with <a href="#/train">the basics</a> or <a href="#/openings">learn an opening</a>.</p>
+                <label className="toggle"><input type="checkbox" checked={settings.simple} onChange={(e) => saveSettings({ ...settings, simple: e.target.checked })} /> <span><strong>I’m new to chess</strong> Explain moves in words, without engine numbers. You can change this later in Settings.</span></label>
+                <p>No games yet? <a href="#/play">Play the computer</a>, start with <a href="#/train">the basics</a> or <a href="#/openings">learn an opening</a>.</p>
               </>
             )}
           </div>

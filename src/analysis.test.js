@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { Chess } from 'chess.js';
 import { classify, explain, isOver, makeScore, moveLoss, parseClocks, parseInfo, reviewGame, terminalEval } from './analysis.js';
 import { isBook } from './book.js';
+import { takeaways } from './patterns.js';
 
 const game = (sans) => {
   const c = new Chess();
@@ -131,4 +132,13 @@ test('names pins, skewers, discovered attacks and trapped pieces', () => {
 test('weak moves carry a theme for the patterns page', () => {
   const x = single('4k3/8/8/3p4/8/2N5/8/4K3 w - - 0 1', 'Ne4', 300, 'c3d5 e8d7', 300, 'd5e4');
   assert.equal(x.theme, 'hanging');
+});
+
+test('a game teaches at most three things, grouped, with a lesson', () => {
+  const moves = game('e4 e5 Qh5 Nc6 Bc4 Nf6 Qxf7#').history({ verbose: true });
+  const even = (i) => ev(moves[i].color, [{ cp: 0 }, moves[i].lan]);
+  const evals = [0, 1, 2, 3, 4].map(even).concat(ev('b', [{ cp: 0 }, 'g7g6']), ev('w', [{ mate: 1 }, 'h5f7']), terminalEval(game('e4 e5 Qh5 Nc6 Bc4 Nf6 Qxf7#')));
+  const { items } = reviewGame(moves, evals);
+  assert.deepEqual(takeaways(moves, evals, items, [5]).map((t) => [t.theme, !!t.lesson, t.at]), [['mate', true, [5]]]);
+  assert.deepEqual(takeaways(moves, evals, items, []), []);
 });

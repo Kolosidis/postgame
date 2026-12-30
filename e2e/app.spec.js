@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 
 const PGN = '[White "Ann"]\n[Black "Bob"]\n[Result "1-0"]\n\n1. e4 e5 2. Nf3 Nc6 1-0';
@@ -131,7 +132,7 @@ test('a game pasted as Black is about Black, also after a reload', async ({ page
   await expect(page.getByRole('button', { name: /Practise Black’s mistakes/ })).toBeVisible();
   await page.reload();
   await expect(page.getByRole('button', { name: /Practise Black’s mistakes/ })).toBeVisible();
-  await page.getByRole('button', { name: 'Save them for daily practice' }).click();
+  await page.getByRole('button', { name: 'Save these mistakes for daily practice' }).click();
   await page.getByRole('link', { name: 'Train', exact: true }).click();
   await expect(page.getByText('1 position ready.')).toBeVisible();
   await expect(page).toHaveTitle('Train - Postgame');
@@ -149,4 +150,89 @@ test('a pawn becomes the piece you choose', async ({ page }) => {
   await square(page, 'a8').click();
   await page.getByRole('button', { name: 'rook', exact: true }).click();
   await expect(square(page, 'a8').locator('[data-piece="wR"]')).toHaveCount(1);
+});
+
+test('the first page turns on beginner mode, and the review says what to learn', async ({ page }) => {
+  await page.goto('/');
+  await page.getByLabel(/new to chess/).check();
+  await page.getByText('Or paste a PGN').click();
+  await page.getByLabel('PGN', { exact: true }).fill('1. e4 e5 2. Qh5 Ke7 3. Qxe5# 1-0');
+  await page.getByLabel('Your side').selectOption('black');
+  await page.getByRole('button', { name: 'Review this game' }).click();
+  await reviewed(page);
+  await expect(page.getByRole('heading', { name: 'What Black can learn from this game' })).toBeVisible();
+  await expect(page.getByRole('link', { name: /Short lesson/ })).toBeVisible();
+  await page.getByRole('button', { name: 'Move 2: king to e7' }).click();
+  await page.getByRole('button', { name: 'Try it yourself' }).click();
+  await page.getByRole('button', { name: 'Give me a hint' }).click();
+  await expect(page.getByText(/Hint: look at the \w+ on [a-h][78]/)).toBeVisible();
+});
+
+test('squares a piece can go to are marked for a tap and during a drag', async ({ page }) => {
+  await page.goto('/#/analysis/4k3/8/8/3p4/8/2N5/8/4K3_w_-_-_0_1');
+  await expect(page.getByRole('heading', { name: 'Analysis' })).toBeVisible();
+  const over = async (name) => { const b = await square(page, name).boundingBox(); await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2, { steps: 5 }); };
+  const marked = page.locator('[data-square] div[style*="radial-gradient"]').filter({ visible: true });
+  await square(page, 'c3').click();
+  await expect(marked).toHaveCount(8);
+  await square(page, 'c3').click();
+  await expect(marked).toHaveCount(0);
+  await over('c3');
+  await page.mouse.down();
+  await over('d4');
+  await expect(marked).toHaveCount(8);
+  await over('d5');
+  await page.mouse.up();
+  await expect(square(page, 'd5').locator('[data-piece="wN"]')).toHaveCount(1);
+  await expect(marked).toHaveCount(0);
+});
+
+test('a game against the computer survives a reload and can be reviewed', async ({ page }) => {
+  await page.goto('/#/play');
+  await page.getByRole('button', { name: 'Start the game' }).click();
+  await square(page, 'e2').click();
+  await square(page, 'e4').click();
+  await expect(page.getByText(/The computer played/)).toBeVisible({ timeout: 15000 });
+  await page.reload();
+  await expect(page.getByText(/The computer played/)).toBeVisible();
+  await expect(square(page, 'e4').locator('[data-piece="wP"]')).toHaveCount(1);
+  await page.getByRole('button', { name: 'Resign' }).click();
+  await page.getByRole('link', { name: 'Review this game' }).click();
+  await reviewed(page);
+  await expect(page).toHaveTitle('You against Computer (first steps) - Postgame');
+});
+
+test('puzzles and the safe-move drill count towards the daily plan', async ({ page }) => {
+  // Without chance, the first puzzle is the one closest to the starting level.
+  await page.addInitScript(() => { Math.random = () => 0; });
+  const all = Object.values(JSON.parse(readFileSync('src/puzzles.json'))).flat();
+  const [, , , line] = all.sort((a, b) => Math.abs(a[1] - 700) - Math.abs(b[1] - 700))[0];
+  await page.goto('/#/train');
+  await page.getByRole('link', { name: 'Start today’s plan' }).click();
+  await expect(page.getByRole('heading', { name: 'Mixed puzzles' })).toBeVisible();
+  for (const uci of line.split(' ').filter((_, i) => i % 2)) {
+    await expect(page.getByLabel('Type a move')).toBeVisible();
+    await square(page, uci.slice(0, 2)).click();
+    await square(page, uci.slice(2, 4)).click();
+  }
+  await expect(page.getByText('1 of 1 right')).toBeVisible();
+  await expect(page.getByText('Today’s plan: 1 of 5')).toBeVisible();
+
+  await page.goto('/#/train/safe');
+  for (let i = 0; i < 5; i++) {
+    await page.getByRole('button', { name: 'It is safe' }).click();
+    if (i < 4) await page.getByRole('button', { name: 'Next move' }).click();
+  }
+  await expect(page.getByText('This part of today’s plan is done.')).toBeVisible();
+  await page.goto('/#/train');
+  await expect(page.getByText('Continue today’s plan')).toBeVisible();
+});
+
+test('a complete beginner can learn how the pieces move', async ({ page }) => {
+  await page.goto('/#/train/m-castle');
+  for (const name of ['Next', 'Next', 'Try it yourself']) await page.getByRole('button', { name, exact: true }).click();
+  await square(page, 'e1').click();
+  await square(page, 'g1').click();
+  await expect(square(page, 'f1').locator('[data-piece="wR"]')).toHaveCount(1);
+  await expect(page.getByRole('heading', { name: 'Solved' })).toBeVisible();
 });

@@ -1,6 +1,7 @@
 // Practice from the player's own mistakes, and a record of reviewed games. Kept in this browser.
 import { Chess } from 'chess.js';
 import { explain } from './analysis.js';
+import { ENDGAMES } from './basics.js';
 import { storage } from './storage.js';
 import { save } from './store.js';
 
@@ -87,19 +88,58 @@ export function answerCard(id, right) {
   if (c.streak > WAIT.length) c.learned = true;
   c.due = today() + WAIT[Math.max(0, Math.min(c.streak, WAIT.length) - 1)];
   write('cards', cards);
+  tick('mistakes');
 }
 
 export const finished = () => read('trained');
-export const finish = (id) => write('trained', { ...read('trained'), [id]: true });
+export function finish(id) {
+  write('trained', { ...read('trained'), [id]: true });
+  if (ENDGAMES.some((e) => e.id === id)) tick('endgame');
+}
 
-// A puzzle's starting position and its solution as verbose moves.
+// ---------- Today's plan ----------
+// { day, mistakes, puzzles, safe, endgame: what was done that day, streak, last: the last finished day }
+
+const GOALS = { mistakes: 3, puzzles: 5, safe: 5, endgame: 1 };
+
+// What to do today, about ten minutes. Own mistakes appear only when there are any.
+export function todaysPlan() {
+  const p = read('plan');
+  const done = (kind) => (p.day === today() ? p[kind] ?? 0 : 0);
+  const goals = { ...GOALS, mistakes: Math.min(GOALS.mistakes, done('mistakes') + dueCards().length) };
+  const steps = Object.entries(goals).filter(([, goal]) => goal).map(([kind, goal]) => ({ kind, goal, done: Math.min(goal, done(kind)) }));
+  // One missed day is forgiven.
+  return { steps, next: steps.find((s) => s.done < s.goal), streak: today() - p.last <= 2 ? p.streak : 0, endgame: endgameOf(today()) };
+}
+// One that is new to the player if there is any, else a different one each day.
+function endgameOf(day) {
+  const done = finished();
+  return (ENDGAMES.find((e) => !done[e.id]) ?? ENDGAMES[day % ENDGAMES.length]).id;
+}
+
+// Counts one position, puzzle or endgame towards today.
+export function tick(kind) {
+  const old = read('plan');
+  const kept = { streak: old.streak ?? 0, ...(old.last !== undefined && { last: old.last }) };
+  const p = old.day === today() ? old : { day: today(), ...kept };
+  write('plan', { ...p, [kind]: (p[kind] ?? 0) + 1 });
+  if (p.last === today() || todaysPlan().next) return;
+  write('plan', { ...read('plan'), streak: today() - p.last <= 2 ? p.streak + 1 : 1, last: today() });
+}
+
+// A puzzle's starting position and its solution as verbose moves. Puzzles from Lichess (`line`) begin with
+// the opponent's move, given as `last`.
 export function openPosition(text) {
   if (text.includes('/')) return new Chess(text);
   const chess = new Chess();
   text.split(' ').forEach((san) => chess.move(san));
   return chess;
 }
-export function solution({ fen, solve }) {
+export function solution({ fen, solve, line }) {
   const chess = openPosition(fen);
+  if (line) {
+    const [last, ...moves] = line.split(' ').map((u) => chess.move({ from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] }));
+    return { start: last.after, moves, last };
+  }
   return { start: chess.fen(), moves: solve.split(' ').map((san) => chess.move(san)) };
 }

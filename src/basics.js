@@ -1,3 +1,108 @@
+// The rules, for people who have never played: each piece, then check, castling and the special pawn moves.
+export const MOVES = [
+  {
+    id: 'm-pawn', name: 'The pawn', about: 'Small steps ahead, and a sideways bite.',
+    steps: [
+      { fen: '4k3/8/8/8/8/8/4P3/4K3 w - - 0 1', arrows: ['e2e3', 'e2e4'], text: 'A pawn moves one square straight ahead. On its first move it may go two. It never moves back.' },
+      { fen: '4k3/8/8/3p1p2/4P3/8/8/4K3 w - - 0 1', arrows: ['e4d5', 'e4f5'], text: 'It takes in another way: one square diagonally ahead. This pawn can take either black pawn.' },
+      { fen: '4k3/8/8/4p3/4P3/8/8/4K3 w - - 0 1', text: 'A pawn cannot take what stands right in front of it. These two are stuck until something changes.' },
+    ],
+    puzzles: [
+      { fen: '4k3/8/8/8/8/8/4P3/4K3 w - - 0 1', solve: 'e4', ask: 'Move the pawn two squares.', text: 'Two squares are allowed only from the starting square.' },
+      { fen: '4k3/8/8/3p4/4P3/8/8/4K3 w - - 0 1', solve: 'exd5', ask: 'Take the black pawn.', text: 'Pawns take diagonally.' },
+    ],
+  },
+  {
+    id: 'm-rook', name: 'The rook', about: 'Straight lines, as far as it likes.',
+    steps: [
+      { fen: '4k3/8/8/8/3R4/8/8/4K3 w - - 0 1', arrows: ['d4d8', 'd4d1', 'd4a4', 'd4h4'], text: 'The rook moves in straight lines: ahead, back and sideways, any number of squares.' },
+      { fen: '4k3/8/3p4/8/3R1P2/8/8/4K3 w - - 0 1', arrows: ['d4d6', 'd4e4'], text: 'It cannot jump. Your own piece stops it one square before. An enemy piece can be taken: you move onto its square and it leaves the board.' },
+    ],
+    puzzles: [
+      { fen: '4k3/8/3n4/8/3R4/8/8/4K3 w - - 0 1', solve: 'Rxd6', ask: 'Take the knight with the rook.', text: 'Straight ahead, and nothing in between.' },
+      { fen: '4k3/8/8/8/R6n/8/8/4K3 w - - 0 1', solve: 'Rxh4', ask: 'Take the knight with the rook.', text: 'A rook reaches across the whole board.' },
+    ],
+  },
+  {
+    id: 'm-bishop', name: 'The bishop', about: 'Diagonals only.',
+    steps: [
+      { fen: '4k3/8/8/8/3B4/8/8/4K3 w - - 0 1', arrows: ['d4h8', 'd4a7', 'd4a1', 'd4g1'], text: 'The bishop moves diagonally, any number of squares. It cannot jump either.' },
+      { fen: '4k3/8/8/8/8/8/8/2B1KB2 w - - 0 1', text: 'A bishop always stays on the colour it started on. You begin with one for each colour, and together they cover the whole board.' },
+    ],
+    puzzles: [
+      { fen: '4k3/6r1/8/8/3B4/8/8/4K3 w - - 0 1', solve: 'Bxg7', ask: 'Take the rook with the bishop.', text: 'The rook stood on the same diagonal.' },
+      { fen: '4k3/8/8/8/8/2B5/8/n3K3 w - - 0 1', solve: 'Bxa1', ask: 'Take the knight with the bishop.', text: 'Bishops go backwards too.' },
+    ],
+  },
+  {
+    id: 'm-queen', name: 'The queen', about: 'The strongest piece: rook and bishop in one.',
+    steps: [
+      { fen: '4k3/8/8/8/3Q4/8/8/4K3 w - - 0 1', arrows: ['d4d8', 'd4d1', 'd4a4', 'd4h4', 'd4h8', 'd4a7', 'd4a1', 'd4g1'], text: 'The queen moves like a rook and like a bishop: straight or diagonally, as far as she likes.' },
+      { fen: '4k3/8/2p5/3p4/8/8/8/3QK3 w - - 0 1', arrows: ['d1d5', 'c6d5'], text: 'She is worth more than any other piece, so be careful. If she takes this pawn, the other pawn takes her.' },
+    ],
+    puzzles: [
+      { fen: '4k3/8/8/8/3Q3r/8/8/4K3 w - - 0 1', solve: 'Qxh4', ask: 'Take the rook with the queen.', text: 'She moved sideways, like a rook.' },
+      { fen: '4k3/r7/8/8/3Q4/8/8/4K3 w - - 0 1', solve: 'Qxa7', ask: 'Take the rook with the queen.', text: 'This time she moved like a bishop.' },
+    ],
+  },
+  {
+    id: 'm-king', name: 'The king', about: 'Slow, and the one you must not lose.',
+    steps: [
+      { fen: '7k/8/8/8/3K4/8/8/8 w - - 0 1', arrows: ['d4c5', 'd4d5', 'd4e5', 'd4c4', 'd4e4', 'd4c3', 'd4d3', 'd4e3'], text: 'The king moves one square in any direction.' },
+      { fen: '3r3k/8/8/8/4K3/8/8/8 w - - 0 1', arrows: ['d8d1'], text: 'He may never step onto a square the enemy attacks. The rook guards this whole line, so the king cannot cross it.' },
+    ],
+    puzzles: [
+      { fen: '4k3/8/8/8/8/8/4r3/4K3 w - - 0 1', solve: 'Kxe2', ask: 'The rook attacks your king, and nobody protects it. Take it.', text: 'The king can take too, as long as the square is not protected.' },
+    ],
+  },
+  {
+    id: 'm-knight', name: 'The knight', about: 'The only piece that jumps.',
+    steps: [
+      { fen: '4k3/8/8/8/3N4/8/8/4K3 w - - 0 1', arrows: ['d4b3', 'd4b5', 'd4c2', 'd4c6', 'd4e2', 'd4e6', 'd4f3', 'd4f5'], text: 'The knight moves in the shape of an L: two squares straight, then one to the side. It always lands on the other colour.' },
+      { fen: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1', arrows: ['b1c3', 'g1f3'], text: 'It jumps over everything in its way. That is why knights can come out before any pawn has moved.' },
+    ],
+    puzzles: [
+      { fen: '4k3/8/2r5/8/3N4/8/8/4K3 w - - 0 1', solve: 'Nxc6', ask: 'Take the rook with the knight.', text: 'Two up, one to the side.' },
+      { fen: '4k3/8/8/1q6/3N4/8/8/4K3 w - - 0 1', solve: 'Nxb5', ask: 'Take the queen with the knight.', text: 'Two to the side, one up.' },
+    ],
+  },
+  {
+    id: 'm-check', name: 'Check, checkmate and stalemate', about: 'How a game is won, or ends in a draw.',
+    steps: [
+      { fen: '4k3/8/8/8/8/8/4R3/4K3 b - - 0 1', arrows: ['e2e8'], text: 'Check means the king is attacked. You must answer at once: move the king, put something in between, or take the attacker.' },
+      { fen: '4R1k1/5ppp/8/8/8/8/8/4K3 b - - 0 1', arrows: ['e8g8'], text: 'If none of the three is possible, it is checkmate and the game is over. This king is shut in by his own pawns.' },
+      { fen: '7k/5Q2/6K1/8/8/8/8/8 b - - 0 1', text: 'Stalemate is different: the king is not attacked, but Black has no legal move at all. That is a draw. Watch out for it when you are winning.' },
+    ],
+    puzzles: [
+      { fen: '4k3/4r3/8/8/7B/8/8/4K3 w - - 0 1', solve: 'Bxe7', ask: 'You are in check. Take the piece that attacks your king.', text: 'The best answer to a check is often to take the attacker.' },
+      { fen: '6k1/5ppp/8/8/8/8/8/4R1K1 w - - 0 1', solve: 'Re8#', ask: 'Give checkmate.', text: 'The king is attacked, cannot move, and nothing can help him.' },
+    ],
+  },
+  {
+    id: 'm-castle', name: 'Castling', about: 'Bring your king to safety.',
+    steps: [
+      { fen: '4k3/8/8/8/8/8/5PPP/4K2R w K - 0 1', arrows: ['e1g1', 'h1f1'], text: 'Once in a game, king and rook may move together. The king goes two squares towards the rook, and the rook jumps to his other side. On the board, just move the king.' },
+      { fen: '4k3/8/8/8/8/8/PPP5/R3K3 w Q - 0 1', arrows: ['e1c1', 'a1d1'], text: 'It works on the other side as well. That is castling long.' },
+      { fen: '4kr2/8/8/8/8/8/6PP/4K2R w K - 0 1', arrows: ['f8f1'], text: 'It is not allowed if the king or that rook has moved before, if something stands between them, or if the king is in check, passes an attacked square or lands on one. Here the rook guards f1.' },
+    ],
+    puzzles: [
+      { fen: '4k3/8/8/8/8/8/5PPP/4K2R w K - 0 1', solve: 'O-O', ask: 'Castle: move the king two squares towards the rook.', text: 'The king is safe behind his pawns, and the rook joins the game.' },
+      { fen: 'r3k3/ppp5/8/8/8/8/8/4K3 b q - 0 1', solve: 'O-O-O', ask: 'Now castle long, as Black.', text: 'Castling long also brings the rook straight to the middle.' },
+    ],
+  },
+  {
+    id: 'm-special', name: 'Special pawn moves', about: 'A pawn becomes a queen, and “en passant”.',
+    steps: [
+      { fen: '7k/P7/8/8/8/8/8/4K3 w - - 0 1', arrows: ['a7a8'], text: 'A pawn that reaches the last row becomes another piece. Choose a queen nearly every time.' },
+      { fen: '4k3/8/8/3pP3/8/8/8/4K3 w - d6 0 1', arrows: ['d7d5', 'e5d6'], text: 'The strangest rule is “en passant”, in passing. Black’s pawn has just moved two squares and stands beside yours. You may take it as if it had moved only one, but only on the very next move.' },
+    ],
+    puzzles: [
+      { fen: '7k/P7/8/8/8/8/8/4K3 w - - 0 1', solve: 'a8=Q+', ask: 'Turn the pawn into a queen.', text: 'From one point to nine.' },
+      { fen: '4k3/8/8/3pP3/8/8/8/4K3 w - d6 0 1', solve: 'exd6', ask: 'Black has just played the pawn from d7 to d5. Take it in passing.', text: 'Your pawn lands on d6, and the black pawn leaves the board.' },
+    ],
+  },
+];
+
 // Short lessons on the ideas behind most beginner mistakes, and endgames to play out.
 // A position is a FEN or a list of opening moves. In `solve`, every second move is the reply.
 export const BASICS = [

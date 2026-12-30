@@ -28,9 +28,11 @@ const VALID = {
   log: (g) => texts(g.user, g.date, g.foe, g.result) && isRoute(g.route) && Number.isFinite(g.accuracy) && Number.isFinite(g.serious),
   trained: (x) => x === true,
   lessons: Number.isInteger,
+  puzzles: Number.isInteger,
+  plan: (x, id) => ['streak', 'last'].includes(id) && Number.isInteger(x),
 };
 // When both sides have an entry, the one with more practice behind it stays.
-const BETTER = { cards: (a, b) => (a.learned ? Infinity : a.due) >= (b.learned ? Infinity : b.due), lessons: (a, b) => a >= b };
+const BETTER = { cards: (a, b) => (a.learned ? Infinity : a.due) >= (b.learned ? Infinity : b.due), lessons: (a, b) => a >= b, puzzles: (a, b) => a === 0 || b !== 0 };
 
 export const makeBackup = () => JSON.stringify({
   app: 'postgame', username: storage.getItem('username') ?? '', settings: settings(),
@@ -46,7 +48,7 @@ export async function restoreBackup(text) {
   for (const [key, valid] of Object.entries(VALID)) {
     const all = read(key);
     for (const [id, x] of Object.entries(isObject(data[key]) ? data[key] : {})) {
-      try { if (!valid(x)) continue; } catch { continue; }
+      try { if (!valid(x, id)) continue; } catch { continue; }
       if (!Object.hasOwn(all, id) || !BETTER[key]?.(all[id], x)) all[id] = x;
     }
     ok = (await save(key, JSON.stringify(all))) && ok;

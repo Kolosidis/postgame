@@ -109,6 +109,22 @@ async function ownGames() {
 
 async function lessonsAndAnalysis() {
   const { page, open, button, heading, shot, play } = await visitor();
+  await open('#/train/m-knight');
+  await heading('The idea');
+  await shot('moves');
+  await open('#/train/puzzles');
+  await heading('Puzzles');
+  await shot('puzzles');
+  await open('#/train/puzzles-fork');
+  await heading(/Find the best move/);
+  await shot('puzzle');
+  await open('#/train/safe');
+  await heading(/wants to play/);
+  await shot('safe');
+  await open('#/play');
+  await heading('Play the computer');
+  await shot('play');
+
   await open('#/openings');
   await heading('Learn an opening');
   await shot('openings');

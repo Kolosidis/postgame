@@ -11,6 +11,7 @@ test('links survive a round trip and bad ones are refused', () => {
   assert.deepEqual(parseRoute('#/openings'), { openings: '' });
   assert.deepEqual(parseRoute('#/openings/caro-kann'), { openings: 'caro-kann' });
   assert.deepEqual(parseRoute('#/train/end-queen'), { train: 'end-queen' });
+  assert.deepEqual(parseRoute('#/play'), { play: true });
   const fen = '4k3/8/8/8/8/8/8/4K2R w K - 3 20';
   assert.deepEqual(parseRoute(positionRoute(fen)), { analysis: fen });
   assert.deepEqual(parseRoute('#/analysis'), { analysis: '' });

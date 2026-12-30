@@ -191,7 +191,15 @@ progress::-webkit-progress-bar { background: var(--raised); } progress::-webkit-
 .brushes [aria-pressed=true] { background: var(--accent); outline: 3px solid var(--link); outline-offset: 1px; }
 .fen { width: 100%; display: grid; gap: .3rem; } .turn { display: flex; align-items: center; gap: .7rem; }
 fieldset { border: 1px solid var(--line); border-radius: 6px; margin: 0; padding: .4rem .8rem .6rem; display: grid; gap: .4rem; } fieldset input { width: 1.15rem; height: 1.15rem; accent-color: var(--accent); vertical-align: -.2em; }
-/* Four links leave no room for the name on phones; the knight stays. */
-@media (max-width: 480px) { .brand b { display: none; } }
+/* The links leave no room for the name on phones; the knight stays. */
+@media (max-width: 640px) { .brand b { display: none; } }
 .promotion { padding: .6rem; border: 1px solid var(--line); border-radius: 8px; background: var(--card); } .promotion::backdrop { background: #0006; }
 .promotion .brushes { grid-template-columns: repeat(4, 4rem); } .promotion svg { max-width: none; }
+
+.takeaways { list-style: none; margin: 0; padding: 0; width: 100%; display: grid; gap: .8rem; } .takeaways li { display: grid; gap: .3rem; padding-left: .8rem; border-left: 3px solid var(--accent); }
+.plan { list-style: none; margin: 0; padding: 0; display: grid; gap: .35rem; } .plan span { display: inline-grid; vertical-align: middle; place-items: center; width: 1.3rem; height: 1.3rem; margin-right: .3rem; border: 1px solid var(--muted); border-radius: 50%; font-size: .85rem; font-weight: 700; } .plan .done { color: var(--muted); } .plan .done span { background: var(--accent); border-color: var(--accent); color: #1c1608; }
+.choose { display: grid; gap: 1rem; justify-items: start; } .choose fieldset { padding: .7rem 1rem 1rem; gap: .7rem; }
+/* Five links and the settings button in one row on phones. */
+@media (max-width: 540px) { .top nav { gap: .6rem; } .top nav a { font-size: .88rem; } }
+@media (max-width: 379px) { .top nav { gap: .4rem; } .top nav a { font-size: .8rem; } }
+@media (max-width: 350px) { .brand { display: none; } .top nav { flex: 1; justify-content: space-between; } }

@@ -4,6 +4,10 @@ import { Chessboard, defaultPieces } from 'react-chessboard';
 import { NAME } from './analysis.js';
 import { Badge, COLORS } from './ratings.jsx';
 
+// Where a piece can go: a dot on empty squares, a ring around a piece it can take.
+const DOT = { background: 'radial-gradient(circle, #1b5e20b0 21%, transparent 23%)' };
+const RING = { background: 'radial-gradient(circle, transparent 62%, #1b5e20b0 64%)' };
+
 const LOOK = {
   darkSquareStyle: { backgroundColor: 'var(--sq-dark)' },
   lightSquareStyle: { backgroundColor: 'var(--sq-light)' },
@@ -15,7 +19,7 @@ const LOOK = {
 // and `onMove` gets the move as UCI ("e2e4"). `last` highlights a move, `badge` rates it.
 // With `onEdit(from, to)` pieces go anywhere instead: `from` is null for a tap, `to` null beside the board.
 export default function Board({ id, fen, orientation = 'white', playable = null, onMove, arrows = [], last, tint = '#e8b84a', badge, onEdit }) {
-  const [picked, setPicked] = useState(null); // square tapped while choosing a move
+  const [picked, setPicked] = useState(null); // square tapped, or dragged from, while choosing a move
   const [promoting, setPromoting] = useState(''); // a pawn move ('e7e8') that waits for its new piece
   useEffect(() => { setPicked(null); setPromoting(''); }, [fen, playable]);
 
@@ -50,7 +54,7 @@ export default function Board({ id, fen, orientation = 'white', playable = null,
     if (mine(square)) setPicked(square === picked ? null : square);
     else if (picked) drop(picked, square);
   }
-  const hints = picked && playable ? new Chess(playable).moves({ square: picked, verbose: true }).map((m) => m.to) : [];
+  const hints = picked && playable ? new Chess(playable).moves({ square: picked, verbose: true }) : [];
 
   return (
     <div className="board" ref={box}>
@@ -60,7 +64,14 @@ export default function Board({ id, fen, orientation = 'white', playable = null,
         boardOrientation: orientation,
         allowDragging: !!playable || !!onEdit,
         canDragPiece: ({ square }) => !!onEdit || mine(square),
-        onPieceDrop: ({ sourceSquare, targetSquare }) => onEdit ? (sourceSquare !== targetSquare && onEdit(sourceSquare, targetSquare), true) : !!targetSquare && targetSquare !== sourceSquare && drop(sourceSquare, targetSquare),
+        onPieceDrop: ({ sourceSquare, targetSquare }) => {
+          if (onEdit) { if (sourceSquare !== targetSquare) onEdit(sourceSquare, targetSquare); return true; }
+          if (targetSquare && targetSquare !== sourceSquare) return drop(sourceSquare, targetSquare);
+          setPicked(null);
+          return false;
+        },
+        onPieceDrag: ({ square }) => { if (mine(square)) setPicked(square); },
+        onPieceDragCancel: () => setPicked(null),
         onSquareClick: tap,
         allowDrawingArrows: false,
         arrows: arrows.map((a) => ({ startSquare: a.slice(0, 2), endSquare: a.slice(2, 4), color: COLORS.best })),
@@ -68,7 +79,7 @@ export default function Board({ id, fen, orientation = 'white', playable = null,
         showAnimations: !onEdit, // a placed piece is there at once
         ...LOOK,
         squareStyles: picked
-          ? Object.fromEntries([[picked, { boxShadow: `inset 0 0 0 100px ${COLORS.best}80` }], ...hints.map((s) => [s, { boxShadow: `inset 0 0 0 4px ${COLORS.best}` }])])
+          ? Object.fromEntries([[picked, { boxShadow: `inset 0 0 0 100px ${COLORS.best}80` }], ...hints.map((m) => [m.to, m.captured ? RING : DOT])])
           : last ? Object.fromEntries([last.from, last.to].map((s) => [s, { boxShadow: `inset 0 0 0 100px ${tint}80` }])) : {},
       }} />
       {promoting && <Promotion color={playable.split(' ')[1]} onPick={(type) => { setPromoting(''); if (type) onMove(promoting + type); }} />}

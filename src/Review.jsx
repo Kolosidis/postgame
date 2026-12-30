@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Chess } from 'chess.js';
-import { CLASSES, explain, isBad, isOver, parseClocks, reviewGame } from './analysis.js';
+import { CLASSES, explain, isBad, isOver, parseClocks, reviewGame, THEMES } from './analysis.js';
 import Board, { EvalBar } from './Board.jsx';
 import { Badge, COLORS } from './ratings.jsx';
 import { lessonFor } from './lessons.js';
@@ -13,6 +13,7 @@ import Text from './Text.jsx';
 import { recordGame, saveMistakes } from './train.js';
 import { capital, moveInWords } from './words.js';
 import { openingName } from './chesscom.js';
+import { takeaways } from './patterns.js';
 import { playMove } from './sound.js';
 import { loadReview, saveGame, saveReview } from './store.js';
 import { useTitle } from './title.js';
@@ -89,6 +90,7 @@ export default function Review({ chess, pgn, side, url, source, share, start = 0
     // Beginner mode: only the three that cost the most, in the order they happened.
     return (simple ? all.toSorted((a, b) => b.loss - a.loss).slice(0, 3) : all).map((x) => x.i).sort((a, b) => a - b);
   }, [review, moves, side, simple]);
+  const learned = useMemo(() => (review ? takeaways(moves, evals, review.items, practice) : []), [review, practice]);
   const key = !review ? null : simple ? (practice.find((i) => i >= ply) ?? -1) + 1 || null : nextKey(review.items, ply);
   const startRetry = (i) => { go(i); setRetry({ i, status: 'ask' }); };
   const nextPractice = (after) => {
@@ -230,25 +232,21 @@ export default function Review({ chess, pgn, side, url, source, share, start = 0
             {!item ? (
               <>
                 <h2>Your review is ready</h2>
-                <Overview moves={moves} review={review} headers={headers} simple={simple} />
-                {simple && (practice.length ? (
-                  <div className="line">
-                    <small>{practice.length === 1 ? 'The moment that mattered most' : `The ${practice.length} moments that mattered most`} for {side === 'white' ? 'White' : 'Black'}</small>
-                    {practice.map((i) => <button key={i} onClick={() => go(i + 1)}>Move {Math.floor(i / 2) + 1}: {say(moves[i].san)}</button>)}
-                  </div>
-                ) : <p>No real mistakes in this game. Well played!</p>)}
+                <div className="actions">
+                  <button className="primary" onClick={() => go(1)}>Start review</button>
+                  {practice.length > 0 && <button onClick={() => startRetry(practice[0])}>Practise {side === 'white' ? 'White' : 'Black'}’s mistakes ({practice.length})</button>}
+                </div>
+                {!simple && <Overview moves={moves} review={review} headers={headers} />}
+                <Takeaways list={learned} moves={moves} side={side} say={say} onPick={(i) => go(i + 1)} />
                 <details>
-                  <summary>What do these ratings mean?</summary>
+                  <summary>{simple ? 'Accuracy and move ratings' : 'What do these ratings mean?'}</summary>
+                  {simple && <Overview moves={moves} review={review} headers={headers} />}
                   <dl className="key">{Object.entries(CLASSES).map(([k, c]) => <div key={k}><dt><Badge cls={k} /> {c.label}</dt><dd>{c.about}</dd></div>)}</dl>
                   {!simple && <p>New to chess? <button onClick={() => saveSettings({ ...settings, simple: true })}>Turn on beginner mode</button></p>}
                 </details>
                 {clocks && !simple && <Pace moves={moves} items={review.items} clocks={clocks} color={side[0]} />}
                 {lesson && <Learn lesson={lesson} />}
-                <div className="actions">
-                  <button className="primary" onClick={() => go(1)}>Start review</button>
-                  {!url && practice.length > 0 && <button disabled={saved !== null} onClick={() => setSaved(saveMistakes({ ...record, user: '' }))}>{saved === null ? 'Save them for daily practice' : 'Saved in Train'}</button>}
-                  {practice.length > 0 && <button onClick={() => startRetry(practice[0])}>Practise {side === 'white' ? 'White' : 'Black'}’s mistakes ({practice.length})</button>}
-                </div>
+                {!url && practice.length > 0 && <button disabled={saved !== null} onClick={() => setSaved(saveMistakes({ ...record, user: '' }))}>{saved === null ? 'Save these mistakes for daily practice' : 'Saved in Train'}</button>}
               </>
             ) : (
               <>
@@ -287,6 +285,27 @@ export default function Review({ chess, pgn, side, url, source, share, start = 0
         </div>
       </section>
     </main>
+  );
+}
+
+// The few things worth remembering from the game, each with its moves and what to do about it.
+function Takeaways({ list, moves, side, say, onPick }) {
+  const who = side === 'white' ? 'White' : 'Black';
+  if (!list.length) return <p>No real mistakes by {who} in this game. Well played!</p>;
+  return (
+    <>
+      <h3>What {who} can learn from this game</h3>
+      <ul className="takeaways">
+        {list.map(({ theme, lesson, at }) => (
+          <li key={theme}>
+            <strong>{THEMES[theme].label}{at.length > 1 && ` (${at.length} times)`}</strong>
+            <p>{THEMES[theme].tip}</p>
+            <div className="line">{at.map((i) => <button key={i} onClick={() => onPick(i)}>Move {moves[i].before.split(' ')[5]}: {say(moves[i].san)}</button>)}</div>
+            {lesson && <a href={`#/train/${lesson}`}>Short lesson: {BASICS.find((b) => b.id === lesson).name.toLowerCase()}</a>}
+          </li>
+        ))}
+      </ul>
+    </>
   );
 }
 
@@ -424,7 +443,7 @@ function Graph({ evals, items, ply, onPick }) {
 }
 
 // Both players side by side: accuracy, then only the move ratings that occurred.
-function Overview({ moves, review, headers, simple }) {
+function Overview({ moves, review, headers }) {
   const count = (cls, color) => review.items.filter((it, i) => it.cls === cls && moves[i].color === color).length;
   const rows = Object.keys(CLASSES).map((c) => [c, count(c, 'w'), count(c, 'b')]).filter(([, w, b]) => w + b);
   const name = (key) => (headers[key] && headers[key] !== '?' ? headers[key] : key);
@@ -433,7 +452,7 @@ function Overview({ moves, review, headers, simple }) {
       <thead><tr><td /><th scope="col">{name('White')}</th><th scope="col">{name('Black')}</th></tr></thead>
       <tbody>
         <tr className="big"><th scope="row">Accuracy</th><td>{review.accuracy.w?.toFixed(1)}</td><td>{review.accuracy.b?.toFixed(1) ?? '–'}</td></tr>
-        {!simple && rows.map(([c, w, b]) => (
+        {rows.map(([c, w, b]) => (
           <tr key={c} style={{ '--tone': COLORS[c] }}><th scope="row"><Badge cls={c} /> {CLASSES[c].label}</th><td>{w}</td><td>{b}</td></tr>
         ))}
       </tbody>

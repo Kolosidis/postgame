@@ -4,7 +4,7 @@
 
 Free chess game review. Enter a Chess.com username, pick a game, and get move ratings, better moves and the reasons behind them. It is a static site: no server, no accounts, no API keys. Stockfish runs in the visitor's browser.
 
-Visitors can also practise their mistakes, explore any position, find patterns across recent games, and share a link to a position. Reviews and settings stay in their browser. The site can be installed as an app and opens offline.
+Visitors can also solve puzzles, follow a daily plan, play the computer, practise their mistakes, explore any position, find patterns across recent games, and share a link to a position. Reviews and settings stay in their browser. The site can be installed as an app and opens offline.
 
 See [GUIDE.md](GUIDE.md) for how to use every feature, with pictures.
 
@@ -21,6 +21,10 @@ See [GUIDE.md](GUIDE.md) for how to use every feature, with pictures.
 - **Netlify, Vercel, Cloudflare Pages:** build command `npm run build`, output folder `dist`.
 
 If you replace the engine files or icons, change `CACHE` in `src/sw.js` so returning visitors get the new ones.
+
+## Puzzles
+
+`src/puzzles.json` and `src/safe.json` are made by `scripts/puzzles.js` from the [Lichess puzzle database](https://database.lichess.org/#puzzles) (CC0). The script says how to run it.
 
 ## Licence
 
