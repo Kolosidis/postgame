@@ -3,13 +3,16 @@ import { storage } from './storage.js';
 
 // Change the prefix when the engine, its depth or the stored shape changes.
 const PREFIX = 'review1:';
-const MAX = 100;
+const GAME = 'game1:'; // the game a review belongs to, so it opens without internet
+const MAX = 300;
 
 const saved = () =>
   Object.keys(storage)
     .filter((k) => k.startsWith(PREFIX))
     .map((k) => ({ k, t: +storage.getItem(k).slice(0, 13) }))
     .sort((a, b) => a.t - b.t);
+
+const drop = (k) => { storage.removeItem(k); storage.removeItem(GAME + k.slice(PREFIX.length)); };
 
 export const hasReview = (id) => storage.getItem(PREFIX + id) !== null;
 
@@ -23,17 +26,17 @@ export function loadReview(id, positions) {
   }
 }
 
-// Saves anything; the oldest reviews make room when the browser's space runs out. False if it can't.
-export function save(key, value) {
+// Saves anything; the oldest reviews make room when the browser's space runs out.
+// Pages see the new value at once; the result says whether it was stored for good.
+export async function save(key, value) {
   let old;
   for (;;) {
     try {
-      storage.setItem(key, value);
-      return true;
+      return (await storage.setItem(key, value)) !== false;
     } catch {
       old ??= saved().filter((x) => x.k !== key);
       if (!old.length) return false; // blocked, or full of other things
-      storage.removeItem(old.shift().k);
+      drop(old.shift().k);
     }
   }
 }
@@ -41,6 +44,21 @@ export function save(key, value) {
 // Stored as a 13-digit timestamp followed by JSON.
 export function saveReview(id, evals) {
   const old = saved().filter((x) => x.k !== PREFIX + id);
-  while (old.length >= MAX) storage.removeItem(old.shift().k);
+  while (old.length >= MAX) drop(old.shift().k);
   save(PREFIX + id, Date.now() + JSON.stringify(evals));
 }
+
+// Keeps a reviewed Chess.com game, with only what the app shows.
+export function saveGame({ url, month, pgn, time_class, end_time, accuracies, white, black }) {
+  if (!hasReview(url) || storage.getItem(GAME + url) !== null) return;
+  const player = ({ username, rating, result }) => ({ username, rating, result });
+  save(GAME + url, JSON.stringify({ url, month, pgn, time_class, end_time, accuracies, white: player(white), black: player(black) }));
+}
+const readGame = (key) => { try { return JSON.parse(storage.getItem(key)); } catch { return null; } };
+const gameKeys = () => Object.keys(storage).filter((k) => k.startsWith(GAME));
+// By the number at the end of its address.
+export const savedGame = (id) => readGame(gameKeys().find((k) => k.endsWith(`/${id}`)));
+// All of one player's, newest first.
+export const savedGames = (user) => gameKeys().map(readGame)
+  .filter((g) => g && [g.white, g.black].some((p) => p.username.toLowerCase() === user.toLowerCase()))
+  .sort((a, b) => b.end_time - a.end_time);

@@ -56,6 +56,7 @@ footer { padding: 2rem 1rem; text-align: center; color: var(--muted); font-size:
 .listhead { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .5rem; margin-bottom: .7rem; }
 .listhead .actions { margin: 0; }
 .synced { color: var(--muted); } .synced:not(:empty) { margin-bottom: .7rem; }
+.games.saved { margin-top: .7rem; }
 .games { list-style: none; margin: 0; padding: 0; display: grid; gap: .4rem; }
 .games button { width: 100%; display: grid; grid-template-columns: 3.4rem minmax(0, 1fr) auto; gap: .8rem; align-items: center; text-align: left; background: var(--card); padding: .65rem .9rem; }
 .games button:hover:not(:disabled) { background: var(--raised); }
@@ -192,3 +193,5 @@ progress::-webkit-progress-bar { background: var(--raised); } progress::-webkit-
 fieldset { border: 1px solid var(--line); border-radius: 6px; margin: 0; padding: .4rem .8rem .6rem; display: grid; gap: .4rem; } fieldset input { width: 1.15rem; height: 1.15rem; accent-color: var(--accent); vertical-align: -.2em; }
 /* Four links leave no room for the name on phones; the knight stays. */
 @media (max-width: 480px) { .brand b { display: none; } }
+.promotion { padding: .6rem; border: 1px solid var(--line); border-radius: 8px; background: var(--card); } .promotion::backdrop { background: #0006; }
+.promotion .brushes { grid-template-columns: repeat(4, 4rem); } .promotion svg { max-width: none; }

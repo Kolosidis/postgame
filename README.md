@@ -11,6 +11,7 @@ See [GUIDE.md](GUIDE.md) for how to use every feature.
     npm install
     npm run dev      # develop
     npm test         # check the analysis logic
+    npm run test:ui  # check the pages in a browser (needs Chrome)
     npm run build    # output in dist/
 
 ## Publish
@@ -18,7 +19,7 @@ See [GUIDE.md](GUIDE.md) for how to use every feature.
 - **GitHub Pages:** push to a `main` branch on GitHub, then set Settings → Pages → Source to "GitHub Actions". `.github/workflows/deploy.yml` does the rest.
 - **Netlify, Vercel, Cloudflare Pages:** build command `npm run build`, output folder `dist`.
 
-If you replace the engine files or icons, change `CACHE` in `public/sw.js` so returning visitors get the new ones.
+If you replace the engine files or icons, change `CACHE` in `src/sw.js` so returning visitors get the new ones.
 
 ## Licence
 

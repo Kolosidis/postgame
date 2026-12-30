@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { gameRoute, parseRoute, pgnRoute, positionRoute } from './route.js';
-import { openingFamily, openingName, phaseOf, summarise } from './patterns.js';
+import { openingName } from './chesscom.js';
+import { openingFamily, phaseOf, summarise } from './patterns.js';
 
 test('links survive a round trip and bad ones are refused', () => {
   const g = gameRoute('Some_User-1', { month: '2024/01', url: 'https://www.chess.com/game/live/123' });
@@ -14,7 +15,9 @@ test('links survive a round trip and bad ones are refused', () => {
   assert.deepEqual(parseRoute(positionRoute(fen)), { analysis: fen });
   assert.deepEqual(parseRoute('#/analysis'), { analysis: '' });
   const pgn = '[White "A / B"]\n\n1. e4 e5 1/2-1/2';
-  assert.deepEqual(parseRoute(`${pgnRoute(pgn)}/2`), { pgn, ply: 2 });
+  assert.deepEqual(parseRoute(`${pgnRoute(pgn)}/2`), { pgn, side: 'white', ply: 2 });
+  assert.deepEqual(parseRoute(`${pgnRoute(pgn, 'black')}/2`), { pgn, side: 'black', ply: 2 });
+  assert.equal(parseRoute(pgnRoute(pgn, 'black')).side, 'black');
   for (const bad of ['', '#', '#/game/a/2024/1/5', '#/game/../../x/2024/01/5', '#/pgn/%E0%A4%A/1', '#/game/a/2024/01/x']) assert.equal(parseRoute(bad), null, bad);
 });
 

@@ -40,3 +40,7 @@ export function viewFrom(game, user) {
   const foe = game[side === 'white' ? 'black' : 'white'];
   return { side, foe, result: game[side].result === 'win' ? 'Won' : foe.result === 'win' ? 'Lost' : 'Drew' };
 }
+
+// From the link Chess.com puts in its PGNs.
+export const openingName = (pgn) =>
+  (/\[ECOUrl ".*\/openings\/([^"]+)"/.exec(pgn)?.[1] ?? '').replace(/(-with)?-?(\d|\.\.\.).*$/, '').replaceAll('-', ' ');

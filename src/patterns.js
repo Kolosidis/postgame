@@ -1,4 +1,5 @@
 // Turns finished reviews into habits: what keeps going wrong, when, and in which openings.
+import { openingName } from './chesscom.js';
 import { lessonFor } from './lessons.js';
 import { explain, isBad, parseClocks, reviewGame } from './analysis.js';
 
@@ -11,8 +12,6 @@ export function phaseOf(fen, ply) {
   return ply < 20 ? 'opening' : 'middlegame';
 }
 
-export const openingName = (pgn) =>
-  (/\[ECOUrl ".*\/openings\/([^"]+)"/.exec(pgn)?.[1] ?? '').replace(/(-with)?-?(\d|\.\.\.).*$/, '').replaceAll('-', ' ');
 // "Sicilian Defense Kan Maroczy Bind" -> "Sicilian Defense", so variations count together.
 export const openingFamily = (name) => /^.*?\b(Defense|Gambit|Game|Opening|Attack|System)\b/.exec(name)?.[0] ?? name;
 

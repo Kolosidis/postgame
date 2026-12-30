@@ -5,6 +5,7 @@ import { MoveInput } from './Retry.jsx';
 import { playMove } from './sound.js';
 import { storage } from './storage.js';
 import { save } from './store.js';
+import { useTitle } from './title.js';
 
 const START = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
 const PACE = 4500; // ms per move when playing through by itself
@@ -30,6 +31,7 @@ const fits = (l, asked) => plain(`${l.name} ${l.traps.map((t) => t.name ?? '').j
 const kept = { q: '', side: '', level: '', scroll: 0 };
 
 function Index() {
+  useTitle('Openings');
   const [{ q, side, level }, setFind] = useState(kept);
   const set = (change) => { Object.assign(kept, change); setFind({ ...kept }); };
   useLayoutEffect(() => {
@@ -112,6 +114,7 @@ function Variations({ list, done }) {
 }
 
 function Lesson({ lesson }) {
+  useTitle(lesson.name);
   const [tab, setTab] = useState('learn'); // 'learn', 'try' or a trap's number
   const trap = lesson.traps[tab];
   const family = ALL.filter((l) => l.family === lesson.family);

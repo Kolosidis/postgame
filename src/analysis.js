@@ -47,6 +47,10 @@ export function terminalEval(chess) {
   return null;
 }
 
+// Is the game over here? `known` is the engine result, if there is one. A draw can leave legal moves,
+// but no move from there can be rated.
+export const isOver = (fen, known) => (known ?? terminalEval(new Chess(fen)))?.lines.length === 0;
+
 // One UCI "info" line -> { multipv, cp | mate, pv }, or null if it holds no exact score.
 export function parseInfo(line) {
   if (/ (lower|upper)bound /.test(line)) return null;

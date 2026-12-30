@@ -38,7 +38,7 @@ export const makeBackup = () => JSON.stringify({
 });
 
 // Adds a backup to what this browser already has. Throws a readable error if it can't.
-export function restoreBackup(text) {
+export async function restoreBackup(text) {
   let data;
   try { data = JSON.parse(text); } catch { /* handled below */ }
   if (!isObject(data) || data.app !== 'postgame') throw new Error('That file is not a Postgame backup.');
@@ -49,10 +49,10 @@ export function restoreBackup(text) {
       try { if (!valid(x)) continue; } catch { continue; }
       if (!Object.hasOwn(all, id) || !BETTER[key]?.(all[id], x)) all[id] = x;
     }
-    ok = save(key, JSON.stringify(all)) && ok;
+    ok = (await save(key, JSON.stringify(all))) && ok;
   }
-  if (/^[\w-]{1,50}$/.test(data.username)) ok = save('username', data.username) && ok;
+  if (/^[\w-]{1,50}$/.test(data.username)) ok = (await save('username', data.username)) && ok;
   const known = Object.entries(isObject(data.settings) ? data.settings : {}).filter(([k, v]) => Object.hasOwn(DEFAULTS, k) && typeof v === typeof DEFAULTS[k]);
-  ok = save('settings', JSON.stringify({ ...settings(), ...Object.fromEntries(known) })) && ok;
+  ok = (await save('settings', JSON.stringify({ ...settings(), ...Object.fromEntries(known) }))) && ok;
   if (!ok) throw new Error('This browser has no room to save the backup, or blocks saving.');
 }

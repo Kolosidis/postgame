@@ -44,6 +44,31 @@ test('a mistake is saved, comes back later each time, and is learned in the end'
   assert.deepEqual(cardStats(), { total: 1, learned: 1, next: null });
 });
 
+test('when full, other players’ entries go first, then learned positions, then the oldest', () => {
+  const before = new Chess();
+  before.move('a3');
+  const moves = before.history({ verbose: true });
+  const at = (cp, turn, pv) => { const score = makeScore({ cp }, turn); return { score, lines: [{ score, pv: [pv] }] }; };
+  const evals = [at(400, 'w', 'e2e4'), at(400, 'b', 'e7e5')];
+  const items = [{ ...reviewGame(moves, evals).items[0], cls: 'blunder' }];
+  const add = (id, White) => recordGame({ id, side: 'white', moves, evals, items, accuracy: { w: 50 }, headers: { White }, route: '#/game' });
+  const cards = () => JSON.parse(kept.cards);
+  const fill = (what, count, entry) => { kept[what] = JSON.stringify(Object.fromEntries(Array.from({ length: count }, (_, i) => [`${what}${i}`, entry(i)]))); };
+  kept.username = 'Ann';
+  fill('cards', 300, (i) => ({ user: i === 200 ? 'bob' : i ? 'ann' : '', learned: i === 100 }));
+  fill('log', 500, (i) => ({ user: i === 200 ? 'bob' : 'ann' }));
+
+  add('new1', 'Ann');
+  assert.ok(!cards().cards200 && cards()['new1#0'] && !JSON.parse(kept.log).log200 && JSON.parse(kept.log).log0);
+  add('new2', 'Ann');
+  assert.ok(!cards().cards100 && cards().cards0); // learned, while the pasted game's position stays
+  add('new3', 'Bob'); // full of Ann's: nothing of hers makes room
+  assert.ok(!cards()['new3#0'] && cards().cards0 && !JSON.parse(kept.log).new3);
+  add('new4', 'Ann');
+  assert.ok(!cards().cards0 && cards()['new4#0']);
+  assert.deepEqual([Object.keys(cards()).length, Object.keys(JSON.parse(kept.log)).length], [300, 500]);
+});
+
 test('moves in words', () => {
   assert.equal(moveInWords('e4'), 'pawn to e4');
   assert.equal(moveInWords('Nbd7'), 'knight to d7');

@@ -1,18 +1,19 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Chess } from 'chess.js';
-import { fetchGames, fetchMonths, viewFrom } from './chesscom.js';
-import Patterns from './Patterns.jsx';
-import { openingName } from './patterns.js';
+import { fetchGames, fetchMonths, openingName, viewFrom } from './chesscom.js';
 import Board from './Board.jsx';
-import Openings from './Openings.jsx';
 import Train from './Train.jsx';
-import Analysis from './Analysis.jsx';
 import { dueCards } from './train.js';
-import Review from './Review.jsx';
 import { gameRoute, parseRoute, pgnRoute } from './route.js';
 import Settings from './Settings.jsx';
 import { storage } from './storage.js';
-import { hasReview, save } from './store.js';
+import { hasReview, save, savedGame, savedGames } from './store.js';
+
+// These need the opening lessons, a big part of the app, so they load when first opened.
+const Openings = lazy(() => import('./Openings.jsx'));
+const Analysis = lazy(() => import('./Analysis.jsx'));
+const Review = lazy(() => import('./Review.jsx'));
+const Patterns = lazy(() => import('./Patterns.jsx'));
 
 const monthName = (m) => new Date(`${m.replace('/', '-')}-15`).toLocaleDateString('en', { month: 'short', year: 'numeric' });
 
@@ -43,7 +44,7 @@ export default function App() {
   const [error, setError] = useState('');
   const [badLink, setBadLink] = useState(''); // kept apart: looking up the player clears `error`
   const [busy, setBusy] = useState(!!name); // a remembered player is looked up at once
-  const [game, setGame] = useState(null); // { chess, pgn, side, url, share, start }
+  const [game, setGame] = useState(null); // { chess, pgn, side, url, source, share, start }
   const [learn, setLearn] = useState(null); // null: not in the openings; '' the list; else a lesson
   const [train, setTrain] = useState(null); // the same for the training pages
   const [position, setPosition] = useState(null); // and for the analysis board: '' or a FEN
@@ -77,14 +78,16 @@ export default function App() {
     }
     setGame(null);
     if (route.pgn) {
-      if (!show(route.pgn, 'white', undefined, route.ply)) setBadLink('The game in that link could not be read.');
+      if (!show(route.pgn, { side: route.side, start: route.ply, linked: true })) setBadLink('The game in that link could not be read.');
       return;
     }
+    const kept = savedGame(route.id); // reviewed before: no need to ask Chess.com
+    if (kept && openGame(kept, route.user, route.ply, true)) return;
     setLoading(true);
     try {
       const found = (await fetchGames(route.user, route.month)).find((g) => g.url.endsWith(`/${route.id}`));
       if (turn !== visit.current) return;
-      if (found) openGame(found, route.user, route.ply);
+      if (found) openGame(found, route.user, route.ply, true);
       else setBadLink('The game in that link could not be found on Chess.com.');
     } catch (err) {
       if (turn === visit.current) setBadLink(err.message);
@@ -162,18 +165,18 @@ export default function App() {
     setSyncing(false);
   }
 
-  // Puts a game on screen, and its address in the address bar unless it is already there.
-  function show(pgn, side, url, start = 0, route) {
+  // Puts a game on screen, and its address in the address bar unless it was opened from there (`linked`).
+  function show(pgn, { side = 'white', source, start = 0, route, linked = false } = {}) {
     try {
       const chess = parsePgn(pgn);
       if (!route) {
         const plain = parsePgn(pgn);
         plain.removeComments();
-        route = pgnRoute(plain.pgn());
+        route = pgnRoute(plain.pgn(), side);
       }
       if (!game) scroll.current = window.scrollY;
-      if (!parseRoute(location.hash)) history.pushState('review', '', route);
-      setGame({ chess, pgn, side, url, share: route, start });
+      if (!linked) history.pushState('review', '', route);
+      setGame({ chess, pgn, side, url: source?.url, source, share: route, start });
       setError('');
       setBadLink('');
       return true;
@@ -183,11 +186,13 @@ export default function App() {
     }
   }
 
-  const openGame = (g, user, start) => show(g.pgn, viewFrom(g, user).side, g.url, start, gameRoute(user, g));
+  const openGame = (g, user, start, linked) => show(g.pgn, { side: viewFrom(g, user).side, source: g, start, route: gameRoute(user, g), linked });
 
   // With a player on screen their games come first and the forms fold away.
   const known = player || busy;
   const problem = badLink || error;
+  // Without a connection (or a lookup that worked), reviewed games can still be opened.
+  const offline = known || away || !mine ? [] : savedGames(mine);
   const due = away ? 0 : dueCards().length;
   const list = games?.filter((g) => !only || viewFrom(g, player.user).result === only);
   const search = (
@@ -201,8 +206,9 @@ export default function App() {
     </form>
   );
   const paste = (
-    <form onSubmit={(e) => { e.preventDefault(); show(new FormData(e.target).get('pgn').trim(), 'white'); }}>
+    <form onSubmit={(e) => { e.preventDefault(); const form = new FormData(e.target); show(form.get('pgn').trim(), { side: form.get('side') }); }}>
       <textarea name="pgn" aria-label="PGN" rows="7" required placeholder="1. e4 e5 2. Nf3 Nc6 …" />
+      <label>Your side <select name="side"><option value="white">White</option><option value="black">Black</option></select></label>
       <button className="primary">Review this game</button>
     </form>
   );
@@ -220,13 +226,15 @@ export default function App() {
         </nav>
       </header>
 
+      <Suspense fallback={<main className="home"><p role="status">Loading…</p></main>}>
       {learn !== null && <Openings id={learn} />}
       {train !== null && <Train id={train} />}
       {position !== null && <Analysis key={position} text={position} />}
       {loading && <main className="home"><p role="status">Opening the shared game…</p></main>}
       {game && <Review key={game.share + game.start} {...game} />}
+      </Suspense>
       {/* Kept in place while a review is open, so lists and patterns are still there afterwards. */}
-        <main className={known ? 'home' : 'home intro'} hidden={away || loading}>
+        <main className={known || offline.length ? 'home' : 'home intro'} hidden={away || loading}>
           <div className="start">
             {known ? (
               <>
@@ -236,7 +244,7 @@ export default function App() {
                   <div className="learn other">
                     <p>Practice and progress follow <strong>{mine}</strong>.</p>
                     <div className="actions">
-                      <button onClick={() => { setName(mine); findPlayer(mine); }}>Back to {mine}</button>
+                      <button disabled={syncing} onClick={() => { setName(mine); findPlayer(mine); }}>Back to {mine}</button>
                       <button onClick={() => claim(player.user)}>{player.user} is me</button>
                     </div>
                   </div>
@@ -264,13 +272,19 @@ export default function App() {
           </div>
 
           {busy && <Ghosts />}
-          {!known && (
+          {offline.length > 0 && (
+            <section>
+              <h2>Reviewed games saved in this browser</h2>
+              <ul className="games saved">{offline.map((g) => <GameRow key={g.url} game={g} user={mine} onOpen={openGame} />)}</ul>
+            </section>
+          )}
+          {!known && !offline.length && (
             <section className="example">
               <div inert>
                 <Board id="example" fen="1Q2kb1r/p2n1ppp/4q3/4p1B1/4P3/8/PPP2PPP/2KR4 b k - 1 16" last={{ from: 'b3', to: 'b8' }} tint="#1fb8a6" badge="brilliant" />
               </div>
               <p><strong>Qb8+ is brilliant.</strong> It gives up the queen to force checkmate on the next move.</p>
-              <button onClick={() => show(EXAMPLE, 'white')}>See this example review</button>
+              <button onClick={() => show(EXAMPLE)}>See this example review</button>
             </section>
           )}
 
@@ -281,7 +295,7 @@ export default function App() {
                 <button aria-pressed={view === 'patterns'} onClick={() => setView('patterns')}>Patterns</button>
               </div>
               <div hidden={view !== 'patterns'}>
-                <Patterns key={player.user} user={player.user} months={player.months} onOpen={(g, start) => openGame(g, player.user, start)} />
+                <Suspense fallback={<p>Loading…</p>}><Patterns key={player.user} user={player.user} months={player.months} onOpen={(g, start) => openGame(g, player.user, start)} /></Suspense>
               </div>
               <div hidden={view !== 'games'}>
               <div className="listhead">

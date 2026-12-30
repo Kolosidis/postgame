@@ -13,16 +13,23 @@ const read = (key) => {
   try { return JSON.parse(storage.getItem(key)) ?? {}; } catch { return {}; }
 };
 const write = (key, value) => save(key, JSON.stringify(value));
-// Keeps the newest entries of an object (they are stored in the order they were added).
-const newest = (all, max) => Object.fromEntries(Object.entries(all).slice(-max));
+// Makes room in an object: the entries worth least go first, and of those the oldest (they are stored
+// in the order they were added).
+function trim(all, max, worth) {
+  const entries = Object.entries(all);
+  const extra = entries.toSorted((a, b) => worth(a[1]) - worth(b[1])).slice(0, Math.max(0, entries.length - max));
+  const gone = new Set(extra.map(([id]) => id));
+  return Object.fromEntries(entries.filter(([id]) => !gone.has(id)));
+}
 
 export const today = () => Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 86400000);
 const me = () => (storage.getItem('username') ?? '').toLowerCase();
+const isMine = (user) => !user || user === me(); // positions from pasted games have no user
 
 // Saves up to three costly mistakes of `side` from a finished review. Returns how many were new.
 export function saveMistakes({ id, user, side, moves, evals, items, route }) {
   const cards = read('cards');
-  const room = 3 - Object.entries(cards).filter(([k, c]) => k.startsWith(`${id}#`) && c.user === user).length;
+  const room = 3 - Object.entries(cards).filter(([k, c]) => k.startsWith(`${id}#`) && c.user === user && c.move.color === side[0]).length;
   if (room <= 0) return 0; // already saved: explaining every mistake again would be slow
   const worst = items.map((x, i) => ({ ...x, i }))
     .filter((x) => SERIOUS.includes(x.cls) && moves[x.i].color === side[0] && !cards[`${id}#${x.i}`])
@@ -37,7 +44,7 @@ export function saveMistakes({ id, user, side, moves, evals, items, route }) {
       move: { before: moves[i].before, color: moves[i].color, san: moves[i].san }, before: { score, lines: [{ pv: lines[0].pv }] }, streak: 0, due: 0,
     };
   }
-  if (worst.length) write('cards', newest(cards, MAX_CARDS));
+  if (worst.length) write('cards', trim(cards, MAX_CARDS, (c) => (!isMine(c.user) ? 0 : c.learned ? 1 : 2)));
   return worst.length;
 }
 
@@ -49,19 +56,19 @@ export function recordGame({ id, side, moves, evals, items, accuracy, headers, r
   if (read('log')[id]?.user === me() && user !== me()) return;
   const count = (...cls) => items.filter((x, i) => moves[i].color === side[0] && cls.includes(x.cls)).length;
   const won = { '1-0': 'white', '0-1': 'black' }[headers.Result];
-  write('log', newest({
+  write('log', trim({
     ...read('log'),
     [id]: {
       user, side, route, accuracy: accuracy[side[0]], serious: count(...SERIOUS), foe: headers[side === 'white' ? 'Black' : 'White'],
       result: !won ? 'Drew' : won === side ? 'Won' : 'Lost', date: `${headers.UTCDate ?? headers.Date ?? ''} ${headers.UTCTime ?? ''}`,
     },
-  }, MAX_GAMES));
+  }, MAX_GAMES, (g) => (isMine(g.user) ? 1 : 0)));
 }
 
 // The current player's reviewed games, oldest first.
 export const gameLog = () => Object.values(read('log')).filter((g) => g.user === me() && g.accuracy != null).sort((a, b) => a.date.localeCompare(b.date));
 
-const own = () => Object.entries(read('cards')).map(([id, c]) => ({ id, ...c })).filter((c) => !c.user || c.user === me());
+const own = () => Object.entries(read('cards')).map(([id, c]) => ({ id, ...c })).filter((c) => isMine(c.user));
 
 // Positions to practise now: ones seen before come first, then the most costly.
 export const dueCards = () => own().filter((c) => !c.learned && c.due <= today()).sort((a, b) => !!b.due - !!a.due || b.loss - a.loss);

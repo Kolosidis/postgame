@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Chess } from 'chess.js';
 import { defaultPieces } from 'react-chessboard';
-import { CLASSES, isBad, NAME, reviewGame, suggest } from './analysis.js';
+import { CLASSES, isBad, isOver, NAME, reviewGame, suggest } from './analysis.js';
 import Board, { EvalBar } from './Board.jsx';
 import { evaluatePosition } from './engine.js';
 import { castlingFor, EMPTY, ending, place, readFen, standing, START, withField } from './position.js';
@@ -11,6 +11,7 @@ import { Line, Share } from './Review.jsx';
 import { positionRoute } from './route.js';
 import { useSettings } from './settings.js';
 import { playMove } from './sound.js';
+import { useTitle } from './title.js';
 import Text from './Text.jsx';
 import { capital, moveInWords } from './words.js';
 
@@ -20,6 +21,7 @@ const fenOf = ({ start, trail }) => trail.at(-1)?.after ?? start;
 
 // Any position: what is the best move, why, and who is better? `text` is a position from a link.
 export default function Analysis({ text }) {
+  useTitle('Analysis');
   const { simple, deep } = useSettings();
   const [opened] = useState(() => {
     if (!text) return {};
@@ -60,6 +62,7 @@ export default function Analysis({ text }) {
   }, [task, level]);
 
   const now = evals[here];
+  const over = isOver(here, now);
   const best = useMemo(() => (now?.lines.length ? suggest(here, now, last) : null), [here, now, last]);
   const second = now?.lines[1] && { ...now.lines[1], san: new Chess(here).move(now.lines[1].pv[0]).san };
   // The last move, rated like a game move, with the one before it for context when that is known.
@@ -71,6 +74,7 @@ export default function Analysis({ text }) {
   }, [trail, now, evals]);
 
   function onMove(uci) {
+    if (over) return false;
     let m;
     try { m = new Chess(here).move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] }); } catch { return false; }
     playMove(m.san);
@@ -87,9 +91,8 @@ export default function Analysis({ text }) {
       <section className="boardcol">
         <div className="boardrow">
           <EvalBar score={now?.score} orientation={orientation} />
-          <Board id="analysis" fen={preview?.fen ?? here} orientation={orientation} playable={preview ? null : here} onMove={onMove}
-            last={preview ?? last} tint={!preview && rating ? COLORS[rating.cls] : undefined} badge={preview ? null : rating?.cls} arrows={best && !preview ? [now.lines[0].pv[0]] : []}
-            promoteTo={(squares) => (now?.lines[0]?.pv[0].startsWith(squares) ? now.lines[0].pv[0][4] : '')} />
+          <Board id="analysis" fen={preview?.fen ?? here} orientation={orientation} playable={preview || over ? null : here} onMove={onMove}
+            last={preview ?? last} tint={!preview && rating ? COLORS[rating.cls] : undefined} badge={preview ? null : rating?.cls} arrows={best && !preview ? [now.lines[0].pv[0]] : []} />
         </div>
         {preview && <p className="previewing">Viewing an engine line <button onClick={() => setPreview(null)}>Back to your position</button></p>}
         <nav className="controls words" aria-label="Board">

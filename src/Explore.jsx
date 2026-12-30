@@ -7,7 +7,7 @@ import { MoveInput } from './Retry.jsx';
 import { CLASSES, isBad } from './analysis.js';
 
 // Free play from any position. `verdict` is null until the engine has judged the last move.
-export default function Explore({ fen, trail, score, verdict, error, best, active, onMove, onUndo, onClose, onPick }) {
+export default function Explore({ fen, over, trail, score, verdict, error, best, active, onMove, onUndo, onClose, onPick }) {
   const { simple } = useSettings();
   const say = (san) => (simple ? moveInWords(san) : san);
   const last = trail.at(-1);
@@ -30,7 +30,7 @@ export default function Explore({ fen, trail, score, verdict, error, best, activ
           {verdict.notes.best && item.cls !== 'book' && <p>The engine’s first choice was <strong>{say(verdict.notes.best.san)}</strong>. {simple ? inWords(verdict.notes.best.reasons[0]) : verdict.notes.best.reasons[0]}</p>}
         </>
       )}
-      <MoveInput fen={fen} label={`Type a move for ${side}`} onMove={onMove} />
+      {over ? <p>The game is over here.</p> : <MoveInput fen={fen} label={`Type a move for ${side}`} onMove={onMove} />}
       <div className="actions">
         {best && <button onClick={() => onMove(best)}>Play the engine’s move</button>}
         {last && <button onClick={onUndo}>Undo</button>}

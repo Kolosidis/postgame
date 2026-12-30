@@ -21,7 +21,7 @@ export default function Settings() {
     e.target.value = ''; // so the same file can be picked again
     if (!chosen) return;
     try {
-      restoreBackup(await chosen.text());
+      await restoreBackup(await chosen.text());
       location.reload();
     } catch (err) {
       setSaid(err.message);

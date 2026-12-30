@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Chess } from 'chess.js';
-import { classify, explain, makeScore, moveLoss, parseClocks, parseInfo, reviewGame, terminalEval } from './analysis.js';
+import { classify, explain, isOver, makeScore, moveLoss, parseClocks, parseInfo, reviewGame, terminalEval } from './analysis.js';
 import { isBook } from './book.js';
 
 const game = (sans) => {
@@ -44,6 +44,14 @@ test('classification thresholds', () => {
   assert.equal(is({ isBest: true, secondLoss: 20, recapture: true }), 'best');
   assert.equal(is({ isBest: true, secondLoss: null }), 'best');
   assert.equal(is({ isBest: true, sacrifice: true, winAfter: 70 }), 'brilliant');
+});
+
+test('a drawn position is over, even with legal moves left', () => {
+  const repeated = game('Nf3 Nf6 Ng1 Ng8 Nf3 Nf6 Ng1 Ng8');
+  assert.ok(isOver(repeated.fen(), terminalEval(repeated)));
+  assert.ok(isOver('4k3/8/8/8/8/8/8/4K3 w - - 0 1')); // not enough pieces
+  assert.ok(isOver('4k3/8/8/8/8/8/8/R3K3 w - - 100 90')); // 50-move rule
+  assert.ok(!isOver(game('e4').fen()));
 });
 
 test('explains a hung mate and the better move', () => {

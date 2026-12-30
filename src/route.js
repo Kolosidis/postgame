@@ -3,7 +3,7 @@
 //   #/openings  and  #/openings/<lesson>             opening lessons
 //   #/train  and  #/train/<lesson>                 practice, basics and endgames
 //   #/analysis  and  #/analysis/<FEN with _ for spaces>   any position
-//   #/pgn/<encoded PGN>/<move>                        a pasted game
+//   #/pgn/<encoded PGN>/<move>                        a pasted game, or .../black/<move> from Black's side
 export function parseRoute(hash) {
   const o = /^#\/openings(?:\/([a-z0-9-]{1,40}))?$/.exec(hash);
   if (o) return { openings: o[1] ?? '' };
@@ -13,10 +13,10 @@ export function parseRoute(hash) {
   if (a) return { analysis: (a[1] ?? '').replaceAll('_', ' ') };
   const g = /^#\/game\/([\w-]{1,50})\/(\d{4}\/\d{2})\/(\d{1,20})(?:\/(\d{1,4}))?$/.exec(hash);
   if (g) return { user: g[1], month: g[2], id: g[3], ply: +(g[4] ?? 0) };
-  const p = /^#\/pgn\/([^/]+)(?:\/(\d{1,4}))?$/.exec(hash);
+  const p = /^#\/pgn\/([^/]+)(\/black)?(?:\/(\d{1,4}))?$/.exec(hash);
   if (!p) return null;
   try {
-    return { pgn: decodeURIComponent(p[1]), ply: +(p[2] ?? 0) };
+    return { pgn: decodeURIComponent(p[1]), side: p[2] ? 'black' : 'white', ply: +(p[3] ?? 0) };
   } catch {
     return null;
   }
@@ -24,4 +24,4 @@ export function parseRoute(hash) {
 
 export const gameRoute = (user, game) => `#/game/${user}/${game.month}/${game.url.split('/').pop()}`;
 export const positionRoute = (fen) => `#/analysis/${fen.replaceAll(' ', '_')}`;
-export const pgnRoute = (pgn) => `#/pgn/${encodeURIComponent(pgn)}`;
+export const pgnRoute = (pgn, side) => `#/pgn/${encodeURIComponent(pgn)}${side === 'black' ? '/black' : ''}`;

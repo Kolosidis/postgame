@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Chess } from 'chess.js';
-import { CLASSES, explain, isBad, parseClocks, reviewGame } from './analysis.js';
+import { CLASSES, explain, isBad, isOver, parseClocks, reviewGame } from './analysis.js';
 import Board, { EvalBar } from './Board.jsx';
 import { Badge, COLORS } from './ratings.jsx';
 import { lessonFor } from './lessons.js';
@@ -12,15 +12,18 @@ import { saveSettings, useSettings } from './settings.js';
 import Text from './Text.jsx';
 import { recordGame, saveMistakes } from './train.js';
 import { capital, moveInWords } from './words.js';
-import { openingName } from './patterns.js';
+import { openingName } from './chesscom.js';
 import { playMove } from './sound.js';
-import { loadReview, saveReview } from './store.js';
+import { loadReview, saveGame, saveReview } from './store.js';
+import { useTitle } from './title.js';
 
-export default function Review({ chess, pgn, side, url, share, start = 0 }) {
+export default function Review({ chess, pgn, side, url, source, share, start = 0 }) {
   const settings = useSettings();
   const { simple } = settings; // beginner mode
   const moves = useMemo(() => chess.history({ verbose: true }), [chess]);
   const headers = useMemo(() => chess.getHeaders(), [chess]);
+  const named = (key) => (headers[key] && headers[key] !== '?' ? headers[key] : key);
+  useTitle(`${named('White')} against ${named('Black')}`);
   const [ply, setPly] = useState(() => Math.min(start, moves.length)); // number of moves played on the board
   const [preview, setPreview] = useState(null); // a step of an engine line
   const [flipped, setFlipped] = useState(false);
@@ -32,6 +35,7 @@ export default function Review({ chess, pgn, side, url, share, start = 0 }) {
   const [trail, setTrail] = useState(null); // the player's own moves from this position, or null
   const [extra, setExtra] = useState({}); // engine results for positions outside the game, by FEN
   const [error, setError] = useState('');
+  const [tries, setTries] = useState(0); // goes up to run a failed analysis again
 
   useEffect(() => {
     if (evals) return;
@@ -44,7 +48,7 @@ export default function Review({ chess, pgn, side, url, share, start = 0 }) {
       })
       .catch((e) => !ctl.signal.aborted && setError(e.message));
     return () => ctl.abort();
-  }, [chess, id, evals, deep]);
+  }, [chess, id, evals, deep, tries]);
 
   // The normal review is still saved while a deep one runs, so stopping brings it straight back.
   const stopDeep = () => { setError(''); setProgress(0); setDeep(false); setEvals(loadReview(id, moves.length + 1)); };
@@ -53,7 +57,7 @@ export default function Review({ chess, pgn, side, url, share, start = 0 }) {
   // Reviewed games feed the training pages. Pasted games only when asked: we can't tell who the player is.
   const [saved, setSaved] = useState(null);
   const record = { id, side, moves, evals, headers, route: share, ...review };
-  useEffect(() => { if (review && url) recordGame(record); }, [review]);
+  useEffect(() => { if (review && url) { recordGame(record); saveGame(source); } }, [review]);
   const clocks = useMemo(() => parseClocks(pgn, headers.TimeControl, moves), [pgn, headers, moves]);
   const go = (n) => { setPreview(null); setRetry(null); setTrail(null); setPly(Math.max(0, Math.min(moves.length, n))); };
 
@@ -114,6 +118,7 @@ export default function Review({ chess, pgn, side, url, share, start = 0 }) {
   const base = move ? move.after : moves[0].before;
   const known = (fen) => (fen === base ? evals?.[ply] : extra[fen]);
   const here = trail ? trail.at(-1)?.after ?? base : base;
+  const over = isOver(here, known(here));
   const missing = trail && [here, trail.at(-1)?.before].find((fen) => fen && !known(fen));
   useEffect(() => {
     if (!missing) return;
@@ -138,6 +143,7 @@ export default function Review({ chess, pgn, side, url, share, start = 0 }) {
   }, [trail, extra, evals, ply]);
 
   function tryMove(uci) {
+    if (over) return false;
     const board = new Chess(here);
     let m;
     try {
@@ -151,9 +157,7 @@ export default function Review({ chess, pgn, side, url, share, start = 0 }) {
   }
   const undo = () => { setPreview(null); setTrail(trail.slice(0, -1)); };
   const free = !!review && !retry && !preview;
-  const playable = asking ? target.before : free ? here : null; // the position a move can be made in
-  // Lets the board find a best move that promotes to something other than a queen.
-  const promoteTo = (squares) => (retry && review.items[retry.i].best.startsWith(squares) ? review.items[retry.i].best[4] : '');
+  const playable = asking ? target.before : free && !over ? here : null; // the position a move can be made in
 
   const own = !preview && trail?.at(-1);
   const shown = preview ?? (own || move);
@@ -174,13 +178,13 @@ export default function Review({ chess, pgn, side, url, share, start = 0 }) {
 
   return (
     <main className="review">
-      <h1 className="unseen">{headers.White ?? 'White'} against {headers.Black ?? 'Black'}</h1>
+      <h1 className="unseen">{named('White')} against {named('Black')}</h1>
       <section className="boardcol">
         <p className="back"><a href="#/">← All games</a> <small>{openingName(pgn)}</small></p>
         <Player color={top} headers={headers} review={review} />
         <div className="boardrow">
           <EvalBar score={score} orientation={orientation} />
-          <Board id="review" fen={position} orientation={orientation} playable={playable} onMove={retry ? attempt : tryMove} promoteTo={promoteTo}
+          <Board id="review" fen={position} orientation={orientation} playable={playable} onMove={retry ? attempt : tryMove}
             arrows={arrows} last={retry ? null : shown} tint={tint} badge={retry ? null : mark?.cls} />
         </div>
         <Player color={top === 'w' ? 'b' : 'w'} headers={headers} review={review} />
@@ -198,7 +202,12 @@ export default function Review({ chess, pgn, side, url, share, start = 0 }) {
 
       <section className="panel">
         {error && !trail && <p className="error" role="alert">{error}</p>}
-        {error && !review && deep && <button onClick={stopDeep}>Use the normal analysis</button>}
+        {error && !review && (
+          <div className="actions">
+            <button className="primary" onClick={() => { setError(''); setProgress(0); setTries(tries + 1); }}>Try again</button>
+            {deep && <button onClick={stopDeep}>Use the normal analysis</button>}
+          </div>
+        )}
         {!review && !error && (
           <div className="card">
             <label htmlFor="progress">Analysing the game… {Math.round(progress * 100)}%</label>
@@ -213,7 +222,7 @@ export default function Review({ chess, pgn, side, url, share, start = 0 }) {
             onReset={() => setRetry({ i: retry.i, status: 'ask' })} onShow={() => go(retry.i + 1)} onNext={nextPractice(retry.i)} />
         )}
         {review && trail && (
-          <Explore fen={here} trail={trail} score={score} verdict={verdict} error={error} best={known(here)?.lines[0]?.pv[0]} active={preview}
+          <Explore fen={here} over={over} trail={trail} score={score} verdict={verdict} error={error} best={known(here)?.lines[0]?.pv[0]} active={preview}
             onMove={tryMove} onUndo={undo} onClose={() => go(ply)} onPick={setPreview} />
         )}
         {review && !retry && !trail && (
@@ -264,7 +273,7 @@ export default function Review({ chess, pgn, side, url, share, start = 0 }) {
               {!item && !evals[0].deep && <button onClick={() => { go(0); setProgress(0); setDeep(true); setEvals(null); }}>Analyse deeper</button>}
               {key !== null && !(simple && !item) && <button className={item ? 'primary' : undefined} onClick={() => go(key)}>{item ? 'Next key moment' : 'Jump to first key moment'}</button>}
               {item && isBad(item.cls) && <button onClick={() => startRetry(ply - 1)}>Try it yourself</button>}
-              {item && <button onClick={() => { setPreview(null); setTrail([]); }}>Explore from here</button>}
+              {item && !over && <button onClick={() => { setPreview(null); setTrail([]); }}>Explore from here</button>}
               {ply > 0 && practice.includes(ply - 1) && nextPractice(ply - 1) && <button onClick={nextPractice(ply - 1)}>Practise next mistake</button>}
             </div>
           </div>

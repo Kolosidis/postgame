@@ -8,6 +8,7 @@ import Retry, { judge, MoveInput } from './Retry.jsx';
 import { saveSettings, useSettings } from './settings.js';
 import { playMove } from './sound.js';
 import { answerCard, cardStats, dueCards, finish, finished, gameLog, openPosition, solution } from './train.js';
+import { useTitle } from './title.js';
 import { moveInWords } from './words.js';
 
 const DAILY = 5;
@@ -25,6 +26,7 @@ export default function Train({ id }) {
 }
 
 function Index() {
+  useTitle('Train');
   const settings = useSettings();
   const due = dueCards().length;
   const stats = cardStats();
@@ -93,6 +95,7 @@ const Head = ({ children }) => (
 // ---------- Practice from the player's own games ----------
 
 function Practice() {
+  useTitle('Practice');
   const [cards, setCards] = useState(() => dueCards().slice(0, DAILY));
   const [at, setAt] = useState(0);
   const [right, setRight] = useState(0);
@@ -147,7 +150,7 @@ function Card({ card, onAnswer, onNext }) {
     <>
       <section className="boardcol">
         <Board id="practice" fen={state.fen ?? move.before} orientation={move.color === 'w' ? 'white' : 'black'} playable={state.status === 'ask' ? move.before : null} onMove={attempt}
-          promoteTo={(squares) => (before.lines[0].pv[0].startsWith(squares) ? before.lines[0].pv[0][4] : '')} arrows={shown ? [before.lines[0].pv[0]] : []} />
+          arrows={shown ? [before.lines[0].pv[0]] : []} />
       </section>
       <section className="panel">
         <Retry move={move} retry={state} best={best} onTry={attempt} onReset={() => setState({ status: 'ask' })}
@@ -161,6 +164,7 @@ function Card({ card, onAnswer, onNext }) {
 // ---------- The basics: a few pictures, then puzzles ----------
 
 function Basic({ lesson }) {
+  useTitle(lesson.name);
   const [at, setAt] = useState(0);
   const { steps, puzzles } = lesson;
   const total = steps.length + puzzles.length;
@@ -252,6 +256,7 @@ const HOLD = 12; // moves to survive when the goal is a draw
 const has = (fen, pieces) => [...fen.split(' ')[0]].some((c) => pieces.includes(c));
 
 function Endgame({ game }) {
+  useTitle(game.name);
   const [line, setLine] = useState([]); // moves played, both sides
   const [state, setState] = useState('play'); // 'play', 'wait', 'won', 'lost' or 'error'
   const [why, setWhy] = useState('');

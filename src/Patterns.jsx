@@ -7,7 +7,7 @@ import { gameReport, summarise } from './patterns.js';
 import { reviewGame } from './analysis.js';
 import { gameRoute } from './route.js';
 import { recordGame } from './train.js';
-import { hasReview, loadReview, saveReview } from './store.js';
+import { hasReview, loadReview, saveGame, saveReview } from './store.js';
 
 const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
@@ -47,6 +47,7 @@ export default function Patterns({ user, months, onOpen }) {
         }
         const { side, result } = viewFrom(game, user);
         recordGame({ id: game.url, side, moves, evals, ...reviewGame(moves, evals), headers: chess.getHeaders(), route: gameRoute(user, game) });
+        saveGame(game);
         reports.push(gameReport({ game, pgn: game.pgn, headers: chess.getHeaders(), moves, evals, side, result }));
         await new Promise((r) => setTimeout(r)); // let the page repaint
       }
