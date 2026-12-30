@@ -347,15 +347,10 @@ const moveAccuracy = (loss) => Math.min(100, Math.max(0, 103.1668 * Math.exp(-0.
 // points around it, so accuracy alone says little: the estimate starts from the real rating and moves from there.
 // ponytail: Chess.com's own formula is private. SWING is a choice, not a measurement; tune it to taste.
 const SWING = 15; // rating points per point of accuracy
-// Without a real rating the accuracy is all there is: it starts from a typical player, and has to say more.
-const TYPICAL = 700;
-const WIDE_SWING = 50;
 export function gameRating(accuracy, rating, moves) {
-  if (accuracy == null || moves < 10) return null;
-  const from = rating > 0 ? rating : TYPICAL;
-  const usual = 63.8 + 0.0092 * from;
-  const swing = rating > 0 ? SWING : WIDE_SWING;
-  return Math.min(3200, Math.max(100, Math.round((from + swing * (accuracy - usual)) / 50) * 50));
+  if (!rating || accuracy == null || moves < 10) return null;
+  const usual = 63.8 + 0.0092 * rating;
+  return Math.min(3200, Math.max(100, Math.round((rating + SWING * (accuracy - usual)) / 50) * 50));
 }
 
 // Winning chances (in points of 100) that `color` gives up between two scores.

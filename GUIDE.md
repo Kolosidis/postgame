@@ -119,7 +119,7 @@ Most ratings depend on how much a move lowers your chance of winning.
 | `✕` | Miss | Fails to punish the opponent's mistake |
 | `??` | Blunder | Loses more than 20% |
 
-**Game rating** says how strong your play was in this one game, for example 950 in a good game by a player rated 800. It starts from the player's real rating, and goes up or down when the accuracy was better or worse than usual for that rating. It is this app's own estimate: Chess.com doesn't publish its formula, so the numbers will differ. For a player without a rating it is rougher, because it comes from the accuracy alone. It needs at least ten moves by the player. You see it beside each player's name and in the summary.
+**Game rating** says how strong your play was in this one game, for example 950 in a good game by a player rated 800. It starts from the player's real rating, and goes up or down when the accuracy was better or worse than usual for that rating. It is this app's own estimate: Chess.com doesn't publish its formula, so the numbers will differ. You see it beside each player's name and in the summary. Games where a player has no rating, or with fewer than ten moves each, have none: accuracy alone says too little about strength.
 
 **Famous attacks.** When a game has one, such as the Fried Liver Attack or the Greek gift, the summary and that move link to its short lesson, so you can learn to play it and to stop it.
 

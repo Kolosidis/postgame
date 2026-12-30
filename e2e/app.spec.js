@@ -556,6 +556,7 @@ test('patterns can look at the last games played as one colour', async ({ page, 
   await colour.selectOption('White');
   await find.click();
   await expect(page.getByText(/^1 game, /)).toBeVisible({ timeout: 40000 }); // looks past them
+  await expect(page.locator('.openinglist')).toHaveCSS('display', 'table'); // no other style shares its name
   await colour.selectOption('Black');
   await find.click();
   await expect(page.getByText('Those games were too short')).toBeVisible();
@@ -698,7 +699,7 @@ test('a whole game against a bot counts in your progress', async ({ page }) => {
   await page.reload();
   await page.getByRole('link', { name: 'Review this game' }).click();
   await reviewed(page);
-  await expect(page.getByRole('row', { name: /^Game rating \d+ \d+$/ })).toBeVisible(); // also for "You", without one
+  await expect(page.getByText(/^Game rating/)).toHaveCount(0); // only the bot has a rating
   await page.getByRole('link', { name: 'Train', exact: true }).click();
   await expect(page.getByText(/1 game reviewed/)).toBeVisible();
 });

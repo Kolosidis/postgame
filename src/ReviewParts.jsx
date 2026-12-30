@@ -54,11 +54,13 @@ export function Ready({
             </div>
           ))}
         </dl>
-        <p>
-          <strong>Game rating</strong> estimates how strong the play was in this one game. It starts from the player’s
-          rating, and goes up or down when the accuracy was better or worse than usual for it. For a player without a
-          rating it is rougher, because it comes from the accuracy alone. It needs at least ten moves.
-        </p>
+        {rated(headers) && (
+          <p>
+            <strong>Game rating</strong> estimates how strong the play was in this one game. It starts from the player’s
+            rating, and goes up or down when the accuracy was better or worse than usual for it. It needs at least ten
+            moves.
+          </p>
+        )}
         {!simple && (
           <p>
             New to chess?{' '}
@@ -269,13 +271,14 @@ export function Player({ color, headers, review, rating }) {
       <strong>{headers[key] && headers[key] !== '?' ? headers[key] : key}</strong>
       {elo && <small>({elo})</small>}
       {accuracy != null && (
-        <span className="accuracy">
-          <small>Accuracy</small> {accuracy.toFixed(1)}
+        <span className="playerstats">
+          <span className="stat">
+            <small>Accuracy</small> {accuracy.toFixed(1)}
+          </span>
           {rating != null && (
-            <>
-              {' '}
+            <span className="stat gold">
               <small>Game rating</small> {rating}
-            </>
+            </span>
           )}
         </span>
       )}
@@ -362,11 +365,18 @@ export function Graph({ evals, items, ply, onPick }) {
   );
 }
 
-// What each player's moves were worth in this game.
+// What each player's moves were worth in this game. Only when both have a rating: accuracy alone says too little
+// (on 2,220 real results it missed by about 390 points), and "You" against a bot have none.
+const rated = (headers) => +headers.WhiteElo > 0 && +headers.BlackElo > 0;
 export function ratingsOf(headers, moves, review) {
+  if (!rated(headers)) return {};
   const of = (color, elo) => gameRating(review.accuracy[color], +elo, moves.filter((m) => m.color === color).length);
   return { w: of('w', headers.WhiteElo), b: of('b', headers.BlackElo) };
 }
+
+const Stat = ({ tone = '', children }) => (
+  <td>{children == null ? '–' : <span className={`stat ${tone}`}>{children}</span>}</td>
+);
 
 // Both players side by side: accuracy, then only the move ratings that occurred.
 function Overview({ moves, review, headers }) {
@@ -388,14 +398,14 @@ function Overview({ moves, review, headers }) {
       <tbody>
         <tr className="big">
           <th scope="row">Accuracy</th>
-          <td>{review.accuracy.w?.toFixed(1)}</td>
-          <td>{review.accuracy.b?.toFixed(1) ?? '–'}</td>
+          <Stat>{review.accuracy.w?.toFixed(1)}</Stat>
+          <Stat>{review.accuracy.b?.toFixed(1)}</Stat>
         </tr>
         {(w ?? b) && (
           <tr className="big">
             <th scope="row">Game rating</th>
-            <td>{w ?? '–'}</td>
-            <td>{b ?? '–'}</td>
+            <Stat tone="gold">{w}</Stat>
+            <Stat tone="gold">{b}</Stat>
           </tr>
         )}
         {rows.map(([c, w, b]) => (
