@@ -21,10 +21,18 @@ export default function Puzzle({ puzzle, title, onAnswer, children }) {
   const turn = at % 2 === 0 && !!step;
   const white = start.split(' ')[1] === 'w';
   const answered = useRef(false);
-  const answer = (right) => { if (!answered.current) { answered.current = true; onAnswer?.(right); } };
+  const answer = (right) => {
+    if (!answered.current) {
+      answered.current = true;
+      onAnswer?.(right);
+    }
+  };
   useEffect(() => {
     if (at % 2 === 0 || !step) return;
-    const t = setTimeout(() => { playMove(step.san); setAt(at + 1); }, 700);
+    const t = setTimeout(() => {
+      playMove(step.san);
+      setAt(at + 1);
+    }, 700);
     return () => clearTimeout(t);
   }, [at]);
   function onMove(uci) {
@@ -32,7 +40,11 @@ export default function Puzzle({ puzzle, title, onAnswer, children }) {
     if (!m) return false;
     const mate = m.san.endsWith('#');
     setFlash({ to: m.to, good: m.lan === step.lan || mate });
-    if (m.lan !== step.lan && !mate) { setMisses(misses + 1); answer(false); return false; }
+    if (m.lan !== step.lan && !mate) {
+      setMisses(misses + 1);
+      answer(false);
+      return false;
+    }
     playMove(m.san);
     setMisses(0);
     if (m.lan !== step.lan) setOther(m);
@@ -44,14 +56,35 @@ export default function Puzzle({ puzzle, title, onAnswer, children }) {
   return (
     <>
       <section className="boardcol">
-        <Board id="puzzle" fen={shown?.after ?? start} orientation={white ? 'white' : 'black'} playable={turn ? step.before : null} onMove={onMove} last={shown} flash={flash} arrows={turn && misses > 1 ? [step.lan] : []} />
+        <Board
+          id="puzzle"
+          fen={shown?.after ?? start}
+          orientation={white ? 'white' : 'black'}
+          playable={turn ? step.before : null}
+          onMove={onMove}
+          last={shown}
+          flash={flash}
+          arrows={turn && misses > 1 ? [step.lan] : []}
+        />
       </section>
       <section className="panel">
         <div className="card coach" aria-live="polite">
-          <h2>{step ? puzzle.ask ? 'Your turn' : `Find the best move for ${white ? 'White' : 'Black'}` : 'Solved'} <small>{title}</small></h2>
-          {!step ? puzzle.text && <Text>{puzzle.text}</Text>
-            : misses ? <p>{puzzle.ask ? 'Not that one.' : 'There is something better.'} {misses === 1 ? `Hint: move the piece on ${step.from}.` : `Play ${simple ? moveInWords(step.san) : step.san}, shown by the arrow.`}</p>
-              : <p>{at ? 'Right. Now finish it.' : puzzle.ask ?? 'Drag a piece, or tap it and then its square.'}</p>}
+          <h2>
+            {step ? (puzzle.ask ? 'Your turn' : `Find the best move for ${white ? 'White' : 'Black'}`) : 'Solved'}{' '}
+            <small>{title}</small>
+          </h2>
+          {!step ? (
+            puzzle.text && <Text>{puzzle.text}</Text>
+          ) : misses ? (
+            <p>
+              {puzzle.ask ? 'Not that one.' : 'There is something better.'}{' '}
+              {misses === 1
+                ? `Hint: move the piece on ${step.from}.`
+                : `Play ${simple ? moveInWords(step.san) : step.san}, shown by the arrow.`}
+            </p>
+          ) : (
+            <p>{at ? 'Right. Now finish it.' : (puzzle.ask ?? 'Drag a piece, or tap it and then its square.')}</p>
+          )}
           {turn && <MoveInput fen={step.before} label="Type a move" onMove={onMove} />}
           {!step && children}
         </div>

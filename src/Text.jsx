@@ -11,5 +11,16 @@ export default function Text({ children }) {
   const found = findTerm(text);
   if (!found) return <p>{text}</p>;
   const [before, term, after, meaning] = found;
-  return <p>{before}<button type="button" className="term" popoverTarget={id}>{term}</button><span id={id} popover="auto" className="meaning"><strong>{term}</strong> {meaning}</span>{after}</p>;
+  return (
+    <p>
+      {before}
+      <button type="button" className="term" popoverTarget={id}>
+        {term}
+      </button>
+      <span id={id} popover="auto" className="meaning">
+        <strong>{term}</strong> {meaning}
+      </span>
+      {after}
+    </p>
+  );
 }

@@ -7,23 +7,45 @@ import { makeScore } from './analysis.js';
 import { choose } from './opponent.js';
 
 const kept = {};
-globalThis.localStorage = { getItem: (k) => kept[k] ?? null, setItem: (k, v) => { kept[k] = v; }, removeItem: (k) => { delete kept[k]; } };
+globalThis.localStorage = {
+  getItem: (k) => kept[k] ?? null,
+  setItem: (k, v) => {
+    kept[k] = v;
+  },
+  removeItem: (k) => {
+    delete kept[k];
+  },
+};
 const { finish, solution, tick, today, todaysPlan } = await import('./train.js');
-const { answerPuzzle, bests, levels, listOf, nextPuzzle, rushPuzzle, saveBest, solvedOf, TOPICS, weakSpot } = await import('./puzzles.js');
+const { answerPuzzle, bests, levels, listOf, nextPuzzle, rushPuzzle, saveBest, solvedOf, TOPICS, weakSpot } =
+  await import('./puzzles.js');
 const load = (name) => JSON.parse(readFileSync(new URL(name, import.meta.url)));
 const all = load('./puzzles.json');
 
 test('every puzzle and every drill move is legal, and the player moves last', () => {
-  assert.deepEqual(Object.keys(all).toSorted(), Object.keys(TOPICS).filter((t) => t !== 'mix').toSorted());
+  assert.deepEqual(
+    Object.keys(all).toSorted(),
+    Object.keys(TOPICS)
+      .filter((t) => t !== 'mix')
+      .toSorted(),
+  );
   const list = listOf(all, 'mix');
   assert.equal(new Set(list.map(([id]) => id)).size, list.length);
   for (const [id, , fen, line] of list) assert.equal(solution({ fen, line }).moves.length % 2, 1, id);
-  for (const [, , fen, line] of [...all.mate, ...all.mate2]) assert.match(solution({ fen, line }).moves.at(-1).san, /#$/);
-  for (const [fen, move, line] of load('./safe.json')) { const c = new Chess(fen); for (const u of [move, ...line.split(' ')]) c.move(u); }
+  for (const [, , fen, line] of [...all.mate, ...all.mate2])
+    assert.match(solution({ fen, line }).moves.at(-1).san, /#$/);
+  for (const [fen, move, line] of load('./safe.json')) {
+    const c = new Chess(fen);
+    for (const u of [move, ...line.split(' ')]) c.move(u);
+  }
 });
 
 test('puzzles follow the player, and a missed one comes back another day', () => {
-  const list = [['a', 700, '', ''], ['b', 720, '', ''], ['c', 1500, '', '']];
+  const list = [
+    ['a', 700, '', ''],
+    ['b', 720, '', ''],
+    ['c', 1500, '', ''],
+  ];
   assert.equal(nextPuzzle(list, () => 0)[0], 'a');
   answerPuzzle('a', true);
   answerPuzzle('b', false);
@@ -39,16 +61,29 @@ test('puzzles follow the player, and a missed one comes back another day', () =>
 });
 
 test('the plan counts up, and the streak forgives one missed day', () => {
-  const run = () => { for (let i = 0; i < 5; i++) { tick('puzzles'); tick('safe'); } finish(ENDGAMES[0].id); };
+  const run = () => {
+    for (let i = 0; i < 5; i++) {
+      tick('puzzles');
+      tick('safe');
+    }
+    finish(ENDGAMES[0].id);
+  };
   delete kept.plan;
-  assert.deepEqual(todaysPlan().steps.map((s) => s.kind), ['puzzles', 'safe', 'endgame']); // no mistakes saved yet
+  assert.deepEqual(
+    todaysPlan().steps.map((s) => s.kind),
+    ['puzzles', 'safe', 'endgame'],
+  ); // no mistakes saved yet
   tick('puzzles');
   assert.deepEqual([todaysPlan().steps[0].done, todaysPlan().next.kind, todaysPlan().streak], [1, 'puzzles', 0]);
   run();
   run(); // more on the same day changes nothing
   assert.deepEqual([todaysPlan().next, todaysPlan().streak], [undefined, 1]);
   assert.deepEqual([todaysPlan().steps[0].extra, todaysPlan().steps[0].done], [true, 5]);
-  for (const [ago, streak] of [[1, 5], [2, 5], [3, 1]]) {
+  for (const [ago, streak] of [
+    [1, 5],
+    [2, 5],
+    [3, 1],
+  ]) {
     kept.plan = JSON.stringify({ day: today() - ago, puzzles: 9, streak: 4, last: today() - ago });
     assert.equal(todaysPlan().steps[0].done, 0);
     run();
@@ -59,22 +94,38 @@ test('the plan counts up, and the streak forgives one missed day', () => {
 
 test('weak opponents err more, and full strength never does', () => {
   const lines = [50, 45, 10].map((win, i) => ({ score: { ...makeScore({ cp: 0 }, 'w'), win }, pv: [`m${i}`] }));
-  const share = (spread) => { let n = 0; for (let i = 0; i < 200; i++) n += choose(lines, 'w', spread, () => i / 200) === 'm0'; return n / 200; };
+  const share = (spread) => {
+    let n = 0;
+    for (let i = 0; i < 200; i++) n += choose(lines, 'w', spread, () => i / 200) === 'm0';
+    return n / 200;
+  };
   assert.equal(choose(lines, 'w', 0), 'm0');
   assert.ok(share(1) > 0.95 && share(30) < 0.6, `${share(1)} ${share(30)}`);
-  assert.equal(choose(lines.toReversed(), 'b', 0.1, () => 0.5), 'm2'); // for Black, low is good
+  assert.equal(
+    choose(lines.toReversed(), 'b', 0.1, () => 0.5),
+    'm2',
+  ); // for Black, low is good
 });
 
 test('puzzle rush gets harder and never repeats, and only a better score is kept', () => {
-  const list = [['a', 600], ['b', 700], ['c', 1200]];
+  const list = [
+    ['a', 600],
+    ['b', 700],
+    ['c', 1200],
+  ];
   assert.equal(rushPuzzle(list, 0, new Set(), () => 0)[0], 'a');
   assert.equal(rushPuzzle(list, 24, new Set(), () => 0)[0], 'c');
   assert.equal(rushPuzzle(list, 0, new Set(['a']), () => 0)[0], 'b');
-  assert.deepEqual([saveBest('rush', 5), saveBest('rush', 5), saveBest('rush', 4), bests().rush], [true, false, false, 5]);
+  assert.deepEqual(
+    [saveBest('rush', 5), saveBest('rush', 5), saveBest('rush', 4), bests().rush],
+    [true, false, false, 5],
+  );
 });
 
 test('the weak spot is the topic of most saved mistakes', () => {
-  const cards = (...list) => { kept.cards = JSON.stringify(Object.fromEntries(list.map((c, i) => [i, { user: '', ...c }]))); };
+  const cards = (...list) => {
+    kept.cards = JSON.stringify(Object.fromEntries(list.map((c, i) => [i, { user: '', ...c }])));
+  };
   cards({ idea: 'fork' }, { idea: 'pin' });
   assert.equal(weakSpot(), null); // one of each says nothing
   cards({ idea: 'fork' }, { idea: 'pin' }, { theme: 'tactics' }, { idea: 'pin', learned: true }, { theme: 'plan' });

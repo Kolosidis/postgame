@@ -10,7 +10,8 @@ import { dueCards } from './train.js';
 const Patterns = lazy(() => import('./Patterns.jsx')); // needs the opening lessons, a big part of the app
 
 const PAGE = 20;
-const monthName = (m) => new Date(`${m.replace('/', '-')}-15`).toLocaleDateString('en', { month: 'short', year: 'numeric' });
+const monthName = (m) =>
+  new Date(`${m.replace('/', '-')}-15`).toLocaleDateString('en', { month: 'short', year: 'numeric' });
 
 // Morphy's "Opera Game", so newcomers can see a review before typing anything.
 const EXAMPLE = `[White "Paul Morphy"]
@@ -36,9 +37,16 @@ export default function Games({ hidden, badLink, onOpen, onPgn }) {
   const [syncing, setSyncing] = useState(false); // no other lookup may start meanwhile
 
   // Returning visitors see their games straight away.
-  useEffect(() => { if (mine) findPlayer(mine, mySite); }, []);
+  useEffect(() => {
+    if (mine) findPlayer(mine, mySite);
+  }, []);
 
-  const claim = (user, on) => { save('username', user); save('site', on); setMine(user); setMySite(on); };
+  const claim = (user, on) => {
+    save('username', user);
+    save('site', on);
+    setMine(user);
+    setMySite(on);
+  };
   async function findPlayer(user, on) {
     setError('');
     setPlayer(null);
@@ -54,7 +62,8 @@ export default function Games({ hidden, badLink, onOpen, onPgn }) {
     setBusy(false);
   }
 
-  const openPgn = (pgn, side = 'white') => setError(onPgn(pgn, side) ? '' : 'That game could not be read. Paste the full PGN of a standard chess game.');
+  const openPgn = (pgn, side = 'white') =>
+    setError(onPgn(pgn, side) ? '' : 'That game could not be read. Paste the full PGN of a standard chess game.');
 
   // With a player on screen their games come first and the forms fold away.
   const known = player || busy;
@@ -63,22 +72,56 @@ export default function Games({ hidden, badLink, onOpen, onPgn }) {
   const offline = known || hidden || !mine ? [] : savedGames(mine);
   const due = hidden ? 0 : dueCards().length;
   const search = (
-    <form className="search" onSubmit={(e) => { e.preventDefault(); findPlayer(name.trim(), site); }}>
+    <form
+      className="search"
+      onSubmit={(e) => {
+        e.preventDefault();
+        findPlayer(name.trim(), site);
+      }}
+    >
       <label htmlFor="user">{SITES[site].name} username</label>
       <div>
         <select aria-label="Chess site" value={site} onChange={(e) => setSite(e.target.value)}>
-          {Object.entries(SITES).map(([k, s]) => <option key={k} value={k}>{s.name}</option>)}
+          {Object.entries(SITES).map(([k, s]) => (
+            <option key={k} value={k}>
+              {s.name}
+            </option>
+          ))}
         </select>
-        <input id="user" value={name} onChange={(e) => setName(e.target.value)} required maxLength={50}
-          pattern="\s*[A-Za-z0-9_\-]+\s*" title="Letters, numbers, - and _ only" autoComplete="off" autoCapitalize="none" spellCheck="false" />
-        <button className="primary" disabled={busy || syncing}>{busy ? 'Finding…' : 'Find games'}</button>
+        <input
+          id="user"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          required
+          maxLength={50}
+          pattern="\s*[A-Za-z0-9_\-]+\s*"
+          title="Letters, numbers, - and _ only"
+          autoComplete="off"
+          autoCapitalize="none"
+          spellCheck="false"
+        />
+        <button className="primary" disabled={busy || syncing}>
+          {busy ? 'Finding…' : 'Find games'}
+        </button>
       </div>
     </form>
   );
   const paste = (
-    <form onSubmit={(e) => { e.preventDefault(); const form = new FormData(e.target); openPgn(form.get('pgn').trim(), form.get('side')); }}>
+    <form
+      onSubmit={(e) => {
+        e.preventDefault();
+        const form = new FormData(e.target);
+        openPgn(form.get('pgn').trim(), form.get('side'));
+      }}
+    >
       <textarea name="pgn" aria-label="PGN" rows="7" required placeholder="1. e4 e5 2. Nf3 Nc6 …" />
-      <label>Your side <select name="side"><option value="white">White</option><option value="black">Black</option></select></label>
+      <label>
+        Your side{' '}
+        <select name="side">
+          <option value="white">White</option>
+          <option value="black">Black</option>
+        </select>
+      </label>
       <button className="primary">Review this game</button>
     </form>
   );
@@ -89,17 +132,40 @@ export default function Games({ hidden, badLink, onOpen, onPgn }) {
         {known ? (
           <>
             <h1>{player ? `${player.user}’s games` : 'Finding games…'}</h1>
-            {problem && <p className="error" role="alert">{problem}</p>}
+            {problem && (
+              <p className="error" role="alert">
+                {problem}
+              </p>
+            )}
             {player && (player.user.toLowerCase() !== mine.toLowerCase() || player.site !== mySite) && (
               <div className="learn other">
-                <p>Practice and progress follow <strong>{mine}</strong> on {SITES[mySite].name}.</p>
+                <p>
+                  Practice and progress follow <strong>{mine}</strong> on {SITES[mySite].name}.
+                </p>
                 <div className="actions">
-                  <button disabled={syncing} onClick={() => { setName(mine); setSite(mySite); findPlayer(mine, mySite); }}>Back to {mine}</button>
+                  <button
+                    disabled={syncing}
+                    onClick={() => {
+                      setName(mine);
+                      setSite(mySite);
+                      findPlayer(mine, mySite);
+                    }}
+                  >
+                    Back to {mine}
+                  </button>
                   <button onClick={() => claim(player.user, player.site)}>{player.user} is me</button>
                 </div>
               </div>
             )}
-            {player && due > 0 && <p className="learn">{due === 1 ? 'One position' : `${due} positions`} from your own games {due === 1 ? 'is' : 'are'} ready to practise. <a className="button primary" href="#/train/practice">Practise now</a></p>}
+            {player && due > 0 && (
+              <p className="learn">
+                {due === 1 ? 'One position' : `${due} positions`} from your own games {due === 1 ? 'is' : 'are'} ready
+                to practise.{' '}
+                <a className="button primary" href="#/train/practice">
+                  Practise now
+                </a>
+              </p>
+            )}
             <details key={player?.user}>
               <summary>Another player, or paste a PGN</summary>
               {search}
@@ -109,21 +175,46 @@ export default function Games({ hidden, badLink, onOpen, onPgn }) {
         ) : (
           <>
             <h1>Review your chess games for free</h1>
-            <p className="lead">Enter a Chess.com or Lichess username, pick a game, and see which moves went wrong, what to play instead, and why.</p>
+            <p className="lead">
+              Enter a Chess.com or Lichess username, pick a game, and see which moves went wrong, what to play instead,
+              and why.
+            </p>
             {search}
-            {problem && <p className="error" role="alert">{problem}</p>}
+            {problem && (
+              <p className="error" role="alert">
+                {problem}
+              </p>
+            )}
             <details>
               <summary>Or paste a PGN</summary>
               {paste}
             </details>
-            <label className="toggle"><input type="checkbox" checked={settings.simple} onChange={(e) => saveSettings({ ...settings, simple: e.target.checked })} /> <span><strong>I’m new to chess</strong> Explain moves in words, without engine numbers. You can change this later in Settings.</span></label>
+            <label className="toggle">
+              <input
+                type="checkbox"
+                checked={settings.simple}
+                onChange={(e) => saveSettings({ ...settings, simple: e.target.checked })}
+              />{' '}
+              <span>
+                <strong>I’m new to chess</strong> Explain moves in words, without engine numbers. You can change this
+                later in Settings.
+              </span>
+            </label>
             <div>
               <p>No games yet? Start here:</p>
               <div className="actions">
-                <a className="button" href="#/play">Play the computer</a>
-                <a className="button" href="#/train">Learn the basics</a>
-                <a className="button" href="#/openings">Learn an opening</a>
-                <a className="button" href="#/guide">Read the guide</a>
+                <a className="button" href="#/play">
+                  Play the computer
+                </a>
+                <a className="button" href="#/train">
+                  Learn the basics
+                </a>
+                <a className="button" href="#/openings">
+                  Learn an opening
+                </a>
+                <a className="button" href="#/guide">
+                  Read the guide
+                </a>
               </div>
             </div>
           </>
@@ -133,19 +224,42 @@ export default function Games({ hidden, badLink, onOpen, onPgn }) {
       {offline.length > 0 && (
         <section>
           <h2>Reviewed games saved in this browser</h2>
-          <ul className="games saved">{offline.map((g) => <GameRow key={g.url} game={g} user={mine} onOpen={onOpen} />)}</ul>
+          <ul className="games saved">
+            {offline.map((g) => (
+              <GameRow key={g.url} game={g} user={mine} onOpen={onOpen} />
+            ))}
+          </ul>
         </section>
       )}
       {!known && !offline.length && (
         <section className="example">
           <div inert>
-            <Board id="example" fen="1Q2kb1r/p2n1ppp/4q3/4p1B1/4P3/8/PPP2PPP/2KR4 b k - 1 16" last={{ from: 'b3', to: 'b8' }} tint="#1fb8a6" badge="brilliant" />
+            <Board
+              id="example"
+              fen="1Q2kb1r/p2n1ppp/4q3/4p1B1/4P3/8/PPP2PPP/2KR4 b k - 1 16"
+              last={{ from: 'b3', to: 'b8' }}
+              tint="#1fb8a6"
+              badge="brilliant"
+            />
           </div>
-          <p><strong>Qb8+ is brilliant.</strong> It gives up the queen to force checkmate on the next move.</p>
+          <p>
+            <strong>Qb8+ is brilliant.</strong> It gives up the queen to force checkmate on the next move.
+          </p>
           <button onClick={() => openPgn(EXAMPLE)}>See this example review</button>
         </section>
       )}
-      {player && <GameList key={player.site + player.user} player={player} syncing={syncing} setSyncing={setSyncing} onMonths={(months) => setPlayer({ ...player, months })} error={error} setError={setError} onOpen={onOpen} />}
+      {player && (
+        <GameList
+          key={player.site + player.user}
+          player={player}
+          syncing={syncing}
+          setSyncing={setSyncing}
+          onMonths={(months) => setPlayer({ ...player, months })}
+          error={error}
+          setError={setError}
+          onOpen={onOpen}
+        />
+      )}
     </main>
   );
 }
@@ -166,7 +280,8 @@ function GameList({ player, syncing, setSyncing, onMonths, error, setError, onOp
     setShown(PAGE);
     setSynced('');
     setError('');
-    SITES[player.site].fetchGames(player.user, month, ctl.signal)
+    SITES[player.site]
+      .fetchGames(player.user, month, ctl.signal)
       .then((g) => !ctl.signal.aborted && setGames(g))
       .catch((err) => !ctl.signal.aborted && setError(err.message));
     return () => ctl.abort();
@@ -187,7 +302,11 @@ function GameList({ player, syncing, setSyncing, onMonths, error, setError, onOp
         const known = new Set(games.map((g) => g.url));
         const added = latest.filter((g) => !known.has(g.url)).length;
         setGames(latest);
-        setSynced(added ? `${added} new ${added === 1 ? 'game' : 'games'} added.` : `No new games yet. ${SITES[player.site].name} can take a while to list a game you just finished.`);
+        setSynced(
+          added
+            ? `${added} new ${added === 1 ? 'game' : 'games'} added.`
+            : `No new games yet. ${SITES[player.site].name} can take a while to list a game you just finished.`,
+        );
       }
     } catch (err) {
       setError(err.message);
@@ -196,44 +315,85 @@ function GameList({ player, syncing, setSyncing, onMonths, error, setError, onOp
   }
 
   return (
-        <section>
-          <div className="tabs" role="group" aria-label={`${player.user}’s games`}>
-            <button aria-pressed={view === 'games'} onClick={() => setView('games')}>Games</button>
-            <button aria-pressed={view === 'patterns'} onClick={() => setView('patterns')}>Patterns</button>
-          </div>
-          <div hidden={view !== 'patterns'}>
-            <Suspense fallback={<p>Loading…</p>}><Patterns key={player.site + player.user} site={player.site} user={player.user} months={player.months} onOpen={(g, start) => onOpen(g, player.user, start)} /></Suspense>
-          </div>
-          <div hidden={view !== 'games'}>
-          <div className="listhead">
-            <h2 className="unseen">Game list</h2>
-            <div className="actions">
+    <section>
+      <div className="tabs" role="group" aria-label={`${player.user}’s games`}>
+        <button aria-pressed={view === 'games'} onClick={() => setView('games')}>
+          Games
+        </button>
+        <button aria-pressed={view === 'patterns'} onClick={() => setView('patterns')}>
+          Patterns
+        </button>
+      </div>
+      <div hidden={view !== 'patterns'}>
+        <Suspense fallback={<p>Loading…</p>}>
+          <Patterns
+            key={player.site + player.user}
+            site={player.site}
+            user={player.user}
+            months={player.months}
+            onOpen={(g, start) => onOpen(g, player.user, start)}
+          />
+        </Suspense>
+      </div>
+      <div hidden={view !== 'games'}>
+        <div className="listhead">
+          <h2 className="unseen">Game list</h2>
+          <div className="actions">
             <select aria-label="Month" disabled={syncing} value={month} onChange={(e) => setMonth(e.target.value)}>
-              {player.months.map((m) => <option key={m} value={m}>{monthName(m)}</option>)}
+              {player.months.map((m) => (
+                <option key={m} value={m}>
+                  {monthName(m)}
+                </option>
+              ))}
             </select>
-            <select aria-label="Result" value={only} onChange={(e) => { setOnly(e.target.value); setShown(PAGE); }}>
+            <select
+              aria-label="Result"
+              value={only}
+              onChange={(e) => {
+                setOnly(e.target.value);
+                setShown(PAGE);
+              }}
+            >
               <option value="">All results</option>
               <option value="Won">Won</option>
               <option value="Lost">Lost</option>
               <option value="Drew">Drawn</option>
             </select>
-            <button onClick={sync} disabled={syncing}>{syncing ? 'Syncing…' : 'Sync games'}</button>
-            </div>
+            <button onClick={sync} disabled={syncing}>
+              {syncing ? 'Syncing…' : 'Sync games'}
+            </button>
           </div>
-          <p className="synced" role="status">{synced}</p>
-          {!games && !error && <Ghosts />}
-          {games?.length === 0 && <p>No standard chess games this month. Try another month.</p>}
-          {games?.length > 0 && !list.length && <p>No {only === 'Drew' ? 'drawn' : only.toLowerCase()} games this month.</p>}
-          <ul className="games">
-            {list?.slice(0, shown).map((g) => <GameRow key={g.url} game={g} user={player.user} onOpen={onOpen} />)}
-          </ul>
-          {list?.length > shown && <button className="more" onClick={() => setShown(shown + PAGE)}>Show more ({list.length - shown} left)</button>}
-          </div>
-        </section>
+        </div>
+        <p className="synced" role="status">
+          {synced}
+        </p>
+        {!games && !error && <Ghosts />}
+        {games?.length === 0 && <p>No standard chess games this month. Try another month.</p>}
+        {games?.length > 0 && !list.length && (
+          <p>No {only === 'Drew' ? 'drawn' : only.toLowerCase()} games this month.</p>
+        )}
+        <ul className="games">
+          {list?.slice(0, shown).map((g) => (
+            <GameRow key={g.url} game={g} user={player.user} onOpen={onOpen} />
+          ))}
+        </ul>
+        {list?.length > shown && (
+          <button className="more" onClick={() => setShown(shown + PAGE)}>
+            Show more ({list.length - shown} left)
+          </button>
+        )}
+      </div>
+    </section>
   );
 }
 
-const Ghosts = () => <ul className="games" aria-label="Loading games">{[1, 2, 3, 4, 5].map((n) => <li key={n} className="ghost" />)}</ul>;
+const Ghosts = () => (
+  <ul className="games" aria-label="Loading games">
+    {[1, 2, 3, 4, 5].map((n) => (
+      <li key={n} className="ghost" />
+    ))}
+  </ul>
+);
 
 function GameRow({ game, user, onOpen }) {
   const { side, foe, result } = viewFrom(game, user);
@@ -243,12 +403,20 @@ function GameRow({ game, user, onOpen }) {
       <button onClick={() => onOpen(game, user)}>
         <span className={`result ${result}`}>{result}</span>
         <span className="foe">
-          <span><i className={`chip ${side}`} title={`Played ${side}`} /> vs {foe.username} <small>({foe.rating})</small></span>
+          <span>
+            <i className={`chip ${side}`} title={`Played ${side}`} /> vs {foe.username} <small>({foe.rating})</small>
+          </span>
           <small>{openingName(game.pgn)}</small>
         </span>
         <span className="meta">
-          <span>{accuracy ? `Chess.com accuracy ${accuracy.toFixed(1)}` : hasReview(game.url) ? '' : 'Not reviewed yet'}{hasReview(game.url) && <b> Reviewed</b>}</span>
-          <small>{game.time_class}, {new Date(game.end_time * 1000).toLocaleDateString('en', { day: 'numeric', month: 'short' })}</small>
+          <span>
+            {accuracy ? `Chess.com accuracy ${accuracy.toFixed(1)}` : hasReview(game.url) ? '' : 'Not reviewed yet'}
+            {hasReview(game.url) && <b> Reviewed</b>}
+          </span>
+          <small>
+            {game.time_class},{' '}
+            {new Date(game.end_time * 1000).toLocaleDateString('en', { day: 'numeric', month: 'short' })}
+          </small>
         </span>
       </button>
     </li>

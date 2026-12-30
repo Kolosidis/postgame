@@ -6,36 +6,96 @@ import { Chess } from 'chess.js';
 import { preview } from 'vite';
 
 const ME = 'SamplePlayer';
-const GAMES = [ // [my side, opponent, winner, opening, moves], oldest first
+const GAMES = [
+  // [my side, opponent, winner, opening, moves], oldest first
   ['black', 'RookRunner', 'white', 'Philidor-Defense', 'e4 e5 Nf3 d6 Bc4 Bg4 Nc3 g6 Nxe5 Bxd1 Bxf7+ Ke7 Nd5#'],
-  ['white', 'QuietBishop', 'white', 'Caro-Kann-Defense', 'e4 c6 d4 d5 Nc3 dxe4 Nxe4 Nf6 Qd3 e5 dxe5 Qa5+ Bd2 Qxe5 O-O-O Nxe4 Qd8+ Kxd8 Bg5+ Kc7 Bd8#'],
+  [
+    'white',
+    'QuietBishop',
+    'white',
+    'Caro-Kann-Defense',
+    'e4 c6 d4 d5 Nc3 dxe4 Nxe4 Nf6 Qd3 e5 dxe5 Qa5+ Bd2 Qxe5 O-O-O Nxe4 Qd8+ Kxd8 Bg5+ Kc7 Bd8#',
+  ],
   ['white', 'KnightOwl', 'black', 'Italian-Game', 'e4 e5 Nf3 Nc6 Bc4 Nd4 Nxe5 Qg5 Nxf7 Qxg2 Rf1 Qxe4+ Be2 Nf3#'],
-  ['black', 'PawnStorm', 'white', 'Kings-Gambit-Accepted', 'e4 e5 f4 exf4 Bc4 Qh4+ Kf1 b5 Bxb5 Nf6 Nf3 Qh6 d3 Nh5 Nh4 Qg5 Nf5 c6 g4 Nf6 Rg1 cxb5 h4 Qg6 h5 Qg5 Qf3 Ng8 Bxf4 Qf6 Nc3 Bc5 Nd5 Qxb2 Bd6 Bxg1 e5 Qxa1+ Ke2 Na6 Nxg7+ Kd8 Qf6+ Nxf6 Be7#'],
-  ['black', 'EndgameEve', 'black', 'Sicilian-Defense', 'e4 c5 d4 cxd4 c3 dxc3 Nxc3 Nc6 Nf3 e6 Bc4 Qc7 O-O Nf6 Qe2 Ng4 h3 Nd4 hxg4 Nxe2+'],
-  ['white', 'CastleKid', 'white', 'Philidor-Defense', 'e4 e5 Nf3 d6 d4 Bg4 dxe5 Bxf3 Qxf3 dxe5 Bc4 Nf6 Qb3 Qe7 Nc3 c6 Bg5 b5 Nxb5 cxb5 Bxb5+ Nbd7 O-O-O Rd8 Rxd7 Rxd7 Rd1 Qe6 Bxd7+ Nxd7 Qb8+ Nxb8 Rd8#'],
+  [
+    'black',
+    'PawnStorm',
+    'white',
+    'Kings-Gambit-Accepted',
+    'e4 e5 f4 exf4 Bc4 Qh4+ Kf1 b5 Bxb5 Nf6 Nf3 Qh6 d3 Nh5 Nh4 Qg5 Nf5 c6 g4 Nf6 Rg1 cxb5 h4 Qg6 h5 Qg5 Qf3 Ng8 Bxf4 Qf6 Nc3 Bc5 Nd5 Qxb2 Bd6 Bxg1 e5 Qxa1+ Ke2 Na6 Nxg7+ Kd8 Qf6+ Nxf6 Be7#',
+  ],
+  [
+    'black',
+    'EndgameEve',
+    'black',
+    'Sicilian-Defense',
+    'e4 c5 d4 cxd4 c3 dxc3 Nxc3 Nc6 Nf3 e6 Bc4 Qc7 O-O Nf6 Qe2 Ng4 h3 Nd4 hxg4 Nxe2+',
+  ],
+  [
+    'white',
+    'CastleKid',
+    'white',
+    'Philidor-Defense',
+    'e4 e5 Nf3 d6 d4 Bg4 dxe5 Bxf3 Qxf3 dxe5 Bc4 Nf6 Qb3 Qe7 Nc3 c6 Bg5 b5 Nxb5 cxb5 Bxb5+ Nbd7 O-O-O Rd8 Rxd7 Rxd7 Rd1 Qe6 Bxd7+ Nxd7 Qb8+ Nxb8 Rd8#',
+  ],
 ].map(([side, foe, winner, opening, moves], i) => {
   const chess = new Chess();
   const names = side === 'white' ? [ME, foe] : [foe, ME];
   const day = String(3 + i * 4).padStart(2, '0');
-  const tags = { White: names[0], Black: names[1], Result: winner === 'white' ? '1-0' : '0-1', UTCDate: `2026.11.${day}`, UTCTime: '18:00:00', ECOUrl: `https://www.chess.com/openings/${opening}` };
+  const tags = {
+    White: names[0],
+    Black: names[1],
+    Result: winner === 'white' ? '1-0' : '0-1',
+    UTCDate: `2026.11.${day}`,
+    UTCTime: '18:00:00',
+    ECOUrl: `https://www.chess.com/openings/${opening}`,
+  };
   for (const [k, v] of Object.entries(tags)) chess.setHeader(k, v);
   moves.split(' ').forEach((m) => chess.move(m));
-  const player = (color) => ({ username: names[color === 'white' ? 0 : 1], rating: 1180 + i * 13 + (color === 'white' ? 0 : 21), result: color === winner ? 'win' : 'resigned' });
-  return { url: `https://www.chess.com/game/live/${101 + i}`, rules: 'chess', time_class: i % 2 ? 'blitz' : 'rapid', end_time: Date.UTC(2026, 10, +day, 18) / 1000, pgn: chess.pgn(), white: player('white'), black: player('black') };
+  const player = (color) => ({
+    username: names[color === 'white' ? 0 : 1],
+    rating: 1180 + i * 13 + (color === 'white' ? 0 : 21),
+    result: color === winner ? 'win' : 'resigned',
+  });
+  return {
+    url: `https://www.chess.com/game/live/${101 + i}`,
+    rules: 'chess',
+    time_class: i % 2 ? 'blitz' : 'rapid',
+    end_time: Date.UTC(2026, 10, +day, 18) / 1000,
+    pgn: chess.pgn(),
+    white: player('white'),
+    black: player('black'),
+  };
 });
 
-const server = await preview({ root: fileURLToPath(new URL('..', import.meta.url)), preview: { port: 4198, strictPort: true } });
+const server = await preview({
+  root: fileURLToPath(new URL('..', import.meta.url)),
+  preview: { port: 4198, strictPort: true },
+});
 const browser = await chromium.launch({ channel: 'chrome' });
 // Each visitor has storage of their own, so the two tours below can run side by side.
 async function visitor() {
-  const context = await browser.newContext({ viewport: { width: 1240, height: 800 }, colorScheme: 'dark', serviceWorkers: 'block', reducedMotion: 'reduce' });
+  const context = await browser.newContext({
+    viewport: { width: 1240, height: 800 },
+    colorScheme: 'dark',
+    serviceWorkers: 'block',
+    reducedMotion: 'reduce',
+  });
   await context.route('https://api.chess.com/**', (route) =>
-    route.fulfill({ json: route.request().url().endsWith('/archives') ? { archives: ['x/2026/11'] } : { games: GAMES } }));
+    route.fulfill({
+      json: route.request().url().endsWith('/archives') ? { archives: ['x/2026/11'] } : { games: GAMES },
+    }),
+  );
   const page = await context.newPage();
-  await page.addInitScript(() => { Math.random = () => 0; }); // the same pictures every time
+  await page.addInitScript(() => {
+    Math.random = () => 0;
+  }); // the same pictures every time
   page.setDefaultTimeout(20000);
 
-  const open = async (hash) => { await page.goto('about:blank'); await page.goto(`http://localhost:4198/${hash}`); };
+  const open = async (hash) => {
+    await page.goto('about:blank');
+    await page.goto(`http://localhost:4198/${hash}`);
+  };
   const button = (name, exact = true) => page.getByRole('button', { name, exact }).filter({ visible: true }).first();
   const heading = (name) => page.getByRole('heading', { name }).filter({ visible: true }).first().waitFor();
   const shot = async (name, options) => {
@@ -45,7 +105,10 @@ async function visitor() {
     console.log(name);
   };
   const square = (name) => page.locator(`[data-square="${name}"]`).filter({ visible: true });
-  const play = async (from, to) => { await square(from).click(); await square(to).click(); };
+  const play = async (from, to) => {
+    await square(from).click();
+    await square(to).click();
+  };
   return { page, open, button, heading, shot, play };
 }
 
@@ -134,7 +197,10 @@ async function lessonsAndAnalysis() {
   await shot('play');
   await button('Start the game').click();
   await play('f2', 'f3');
-  await page.getByText(/The computer played|Careful with/).first().waitFor();
+  await page
+    .getByText(/The computer played|Careful with/)
+    .first()
+    .waitFor();
   if (await button('Play it anyway').isVisible()) await button('Play it anyway').click();
   await heading('Your move');
   await play('g2', 'g4');

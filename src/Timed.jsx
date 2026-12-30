@@ -8,8 +8,22 @@ import { bests, listOf, rushPuzzle, saveBest } from './puzzles.js';
 import { useTitle } from './title.js';
 
 const GAMES = {
-  rush: { name: 'Puzzle rush', seconds: 180, unit: 'solved', Round: Rush, about: 'Solve as many puzzles as you can in three minutes. They start easy and get harder. After a wrong move the next one comes. It does not change your puzzle level or today’s plan.' },
-  squares: { name: 'Find the square', seconds: 60, unit: 'found', Round: Squares, about: 'You see the name of a square. Tap it on the board, as many as you can in one minute. The letter is the column, the number is the row.' },
+  rush: {
+    name: 'Puzzle rush',
+    seconds: 180,
+    unit: 'solved',
+    Round: Rush,
+    about:
+      'Solve as many puzzles as you can in three minutes. They start easy and get harder. After a wrong move the next one comes. It does not change your puzzle level or today’s plan.',
+  },
+  squares: {
+    name: 'Find the square',
+    seconds: 60,
+    unit: 'found',
+    Round: Squares,
+    about:
+      'You see the name of a square. Tap it on the board, as many as you can in one minute. The letter is the column, the number is the row.',
+  },
 };
 
 // Games against the clock: a start page, one round, and the result.
@@ -20,7 +34,12 @@ export default function Timed({ id }) {
   const [left, setLeft] = useState(seconds);
   const [score, setScore] = useState(0);
   const [result, setResult] = useState(null); // { score, record }
-  const start = () => { setScore(0); setResult(null); setLeft(seconds); setEnd(Date.now() + seconds * 1000); };
+  const start = () => {
+    setScore(0);
+    setResult(null);
+    setLeft(seconds);
+    setEnd(Date.now() + seconds * 1000);
+  };
   useEffect(() => {
     if (!end) return;
     const t = setInterval(() => setLeft(Math.max(0, Math.ceil((end - Date.now()) / 1000))), 200);
@@ -35,7 +54,15 @@ export default function Timed({ id }) {
   if (end) {
     return (
       <main className="review lesson">
-        <LessonHead>{name} <small role="timer">{Math.floor(left / 60)}:{String(left % 60).padStart(2, '0')}</small> <small>{score} {unit}</small></LessonHead>
+        <LessonHead>
+          {name}{' '}
+          <small role="timer">
+            {Math.floor(left / 60)}:{String(left % 60).padStart(2, '0')}
+          </small>{' '}
+          <small>
+            {score} {unit}
+          </small>
+        </LessonHead>
         <Round score={score} onPoint={() => setScore((s) => s + 1)} />
       </main>
     );
@@ -43,13 +70,27 @@ export default function Timed({ id }) {
   return (
     <main className="home">
       <div className="start">
-        <p className="back"><Back /></p>
+        <p className="back">
+          <Back />
+        </p>
         <h1>{result ? `${result.score} ${unit}` : name}</h1>
-        <p className="lead">{!result ? about : result.record ? 'A new best. Well done!' : `Your best is ${best ?? 0}.`}</p>
-        {!result && best > 0 && <p>Your best: <strong>{best}</strong></p>}
+        <p className="lead">
+          {!result ? about : result.record ? 'A new best. Well done!' : `Your best is ${best ?? 0}.`}
+        </p>
+        {!result && best > 0 && (
+          <p>
+            Your best: <strong>{best}</strong>
+          </p>
+        )}
         <div className="actions">
-          <button className="primary" onClick={start}>{result ? 'Play again' : 'Start'}</button>
-          {result && <a className="button" href="#/train">Back to Train</a>}
+          <button className="primary" onClick={start}>
+            {result ? 'Play again' : 'Start'}
+          </button>
+          {result && (
+            <a className="button" href="#/train">
+              Back to Train
+            </a>
+          )}
         </div>
       </div>
     </main>
@@ -88,11 +129,17 @@ function Squares({ onPoint }) {
   }
   return (
     <>
-      <section className="boardcol"><Board id="squares" fen={EMPTY} onEdit={tap} flash={flash} /></section>
+      <section className="boardcol">
+        <Board id="squares" fen={EMPTY} onEdit={tap} flash={flash} />
+      </section>
       <section className="panel">
         <div className="card coach" aria-live="polite">
           <h2 className="target">Tap {want}</h2>
-          <p>{flash && !flash.good ? `That was ${flash.to}. Column ${want[0]}, row ${want[1]}.` : 'White’s pieces start on rows 1 and 2, Black’s on rows 7 and 8.'}</p>
+          <p>
+            {flash && !flash.good
+              ? `That was ${flash.to}. Column ${want[0]}, row ${want[1]}.`
+              : 'White’s pieces start on rows 1 and 2, Black’s on rows 7 and 8.'}
+          </p>
         </div>
       </section>
     </>

@@ -1,35 +1,130 @@
 // Plain HTML elements.
-* { box-sizing: border-box; }
-[hidden] { display: none !important; }
-:root { font: 16px/1.5 system-ui, sans-serif; background: var(--bg); color: var(--text); }
-body, h1, h2, h3, p { margin: 0; }
-h1 { font-size: clamp(1.8rem, 5vw, 2.6rem); line-height: 1.15; text-wrap: balance; }
-h2 { font-size: 1.2rem; }
-h3 { margin-top: .6rem; font-size: 1rem; }
-small { color: var(--muted); font-size: .85rem; }
-:where(a:not(.button)) { color: var(--link); }
-:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+* {
+  box-sizing: border-box;
+}
+[hidden] {
+  display: none !important;
+}
+:root {
+  font:
+    16px/1.5 system-ui,
+    sans-serif;
+  background: var(--bg);
+  color: var(--text);
+}
+body,
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+h1 {
+  font-size: clamp(1.8rem, 5vw, 2.6rem);
+  line-height: 1.15;
+  text-wrap: balance;
+}
+h2 {
+  font-size: 1.2rem;
+}
+h3 {
+  margin-top: 0.6rem;
+  font-size: 1rem;
+}
+small {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+:where(a:not(.button)) {
+  color: var(--link);
+}
+:focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: 2px;
+}
 
-button, .button {
-  --pico-background-color: var(--raised); --pico-border-color: var(--line); --pico-color: var(--text);
-  &:hover { --pico-background-color: var(--hover); --pico-border-color: var(--muted); }
+button,
+.button {
+  --pico-background-color: var(--raised);
+  --pico-border-color: var(--line);
+  --pico-color: var(--text);
+  &:hover {
+    --pico-background-color: var(--hover);
+    --pico-border-color: var(--muted);
+  }
 }
-.button { display: inline-block; }
+.button {
+  display: inline-block;
+}
 .primary {
-  &, &:hover { --pico-background-color: var(--accent); --pico-border-color: var(--accent); --pico-color: var(--on-accent); --pico-font-weight: 600; }
-  &:hover { --pico-background-color: #f3c866; }
+  &,
+  &:hover {
+    --pico-background-color: var(--accent);
+    --pico-border-color: var(--accent);
+    --pico-color: var(--on-accent);
+    --pico-font-weight: 600;
+  }
+  &:hover {
+    --pico-background-color: #f3c866;
+  }
 }
-input:not([type=checkbox], [type=radio]), select, textarea { --pico-form-element-border-color: var(--line); }
-select { width: auto; background-position: right calc(.9rem + 5px) center, right .9rem center; background-size: 6px 6px; cursor: pointer; }
-input:is([type=checkbox], [type=radio]) { flex: none; margin: 0; }
-fieldset { display: grid; gap: .4rem; width: auto; padding: .4rem .8rem .6rem; border: 1px solid var(--line); border-radius: 6px; }
-fieldset legend { padding: 0 .3rem; }
-progress { height: 10px; }
+input:not([type='checkbox'], [type='radio']),
+select,
+textarea {
+  --pico-form-element-border-color: var(--line);
+}
+select {
+  width: auto;
+  background-position:
+    right calc(0.9rem + 5px) center,
+    right 0.9rem center;
+  background-size: 6px 6px;
+  cursor: pointer;
+}
+input:is([type='checkbox'], [type='radio']) {
+  flex: none;
+  margin: 0;
+}
+fieldset {
+  display: grid;
+  gap: 0.4rem;
+  width: auto;
+  padding: 0.4rem 0.8rem 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+fieldset legend {
+  padding: 0 0.3rem;
+}
+progress {
+  height: 10px;
+}
 
 summary {
-  cursor: pointer; list-style: none;
-  &::-webkit-details-marker { display: none; }
-  &::before { content: ''; display: inline-block; width: .4em; height: .4em; margin: 0 .6em .15em .1em; border: solid; border-width: 2px 2px 0 0; transform: rotate(45deg); transition: transform .15s; }
-  details[open] > &::before { transform: rotate(135deg); }
+  cursor: pointer;
+  list-style: none;
+  &::-webkit-details-marker {
+    display: none;
+  }
+  &::before {
+    content: '';
+    display: inline-block;
+    width: 0.4em;
+    height: 0.4em;
+    margin: 0 0.6em 0.15em 0.1em;
+    border: solid;
+    border-width: 2px 2px 0 0;
+    transform: rotate(45deg);
+    transition: transform 0.15s;
+  }
+  details[open] > &::before {
+    transform: rotate(135deg);
+  }
 }
-@media (prefers-reduced-motion: reduce) { *, ::before { transition: none !important; animation: none !important; } }
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before {
+    transition: none !important;
+    animation: none !important;
+  }
+}

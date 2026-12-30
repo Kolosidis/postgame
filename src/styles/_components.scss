@@ -1,63 +1,233 @@
 // Pieces used on several pages.
 @use 'mixins' as *;
 
-.unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } // for screen readers only
-.lead, .odds, .said, .synced { color: var(--muted); }
-.lead { max-width: 55ch; }
-.said { overflow-wrap: anywhere; &:empty { display: none; } }
-.error { padding: .7rem 1rem; border-radius: 6px; background: light-dark(#fbdedb, #4a2523); }
+.unseen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+} // for screen readers only
+.lead,
+.odds,
+.said,
+.synced {
+  color: var(--muted);
+}
+.lead {
+  max-width: 55ch;
+}
+.said {
+  overflow-wrap: anywhere;
+  &:empty {
+    display: none;
+  }
+}
+.error {
+  padding: 0.7rem 1rem;
+  border-radius: 6px;
+  background: light-dark(#fbdedb, #4a2523);
+}
 
-.card { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; gap: .5rem; padding: 1rem; border-radius: 8px; background: var(--card); h2 { width: 100%; } }
-.actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-top: .4rem; }
-.type { display: flex; gap: .5rem; width: 100%; input { flex: 1; min-width: 0; } }
-.turn { display: flex; align-items: center; gap: .7rem; }
-.toggle { display: flex; align-items: start; gap: .7rem; max-width: 60ch; input { margin-top: .15rem; } }
+.card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  gap: 0.5rem;
+  padding: 1rem;
+  border-radius: 8px;
+  background: var(--card);
+  h2 {
+    width: 100%;
+  }
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.4rem;
+}
+.type {
+  display: flex;
+  gap: 0.5rem;
+  width: 100%;
+  input {
+    flex: 1;
+    min-width: 0;
+  }
+}
+.turn {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+}
+.toggle {
+  display: flex;
+  align-items: start;
+  gap: 0.7rem;
+  max-width: 60ch;
+  input {
+    margin-top: 0.15rem;
+  }
+}
 .back {
-  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
-  .button { display: inline-flex; flex: none; align-items: center; gap: .3rem; padding: .3rem .7rem; }
-  small { @include one-line; }
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  .button {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.3rem 0.7rem;
+  }
+  small {
+    @include one-line;
+  }
 }
 .tabs {
-  display: flex; gap: 1.2rem; margin-bottom: 1.2rem; border-bottom: 1px solid var(--line);
-  button { @include tab; }
-  [aria-pressed=true] { @include tab-open; }
+  display: flex;
+  gap: 1.2rem;
+  margin-bottom: 1.2rem;
+  border-bottom: 1px solid var(--line);
+  button {
+    @include tab;
+  }
+  [aria-pressed='true'] {
+    @include tab-open;
+  }
 }
 // A note, often with a button at its end.
 .learn {
-  width: 100%; padding: .5rem .8rem; border-radius: 6px; background: var(--raised); overflow-wrap: anywhere;
-  &:has(> .button) { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; }
-  .button:not(.primary) { --pico-background-color: var(--card); }
+  width: 100%;
+  padding: 0.5rem 0.8rem;
+  border-radius: 6px;
+  background: var(--raised);
+  overflow-wrap: anywhere;
+  &:has(> .button) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+  }
+  .button:not(.primary) {
+    --pico-background-color: var(--card);
+  }
 }
 .stats {
-  th { padding: .4rem 0; font-weight: 400; }
-  thead th { color: var(--muted); font-size: .9rem; }
-  b { color: var(--link); font-weight: 600; }
-  td, thead th:not(:first-child) { padding: .4rem 0 .4rem .8rem; font-variant-numeric: tabular-nums; text-align: right; }
+  th {
+    padding: 0.4rem 0;
+    font-weight: 400;
+  }
+  thead th {
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+  b {
+    color: var(--link);
+    font-weight: 600;
+  }
+  td,
+  thead th:not(:first-child) {
+    padding: 0.4rem 0 0.4rem 0.8rem;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+  }
 }
 
 // Lists of lessons: each entry is a link with a name, a line about it and a note on the right.
 .lessons {
-  @include list; margin-top: .7rem;
-  li { min-width: 0; }
-  a {
-    display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .8rem 1rem; color: inherit; text-decoration: none;
-    @include surface(6px);
-    &:hover { border-color: var(--muted); background: var(--raised); }
-    @include up-to(480px) { display: grid; gap: .2rem; }
+  @include list;
+  margin-top: 0.7rem;
+  li {
+    min-width: 0;
   }
-  .foe > * { white-space: normal; }
-  .foe span { color: var(--muted); }
-  .meta { flex: none; @include up-to(480px) { display: flex; grid-column: auto; gap: .8rem; } }
-  .openings & { grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr)); align-items: start; gap: .4rem 1rem; }
-  details { margin: .3rem 0 .3rem 1rem; a { padding: .55rem .8rem; } }
-  details ul { @include list(.3rem); margin: .2rem 0 .5rem; }
-  summary { padding: .4rem 0; color: var(--muted); &:hover { color: var(--text); } }
+  a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.8rem 1rem;
+    color: inherit;
+    text-decoration: none;
+    @include surface(6px);
+    &:hover {
+      border-color: var(--muted);
+      background: var(--raised);
+    }
+    @include up-to(480px) {
+      display: grid;
+      gap: 0.2rem;
+    }
+  }
+  .foe > * {
+    white-space: normal;
+  }
+  .foe span {
+    color: var(--muted);
+  }
+  .meta {
+    flex: none;
+    @include up-to(480px) {
+      display: flex;
+      grid-column: auto;
+      gap: 0.8rem;
+    }
+  }
+  .openings & {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr));
+    align-items: start;
+    gap: 0.4rem 1rem;
+  }
+  details {
+    margin: 0.3rem 0 0.3rem 1rem;
+    a {
+      padding: 0.55rem 0.8rem;
+    }
+  }
+  details ul {
+    @include list(0.3rem);
+    margin: 0.2rem 0 0.5rem;
+  }
+  summary {
+    padding: 0.4rem 0;
+    color: var(--muted);
+    &:hover {
+      color: var(--text);
+    }
+  }
 }
 
 // A chess term with its meaning (beginner mode).
-.term { display: inline; padding: 0; border: 0; background: none; font: inherit; text-decoration: underline dotted; text-underline-offset: 3px; &:hover { color: var(--link); } }
+.term {
+  display: inline;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+  &:hover {
+    color: var(--link);
+  }
+}
 .meaning {
-  position: fixed; inset: auto 1rem 5.5rem; width: fit-content; max-width: 34rem; margin: 0 auto; padding: .9rem 1.1rem; color: var(--text); box-shadow: 0 8px 24px #0006;
+  position: fixed;
+  inset: auto 1rem 5.5rem;
+  width: fit-content;
+  max-width: 34rem;
+  margin: 0 auto;
+  padding: 0.9rem 1.1rem;
+  color: var(--text);
+  box-shadow: 0 8px 24px #0006;
   @include surface;
-  strong { display: block; &::first-letter { text-transform: uppercase; } }
+  strong {
+    display: block;
+    &::first-letter {
+      text-transform: uppercase;
+    }
+  }
 }

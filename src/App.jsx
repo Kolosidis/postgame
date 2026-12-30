@@ -60,16 +60,20 @@ export default function App() {
       return;
     }
     if (route.pgn) {
-      if (!show(route.pgn, { side: route.side, start: route.ply, linked: true })) setBadLink('The game in that link could not be read.');
+      if (!show(route.pgn, { side: route.side, start: route.ply, linked: true }))
+        setBadLink('The game in that link could not be read.');
       return;
     }
     const kept = savedGame(route.id); // reviewed before: no need to ask the site
     if (kept && openGame(kept, route.user, route.ply, true)) return;
     setLoading(true);
     try {
-      const found = (await SITES[route.site ?? 'chesscom'].fetchGames(route.user, route.month)).find((g) => g.url.endsWith(`/${route.id}`));
+      const found = (await SITES[route.site ?? 'chesscom'].fetchGames(route.user, route.month)).find((g) =>
+        g.url.endsWith(`/${route.id}`),
+      );
       if (turn !== visit.current) return;
-      if (!found || !openGame(found, route.user, route.ply, true)) setBadLink('The game in that link could not be found.');
+      if (!found || !openGame(found, route.user, route.ply, true))
+        setBadLink('The game in that link could not be found.');
     } catch (err) {
       if (turn === visit.current) setBadLink(err.message);
     }
@@ -84,9 +88,13 @@ export default function App() {
   // Come back to the same place in the list after a review or another page.
   const scroll = useRef(0);
   const away = !!game || !!page;
-  const keepPlace = () => { if (!away) scroll.current = window.scrollY; };
+  const keepPlace = () => {
+    if (!away) scroll.current = window.scrollY;
+  };
   // The braces matter: newer browsers return a promise from scrollTo, and React would call it as a clean-up.
-  useLayoutEffect(() => { window.scrollTo(0, away ? 0 : scroll.current); }, [game, away]);
+  useLayoutEffect(() => {
+    window.scrollTo(0, away ? 0 : scroll.current);
+  }, [game, away]);
 
   // Puts a game on screen, and its address in the address bar unless it was opened from there (`linked`).
   // Returns whether the game could be read.
@@ -107,16 +115,36 @@ export default function App() {
       return false;
     }
   }
-  const openGame = (g, user, start, linked) => show(g.pgn, { side: viewFrom(g, user).side, source: g, start, route: gameRoute(user, g), linked });
+  const openGame = (g, user, start, linked) =>
+    show(g.pgn, { side: viewFrom(g, user).side, source: g, start, route: gameRoute(user, g), linked });
 
   return (
     <>
       <header className="top">
-        <a className="brand" href="#/" aria-label="Postgame, home" onClick={() => { scroll.current = 0; window.scrollTo(0, 0); }}><ChessKnight size="1.5em" /> <b>Postgame</b></a>
+        <a
+          className="brand"
+          href="#/"
+          aria-label="Postgame, home"
+          onClick={() => {
+            scroll.current = 0;
+            window.scrollTo(0, 0);
+          }}
+        >
+          <ChessKnight size="1.5em" /> <b>Postgame</b>
+        </a>
         <nav aria-label="Main">
-          <a href="#/" aria-current={page ? undefined : game ? 'true' : 'page'}>Games</a>
+          <a href="#/" aria-current={page ? undefined : game ? 'true' : 'page'}>
+            Games
+          </a>
           {Object.entries(MENU).map(([name, label]) => (
-            <a key={name} href={`#/${name}`} aria-current={page?.name !== name ? undefined : page.id ? 'true' : 'page'} onClick={keepPlace}>{label}</a>
+            <a
+              key={name}
+              href={`#/${name}`}
+              aria-current={page?.name !== name ? undefined : page.id ? 'true' : 'page'}
+              onClick={keepPlace}
+            >
+              {label}
+            </a>
           ))}
           <Settings />
         </nav>
@@ -135,9 +163,9 @@ export default function App() {
 
       <footer>
         Not affiliated with Chess.com or Lichess. Analysis runs on your device with{' '}
-        <a href="https://github.com/nmrugg/stockfish.js">Stockfish.js</a> (<a href={`${import.meta.env.BASE_URL}engine/Copying.txt`}>GPL-3.0</a>).{' '}
-        <a href="#/guide">Guide</a>. <a href="https://github.com/Kolosidis/postgame">Source code</a>.{' '}
-        <a href={REPORT}>Report a problem</a>
+        <a href="https://github.com/nmrugg/stockfish.js">Stockfish.js</a> (
+        <a href={`${import.meta.env.BASE_URL}engine/Copying.txt`}>GPL-3.0</a>). <a href="#/guide">Guide</a>.{' '}
+        <a href="https://github.com/Kolosidis/postgame">Source code</a>. <a href={REPORT}>Report a problem</a>
       </footer>
     </>
   );

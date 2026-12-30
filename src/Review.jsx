@@ -53,29 +53,55 @@ export default function Review({ chess, pgn, side, url, source, share, start = 0
   const { retry } = again;
   const own = useTrail(moves, evals, ply);
   const { trail, here, over } = own;
-  const go = (n) => { setPreview(null); again.stop(); own.close(); setPly(Math.max(0, Math.min(moves.length, n))); };
-  const undo = () => { setPreview(null); own.undo(); };
+  const go = (n) => {
+    setPreview(null);
+    again.stop();
+    own.close();
+    setPly(Math.max(0, Math.min(moves.length, n)));
+  };
+  const undo = () => {
+    setPreview(null);
+    own.undo();
+  };
   useMoveKeys(ply, moves.length, (n, key) => (trail?.length && key === 'ArrowLeft' ? undo() : go(n)));
 
   // Reviewed games feed the training pages, and so do games against the computer. Pasted games only when
   // asked: we can't tell who the player is.
   const [saved, setSaved] = useState(false);
   const record = { id, side, moves, evals, headers, route: share, ...review };
-  const keepMistakes = () => { saveMistakes({ ...record, user: '' }); setSaved(true); };
+  const keepMistakes = () => {
+    saveMistakes({ ...record, user: '' });
+    setSaved(true);
+  };
   useEffect(() => {
     if (!review) return;
-    if (url) { recordGame(record); saveGame(source); } else if (playedHere(moves, side)) keepMistakes();
+    if (url) {
+      recordGame(record);
+      saveGame(source);
+    } else if (playedHere(moves, side)) keepMistakes();
   }, [review]);
 
   const move = moves[ply - 1];
   const item = review?.items[ply - 1];
-  const notes = useMemo(() => (review && ply ? explain(moves, evals, review.items, ply - 1) : null), [review, evals, moves, ply]);
+  const notes = useMemo(
+    () => (review && ply ? explain(moves, evals, review.items, ply - 1) : null),
+    [review, evals, moves, ply],
+  );
   const clocks = useMemo(() => parseClocks(pgn, headers.TimeControl, moves), [pgn, headers, moves]);
   const lesson = useMemo(() => lessonFor(moves, side), [moves, side]);
-  const practice = useMemo(() => (review ? mistakesOf(moves, review.items, side, simple) : []), [review, moves, side, simple]);
-  const learned = useMemo(() => (review ? takeaways(moves, evals, review.items, practice) : []), [review, evals, moves, practice]);
+  const practice = useMemo(
+    () => (review ? mistakesOf(moves, review.items, side, simple) : []),
+    [review, moves, side, simple],
+  );
+  const learned = useMemo(
+    () => (review ? takeaways(moves, evals, review.items, practice) : []),
+    [review, evals, moves, practice],
+  );
   const key = !review ? null : simple ? (practice.find((i) => i >= ply) ?? -1) + 1 || null : nextKey(review.items, ply);
-  const practise = (i) => { go(i); again.ask(i); };
+  const practise = (i) => {
+    go(i);
+    again.ask(i);
+  };
   const nextPractice = (after) => {
     const i = practice.find((n) => n > after);
     return i === undefined ? null : () => practise(i);
@@ -84,8 +110,12 @@ export default function Review({ chess, pgn, side, url, source, share, start = 0
   function tryMove(uci) {
     const m = !over && legalMove(here, uci);
     if (!m) return false;
-    if (!trail?.length && m.lan === moves[ply]?.lan) go(ply + 1); // simply the next move of the game
-    else { setPreview(null); own.add(m); }
+    if (!trail?.length && m.lan === moves[ply]?.lan)
+      go(ply + 1); // simply the next move of the game
+    else {
+      setPreview(null);
+      own.add(m);
+    }
     return true;
   }
 
@@ -93,7 +123,7 @@ export default function Review({ chess, pgn, side, url, source, share, start = 0
   const orientation = (side === 'black') !== flipped ? 'black' : 'white';
   const shown = preview ?? own.last ?? move;
   const mark = preview ? null : own.last ? own.verdict?.item : item; // rating shown on the board
-  const position = retry ? retry.fen ?? again.target.before : shown ? shown.fen ?? shown.after : moves[0].before;
+  const position = retry ? (retry.fen ?? again.target.before) : shown ? (shown.fen ?? shown.after) : moves[0].before;
   const asking = retry?.status === 'ask';
   const free = !!review && !retry && !preview;
   const playable = asking ? again.target.before : free && !over ? here : null; // the position a move can be made in
@@ -112,22 +142,45 @@ export default function Review({ chess, pgn, side, url, source, share, start = 0
     <main className="review">
       <h1 className="unseen">{title}</h1>
       <section className="boardcol">
-        <p className="back"><Back to="#/">All games</Back> <small>{openingName(pgn)}</small></p>
+        <p className="back">
+          <Back to="#/">All games</Back> <small>{openingName(pgn)}</small>
+        </p>
         <Player color={top} headers={headers} review={review} />
         <div className="boardrow">
           <EvalBar score={score} orientation={orientation} />
-          <Board id="review" fen={position} orientation={orientation} playable={playable} onMove={retry ? again.attempt : tryMove}
-            arrows={arrows} flash={retry?.flash} last={retry ? null : shown} tint={mark ? COLORS[mark.cls] : undefined} badge={retry ? null : mark?.cls} />
+          <Board
+            id="review"
+            fen={position}
+            orientation={orientation}
+            playable={playable}
+            onMove={retry ? again.attempt : tryMove}
+            arrows={arrows}
+            flash={retry?.flash}
+            last={retry ? null : shown}
+            tint={mark ? COLORS[mark.cls] : undefined}
+            badge={retry ? null : mark?.cls}
+          />
         </div>
         <Player color={top === 'w' ? 'b' : 'w'} headers={headers} review={review} />
         {preview && (
-          <p className="previewing">Viewing an engine line <button onClick={() => setPreview(null)}>{trail ? 'Back to your line' : 'Back to the game'}</button></p>
+          <p className="previewing">
+            Viewing an engine line{' '}
+            <button onClick={() => setPreview(null)}>{trail ? 'Back to your line' : 'Back to the game'}</button>
+          </p>
         )}
         <nav className="controls" aria-label="Move navigation">
-          <button onClick={() => go(0)} aria-label="First position"><ChevronFirst /></button>
-          <button onClick={() => go(ply - 1)} aria-label="Previous move"><ChevronLeft /></button>
-          <button onClick={() => go(ply + 1)} aria-label="Next move"><ChevronRight /></button>
-          <button onClick={() => go(moves.length)} aria-label="Last position"><ChevronLast /></button>
+          <button onClick={() => go(0)} aria-label="First position">
+            <ChevronFirst />
+          </button>
+          <button onClick={() => go(ply - 1)} aria-label="Previous move">
+            <ChevronLeft />
+          </button>
+          <button onClick={() => go(ply + 1)} aria-label="Next move">
+            <ChevronRight />
+          </button>
+          <button onClick={() => go(moves.length)} aria-label="Last position">
+            <ChevronLast />
+          </button>
           <button onClick={() => setFlipped(!flipped)}>Flip</button>
         </nav>
       </section>
@@ -135,35 +188,116 @@ export default function Review({ chess, pgn, side, url, source, share, start = 0
       <section className="panel">
         {!review && <Analysing {...analysis} />}
         {review && retry && (
-          <Retry key={retry.i} move={again.target} retry={retry} best={again.best} onTry={again.attempt}
-            onReset={() => again.ask(retry.i)} onShow={() => go(retry.i + 1)} onNext={nextPractice(retry.i)} />
+          <Retry
+            key={retry.i}
+            move={again.target}
+            retry={retry}
+            best={again.best}
+            onTry={again.attempt}
+            onReset={() => again.ask(retry.i)}
+            onShow={() => go(retry.i + 1)}
+            onNext={nextPractice(retry.i)}
+          />
         )}
         {review && trail && (
-          <Explore fen={here} over={over} trail={trail} score={score} verdict={own.verdict} error={own.error} best={own.result?.lines[0]?.pv[0]} active={preview}
-            onMove={tryMove} onUndo={undo} onClose={() => go(ply)} onPick={setPreview} />
+          <Explore
+            fen={here}
+            over={over}
+            trail={trail}
+            score={score}
+            verdict={own.verdict}
+            error={own.error}
+            best={own.result?.lines[0]?.pv[0]}
+            active={preview}
+            onMove={tryMove}
+            onUndo={undo}
+            onClose={() => go(ply)}
+            onPick={setPreview}
+          />
         )}
         {review && !retry && !trail && (
           <div className="card coach" aria-live="polite" style={item && { '--tone': COLORS[item.cls] }}>
-            {item
-              ? <MoveNotes move={move} item={item} notes={notes} score={score} clock={clocks?.[ply - 1]} lesson={lesson?.ply === ply ? lesson : null} preview={preview} onPreview={setPreview} />
-              : <Ready moves={moves} review={review} headers={headers} clocks={clocks} side={side} practice={practice} learned={learned} lesson={lesson}
-                  saved={saved} onSave={!url && practice.length > 0 ? keepMistakes : null} onPractise={() => practise(practice[0])} go={go} />}
+            {item ? (
+              <MoveNotes
+                move={move}
+                item={item}
+                notes={notes}
+                score={score}
+                clock={clocks?.[ply - 1]}
+                lesson={lesson?.ply === ply ? lesson : null}
+                preview={preview}
+                onPreview={setPreview}
+              />
+            ) : (
+              <Ready
+                moves={moves}
+                review={review}
+                headers={headers}
+                clocks={clocks}
+                side={side}
+                practice={practice}
+                learned={learned}
+                lesson={lesson}
+                saved={saved}
+                onSave={!url && practice.length > 0 ? keepMistakes : null}
+                onPractise={() => practise(practice[0])}
+                go={go}
+              />
+            )}
             <div className="actions">
-              {!item && !evals[0].deep && <button onClick={() => { go(0); analysis.deepen(); }}>Analyse deeper</button>}
-              {key !== null && !(simple && !item) && <button className={item ? 'primary' : undefined} onClick={() => go(key)}>{item ? 'Next key moment' : 'Jump to first key moment'}</button>}
+              {!item && !evals[0].deep && (
+                <button
+                  onClick={() => {
+                    go(0);
+                    analysis.deepen();
+                  }}
+                >
+                  Analyse deeper
+                </button>
+              )}
+              {key !== null && !(simple && !item) && (
+                <button className={item ? 'primary' : undefined} onClick={() => go(key)}>
+                  {item ? 'Next key moment' : 'Jump to first key moment'}
+                </button>
+              )}
               {item && isBad(item.cls) && <button onClick={() => practise(ply - 1)}>Try it yourself</button>}
-              {item && !over && <button onClick={() => { setPreview(null); own.open(); }}>Explore from here</button>}
-              {item && (isBad(item.cls) || !over) && <a className="button" href={playRoute(isBad(item.cls) ? move.before : move.after)}>{isBad(item.cls) ? 'Replay from here against the computer' : 'Play on against the computer'}</a>}
-              {ply > 0 && practice.includes(ply - 1) && nextPractice(ply - 1) && <button onClick={nextPractice(ply - 1)}>Practise next mistake</button>}
+              {item && !over && (
+                <button
+                  onClick={() => {
+                    setPreview(null);
+                    own.open();
+                  }}
+                >
+                  Explore from here
+                </button>
+              )}
+              {item && (isBad(item.cls) || !over) && (
+                <a className="button" href={playRoute(isBad(item.cls) ? move.before : move.after)}>
+                  {isBad(item.cls) ? 'Replay from here against the computer' : 'Play on against the computer'}
+                </a>
+              )}
+              {ply > 0 && practice.includes(ply - 1) && nextPractice(ply - 1) && (
+                <button onClick={nextPractice(ply - 1)}>Practise next mistake</button>
+              )}
             </div>
           </div>
         )}
 
         {review && <Graph evals={evals} items={review.items} ply={ply} onPick={go} />}
-        <MoveList marked={simple && review ? practice : null} moves={moves} items={review?.items} ply={ply} onPick={go} />
+        <MoveList
+          marked={simple && review ? practice : null}
+          moves={moves}
+          items={review?.items}
+          ply={ply}
+          onPick={go}
+        />
         <div className="actions">
           <Share link={`${share}/${ply}`} />
-          {url && <a className="button" href={url} target="_blank" rel="noreferrer">View this game on {SITES[siteOf(url)].name}</a>}
+          {url && (
+            <a className="button" href={url} target="_blank" rel="noreferrer">
+              View this game on {SITES[siteOf(url)].name}
+            </a>
+          )}
         </div>
       </section>
     </main>
@@ -175,9 +309,13 @@ function Analysing({ error, deep, progress, again, stopDeep }) {
   if (error) {
     return (
       <>
-        <p className="error" role="alert">{error}</p>
+        <p className="error" role="alert">
+          {error}
+        </p>
         <div className="actions">
-          <button className="primary" onClick={again}>Try again</button>
+          <button className="primary" onClick={again}>
+            Try again
+          </button>
           {deep && <button onClick={stopDeep}>Use the normal analysis</button>}
         </div>
       </>
@@ -187,8 +325,15 @@ function Analysing({ error, deep, progress, again, stopDeep }) {
     <div className="card">
       <label htmlFor="progress">Analysing the game… {Math.round(progress * 100)}%</label>
       <progress id="progress" value={progress} />
-      <p className="odds">{deep ? 'A deep analysis can take a few minutes.' : 'This usually takes under a minute.'} You can step through the moves while you wait.</p>
-      {deep && <div className="actions"><button onClick={stopDeep}>Stop and use the normal analysis</button></div>}
+      <p className="odds">
+        {deep ? 'A deep analysis can take a few minutes.' : 'This usually takes under a minute.'} You can step through
+        the moves while you wait.
+      </p>
+      {deep && (
+        <div className="actions">
+          <button onClick={stopDeep}>Stop and use the normal analysis</button>
+        </div>
+      )}
     </div>
   );
 }

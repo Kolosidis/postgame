@@ -1,7 +1,17 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Chess } from 'chess.js';
-import { classify, explain, isOver, makeScore, moveLoss, parseClocks, parseInfo, reviewGame, terminalEval } from './analysis.js';
+import {
+  classify,
+  explain,
+  isOver,
+  makeScore,
+  moveLoss,
+  parseClocks,
+  parseInfo,
+  reviewGame,
+  terminalEval,
+} from './analysis.js';
 import { isBook } from './book.js';
 import { takeaways } from './patterns.js';
 
@@ -22,7 +32,11 @@ test('scores are from White’s side', () => {
 });
 
 test('parses engine output', () => {
-  assert.deepEqual(parseInfo('info depth 12 seldepth 18 multipv 2 score cp -31 nodes 5 nps 9 time 1 pv e7e5 g1f3'), { multipv: 2, cp: -31, pv: ['e7e5', 'g1f3'] });
+  assert.deepEqual(parseInfo('info depth 12 seldepth 18 multipv 2 score cp -31 nodes 5 nps 9 time 1 pv e7e5 g1f3'), {
+    multipv: 2,
+    cp: -31,
+    pv: ['e7e5', 'g1f3'],
+  });
   assert.equal(parseInfo('info depth 12 multipv 1 score mate 3 nodes 5 pv e7e5').mate, 3);
   assert.equal(parseInfo('info depth 12 multipv 1 score cp 3 upperbound nodes 5 pv e7e5'), null);
   assert.equal(parseInfo('info string hello'), null);
@@ -34,7 +48,17 @@ test('every book line is legal and is matched by position', () => {
 });
 
 test('classification thresholds', () => {
-  const base = { book: false, legalMoves: 2, isBest: false, loss: 0, winAfter: 50, secondLoss: 1, prevLoss: 0, sacrifice: false, recapture: false };
+  const base = {
+    book: false,
+    legalMoves: 2,
+    isBest: false,
+    loss: 0,
+    winAfter: 50,
+    secondLoss: 1,
+    prevLoss: 0,
+    sacrifice: false,
+    recapture: false,
+  };
   const is = (o) => classify({ ...base, ...o });
   assert.equal(is({ loss: 4 }), 'good');
   assert.equal(is({ loss: 8 }), 'inaccuracy');
@@ -102,8 +126,14 @@ test('clock: time spent, increment, rushed and time trouble', () => {
   const moves = [1, 2, 3, 4];
   const pgn = '1. e4 {[%clk 0:03:01]} e5 {[%clk 0:02:32]} 2. Nf3 {[%clk 0:03:01.5]} Nc6 {[%clk 0:00:09.9]}';
   const c = parseClocks(pgn, '180+2', moves);
-  assert.deepEqual(c.map((x) => +x.spent.toFixed(1)), [1, 30, 1.5, 144.1]);
-  assert.deepEqual(c.map((x) => x.pace), ['rushed', 'normal', 'rushed', 'trouble']);
+  assert.deepEqual(
+    c.map((x) => +x.spent.toFixed(1)),
+    [1, 30, 1.5, 144.1],
+  );
+  assert.deepEqual(
+    c.map((x) => x.pace),
+    ['rushed', 'normal', 'rushed', 'trouble'],
+  );
   assert.equal(parseClocks(pgn, '1/86400', moves), null);
   assert.equal(parseClocks('1. e4 e5', '180', moves), null);
 });
@@ -122,7 +152,10 @@ test('names pins, skewers, discovered attacks and trapped pieces', () => {
   const pin = single('4k3/8/2n5/8/8/8/8/4KB2 w - - 0 1', 'Bb5', 300, 'f1b5 e8d7', -300, 'e8d7');
   assert.ok(pin.played.includes('It pins the knight on c6 to the king.'), pin.played.join());
   const skewer = single('4q3/8/8/4k3/8/8/8/K6R w - - 0 1', 'Re1+', 500, 'h1e1 e5d5', -500, 'e5d5');
-  assert.ok(skewer.played.some((t) => t.startsWith('It skewers the king, with the queen on e8')), skewer.played.join());
+  assert.ok(
+    skewer.played.some((t) => t.startsWith('It skewers the king, with the queen on e8')),
+    skewer.played.join(),
+  );
   const open = single('4q2k/8/8/8/4N3/8/8/K3R3 w - - 0 1', 'Nc5', 500, 'e4c5 e8e1', -500, 'e8f8');
   assert.ok(open.played.includes('It uncovers an attack from the rook on e1 on the queen on e8.'), open.played.join());
   const trap = single('4k3/p7/1p6/8/8/8/5PPP/b1N1K2R w K - 0 1', 'O-O', 300, 'e1g1 a1f6', -300, 'a1f6');
@@ -137,8 +170,17 @@ test('weak moves carry a theme for the patterns page', () => {
 test('a game teaches at most three things, grouped, with a lesson', () => {
   const moves = game('e4 e5 Qh5 Nc6 Bc4 Nf6 Qxf7#').history({ verbose: true });
   const even = (i) => ev(moves[i].color, [{ cp: 0 }, moves[i].lan]);
-  const evals = [0, 1, 2, 3, 4].map(even).concat(ev('b', [{ cp: 0 }, 'g7g6']), ev('w', [{ mate: 1 }, 'h5f7']), terminalEval(game('e4 e5 Qh5 Nc6 Bc4 Nf6 Qxf7#')));
+  const evals = [0, 1, 2, 3, 4]
+    .map(even)
+    .concat(
+      ev('b', [{ cp: 0 }, 'g7g6']),
+      ev('w', [{ mate: 1 }, 'h5f7']),
+      terminalEval(game('e4 e5 Qh5 Nc6 Bc4 Nf6 Qxf7#')),
+    );
   const { items } = reviewGame(moves, evals);
-  assert.deepEqual(takeaways(moves, evals, items, [5]).map((t) => [t.theme, !!t.lesson, t.at]), [['mate', true, [5]]]);
+  assert.deepEqual(
+    takeaways(moves, evals, items, [5]).map((t) => [t.theme, !!t.lesson, t.at]),
+    [['mate', true, [5]]],
+  );
   assert.deepEqual(takeaways(moves, evals, items, []), []);
 });

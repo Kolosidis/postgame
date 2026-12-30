@@ -29,7 +29,9 @@ export default function Analysis({ text }) {
       const fen = readFen(text);
       if (fen !== fenOf(kept)) kept = { start: fen, trail: [] };
       return {};
-    } catch { return { error: 'The position in that link could not be read.' }; }
+    } catch {
+      return { error: 'The position in that link could not be read.' };
+    }
   });
   const [game, setGame] = useState(kept); // { start, trail: moves played from there }
   const [setup, setSetup] = useState(null); // the position being set up, or null
@@ -44,7 +46,12 @@ export default function Analysis({ text }) {
   const say = (san) => (simple ? moveInWords(san) : san);
   const Say = (san) => (simple ? capital(moveInWords(san)) : san);
 
-  const change = (next) => { kept = next; setPreview(null); setError(''); setGame(next); };
+  const change = (next) => {
+    kept = next;
+    setPreview(null);
+    setError('');
+    setGame(next);
+  };
   // The address follows the board, so reload and Back find the same position.
   useEffect(() => history.replaceState(history.state, '', here === START ? '#/analysis' : positionRoute(here)), [here]);
 
@@ -56,7 +63,11 @@ export default function Analysis({ text }) {
     if (!task) return;
     const ctl = new AbortController();
     evaluatePosition(new Chess(task), ctl.signal, level)
-      .then((r) => !ctl.signal.aborted && setEvals((x) => ({ ...x, [task]: { ...r, deep: level === 'deep' || !r.lines.length } })))
+      .then(
+        (r) =>
+          !ctl.signal.aborted &&
+          setEvals((x) => ({ ...x, [task]: { ...r, deep: level === 'deep' || !r.lines.length } })),
+      )
       .catch((e) => !ctl.signal.aborted && setError(e.message));
     return () => ctl.abort();
   }, [task, level]);
@@ -83,72 +94,173 @@ export default function Analysis({ text }) {
   const orientation = flipped ? 'black' : 'white';
   const flip = <button onClick={() => setFlipped(!flipped)}>Flip</button>;
 
-  if (setup) return <Setup fen={setup} onChange={setSetup} orientation={orientation} flip={flip} onCancel={() => setSetup(null)} onDone={(fen) => { change({ start: fen, trail: [] }); setSetup(null); }} />;
+  if (setup)
+    return (
+      <Setup
+        fen={setup}
+        onChange={setSetup}
+        orientation={orientation}
+        flip={flip}
+        onCancel={() => setSetup(null)}
+        onDone={(fen) => {
+          change({ start: fen, trail: [] });
+          setSetup(null);
+        }}
+      />
+    );
   return (
     <main className="review lesson">
       <Head />
       <section className="boardcol">
         <div className="boardrow">
           <EvalBar score={now?.score} orientation={orientation} />
-          <Board id="analysis" fen={preview?.fen ?? here} orientation={orientation} playable={preview || over ? null : here} onMove={onMove}
-            last={preview ?? last} tint={!preview && rating ? COLORS[rating.cls] : undefined} badge={preview ? null : rating?.cls} arrows={best && !preview ? [now.lines[0].pv[0]] : []} />
+          <Board
+            id="analysis"
+            fen={preview?.fen ?? here}
+            orientation={orientation}
+            playable={preview || over ? null : here}
+            onMove={onMove}
+            last={preview ?? last}
+            tint={!preview && rating ? COLORS[rating.cls] : undefined}
+            badge={preview ? null : rating?.cls}
+            arrows={best && !preview ? [now.lines[0].pv[0]] : []}
+          />
         </div>
-        {preview && <p className="previewing">Viewing an engine line <button onClick={() => setPreview(null)}>Back to your position</button></p>}
+        {preview && (
+          <p className="previewing">
+            Viewing an engine line <button onClick={() => setPreview(null)}>Back to your position</button>
+          </p>
+        )}
         <nav className="controls" aria-label="Board">
-          <button disabled={!last} onClick={() => change({ start, trail: trail.slice(0, -1) })}>Undo</button>
-          <button onClick={() => { setPreview(null); setSetup(withField(here, 3, '-')); }}>Set up</button>
-          <button disabled={here === START} onClick={() => change({ start: START, trail: [] })}>Reset</button>
+          <button disabled={!last} onClick={() => change({ start, trail: trail.slice(0, -1) })}>
+            Undo
+          </button>
+          <button
+            onClick={() => {
+              setPreview(null);
+              setSetup(withField(here, 3, '-'));
+            }}
+          >
+            Set up
+          </button>
+          <button disabled={here === START} onClick={() => change({ start: START, trail: [] })}>
+            Reset
+          </button>
           {flip}
         </nav>
       </section>
       <section className="panel">
-        {error && <p className="error" role="alert">{error}</p>}
+        {error && (
+          <p className="error" role="alert">
+            {error}
+          </p>
+        )}
         <div className="card coach" aria-live="polite">
-          {!now ? <h2>{error ? 'No answer yet' : 'Looking for the best move…'}</h2> : best ? (
+          {!now ? (
+            <h2>{error ? 'No answer yet' : 'Looking for the best move…'}</h2>
+          ) : best ? (
             <>
-              <h2>Best move: {say(best.san)}{!simple && <span className="score">{now.score.text}</span>}</h2>
+              <h2>
+                Best move: {say(best.san)}
+                {!simple && <span className="score">{now.score.text}</span>}
+              </h2>
               <p>{standing(now.score)}</p>
-              {best.reasons.map((t) => <Text key={t}>{t}</Text>)}
+              {best.reasons.map((t) => (
+                <Text key={t}>{t}</Text>
+              ))}
               <Line title="How it could continue" steps={best.steps} active={preview} onPick={setPreview} />
-              {second && <p className="odds">Second choice: {say(second.san)}{!simple && ` (${second.score.text})`}</p>}
+              {second && (
+                <p className="odds">
+                  Second choice: {say(second.san)}
+                  {!simple && ` (${second.score.text})`}
+                </p>
+              )}
               <div className="actions">
-                <button className="primary" onClick={() => onMove(now.lines[0].pv[0])}>Play it</button>
-                {!now.deep && <button disabled={wantsDeep} onClick={() => setDeeper(here)}>{wantsDeep ? 'Looking deeper…' : 'Look deeper'}</button>}
-                <a className="button" href={playRoute(here)}>Play this against the computer</a>
+                <button className="primary" onClick={() => onMove(now.lines[0].pv[0])}>
+                  Play it
+                </button>
+                {!now.deep && (
+                  <button disabled={wantsDeep} onClick={() => setDeeper(here)}>
+                    {wantsDeep ? 'Looking deeper…' : 'Look deeper'}
+                  </button>
+                )}
+                <a className="button" href={playRoute(here)}>
+                  Play this against the computer
+                </a>
               </div>
             </>
-          ) : <><h2>Game over</h2><p>{ending(new Chess(here))}</p></>}
+          ) : (
+            <>
+              <h2>Game over</h2>
+              <p>{ending(new Chess(here))}</p>
+            </>
+          )}
         </div>
         {last && (
           <div className="card">
-            {rating && <p><Badge cls={rating.cls} /> {Say(last.san)} {CLASSES[rating.cls].phrase}.{isBad(rating.cls) && ` Better was ${say(new Chess(last.before).move(rating.best).san)}.`}</p>}
+            {rating && (
+              <p>
+                <Badge cls={rating.cls} /> {Say(last.san)} {CLASSES[rating.cls].phrase}.
+                {isBad(rating.cls) && ` Better was ${say(new Chess(last.before).move(rating.best).san)}.`}
+              </p>
+            )}
             <p className="odds">Moves so far: {trail.map((m) => say(m.san)).join(simple ? ', ' : ' ')}</p>
           </div>
         )}
         <div className="card">
-          {best && <MoveInput fen={here} label={`Type a move for ${here.split(' ')[1] === 'w' ? 'White' : 'Black'}`} onMove={onMove} />}
+          {best && (
+            <MoveInput
+              fen={here}
+              label={`Type a move for ${here.split(' ')[1] === 'w' ? 'White' : 'Black'}`}
+              onMove={onMove}
+            />
+          )}
           <Paste key={here} fen={here} onDone={(fen) => change({ start: fen, trail: [] })} />
         </div>
-        <div className="actions"><Share link={positionRoute(here)} /></div>
-        <p className="odds">For finished games, study and practice. Using an engine while you play someone else is cheating.</p>
+        <div className="actions">
+          <Share link={positionRoute(here)} />
+        </div>
+        <p className="odds">
+          For finished games, study and practice. Using an engine while you play someone else is cheating.
+        </p>
       </section>
     </main>
   );
 }
 
-const Head = () => <div className="lessonhead"><h1>Analysis</h1></div>;
+const Head = () => (
+  <div className="lessonhead">
+    <h1>Analysis</h1>
+  </div>
+);
 
 // Shows the position as text, to copy or to replace.
 function Paste({ fen, onDone }) {
   const [problem, setProblem] = useState('');
   function submit(e) {
     e.preventDefault();
-    try { onDone(readFen(e.target.elements.fen.value)); } catch (err) { setProblem(err.message); }
+    try {
+      onDone(readFen(e.target.elements.fen.value));
+    } catch (err) {
+      setProblem(err.message);
+    }
   }
   return (
     <form className="fen" onSubmit={submit}>
       <label htmlFor="fen">Position as text (FEN)</label>
-      <div className="type"><input id="fen" name="fen" defaultValue={fen} required maxLength={120} autoComplete="off" spellCheck="false" onFocus={(e) => e.target.select()} /><button>Load</button></div>
+      <div className="type">
+        <input
+          id="fen"
+          name="fen"
+          defaultValue={fen}
+          required
+          maxLength={120}
+          autoComplete="off"
+          spellCheck="false"
+          onFocus={(e) => e.target.select()}
+        />
+        <button>Load</button>
+      </div>
       {problem && <p role="alert">{problem}</p>}
     </form>
   );
@@ -163,7 +275,11 @@ function Setup({ fen, onChange, orientation, flip, onDone, onCancel }) {
   const possible = castlingFor(fen);
   let ready = null;
   let problem = '';
-  try { ready = readFen(fen); } catch (e) { problem = e.message; }
+  try {
+    ready = readFen(fen);
+  } catch (e) {
+    problem = e.message;
+  }
   function edit(from, to) {
     if (!from) {
       const same = new Chess(fen, { skipValidation: true }).get(to);
@@ -176,20 +292,42 @@ function Setup({ fen, onChange, orientation, flip, onDone, onCancel }) {
     const without = place(fen, from, null);
     onChange(to ? place(without, to, piece) : without); // dropped beside the board: gone
   }
-  const allow = (flag, on) => onChange(withField(fen, 2, Object.keys(RIGHTS).filter((f) => (f === flag ? on : rights.includes(f))).join('') || '-'));
+  const allow = (flag, on) =>
+    onChange(
+      withField(
+        fen,
+        2,
+        Object.keys(RIGHTS)
+          .filter((f) => (f === flag ? on : rights.includes(f)))
+          .join('') || '-',
+      ),
+    );
   return (
     <main className="review lesson">
       <Head />
       <section className="boardcol">
         <Board id="setup" fen={fen} orientation={orientation} onEdit={edit} />
         <div className="brushes" role="group" aria-label="Piece to place">
-          {['w', 'b'].flatMap((c) => [...'KQRBNP'].map((t) => {
-            const Piece = pieces[c + t];
-            return <button key={c + t} aria-pressed={brush === c + t} aria-label={`${c === 'w' ? 'White' : 'Black'} ${NAME[t.toLowerCase()]}`} onClick={() => setBrush(c + t)}><Piece /></button>;
-          }))}
+          {['w', 'b'].flatMap((c) =>
+            [...'KQRBNP'].map((t) => {
+              const Piece = pieces[c + t];
+              return (
+                <button
+                  key={c + t}
+                  aria-pressed={brush === c + t}
+                  aria-label={`${c === 'w' ? 'White' : 'Black'} ${NAME[t.toLowerCase()]}`}
+                  onClick={() => setBrush(c + t)}
+                >
+                  <Piece />
+                </button>
+              );
+            }),
+          )}
         </div>
         <nav className="controls" aria-label="Board">
-          <button aria-pressed={!brush} onClick={() => setBrush('')}>Eraser</button>
+          <button aria-pressed={!brush} onClick={() => setBrush('')}>
+            Eraser
+          </button>
           <button onClick={() => onChange(EMPTY)}>Clear</button>
           <button onClick={() => onChange(START)}>Start position</button>
           {flip}
@@ -198,19 +336,33 @@ function Setup({ fen, onChange, orientation, flip, onDone, onCancel }) {
       <section className="panel">
         <div className="card">
           <h2>Set up a position</h2>
-          <p>Pick a piece below the board, then tap the squares it should stand on. Drag a piece to move it, or off the board to remove it.</p>
-          <label className="turn">Next to move
-            <select value={turn} onChange={(e) => onChange(withField(fen, 1, e.target.value))}><option value="w">White</option><option value="b">Black</option></select>
+          <p>
+            Pick a piece below the board, then tap the squares it should stand on. Drag a piece to move it, or off the
+            board to remove it.
+          </p>
+          <label className="turn">
+            Next to move
+            <select value={turn} onChange={(e) => onChange(withField(fen, 1, e.target.value))}>
+              <option value="w">White</option>
+              <option value="b">Black</option>
+            </select>
           </label>
           {possible.length > 0 && (
             <fieldset>
               <legend>Can still castle</legend>
-              {possible.map((f) => <label key={f}><input type="checkbox" checked={rights.includes(f)} onChange={(e) => allow(f, e.target.checked)} /> {RIGHTS[f]}</label>)}
+              {possible.map((f) => (
+                <label key={f}>
+                  <input type="checkbox" checked={rights.includes(f)} onChange={(e) => allow(f, e.target.checked)} />{' '}
+                  {RIGHTS[f]}
+                </label>
+              ))}
             </fieldset>
           )}
           <p role="status">{problem}</p>
           <div className="actions">
-            <button className="primary" disabled={!ready} onClick={() => onDone(ready)}>Find the best move</button>
+            <button className="primary" disabled={!ready} onClick={() => onDone(ready)}>
+              Find the best move
+            </button>
             <button onClick={onCancel}>Cancel</button>
           </div>
         </div>

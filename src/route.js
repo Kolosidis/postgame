@@ -33,7 +33,8 @@ export function parseRoute(hash) {
   }
 }
 
-export const gameRoute = (user, game) => `#/${siteOf(game.url) === 'lichess' ? 'lichess' : 'game'}/${user}/${game.month}/${game.url.split('/').pop()}`;
+export const gameRoute = (user, game) =>
+  `#/${siteOf(game.url) === 'lichess' ? 'lichess' : 'game'}/${user}/${game.month}/${game.url.split('/').pop()}`;
 export const positionRoute = (fen) => `#/analysis/${fen.replaceAll(' ', '_')}`;
 export const playRoute = (fen) => `#/play/${fen.replaceAll(' ', '_')}`;
 export const pgnRoute = (pgn, side) => `#/pgn/${encodeURIComponent(pgn)}${side === 'black' ? '/black' : ''}`;

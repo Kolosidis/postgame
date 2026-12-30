@@ -10,4 +10,6 @@
 @use 'guide';
 
 // Pico sits in a layer of its own, so the app's rules above always win over it.
-@layer pico { @include meta.load-css('pico'); }
+@layer pico {
+  @include meta.load-css('pico');
+}

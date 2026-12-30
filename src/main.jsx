@@ -6,6 +6,12 @@ import { applySettings } from './settings.js';
 import './styles/index.scss';
 
 applySettings();
-createRoot(document.getElementById('root')).render(<StrictMode><Crash><App /></Crash></StrictMode>);
+createRoot(document.getElementById('root')).render(
+  <StrictMode>
+    <Crash>
+      <App />
+    </Crash>
+  </StrictMode>,
+);
 
 if (import.meta.env.PROD && 'serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});

@@ -6,10 +6,15 @@ async function get(url, signal) {
     res = await fetch(url, { signal, cache: 'no-cache' });
   } catch (e) {
     if (e.name === 'AbortError') throw e;
-    throw new Error('Could not reach Chess.com. Check your connection and try again, or paste the game’s PGN below.', { cause: e });
+    throw new Error('Could not reach Chess.com. Check your connection and try again, or paste the game’s PGN below.', {
+      cause: e,
+    });
   }
   if (res.status === 404) throw new Error('Chess.com has no player with that username. Check the spelling.');
-  if (!res.ok) throw new Error(`Chess.com is not answering right now (error ${res.status}). Try again in a minute, or paste the game’s PGN below.`);
+  if (!res.ok)
+    throw new Error(
+      `Chess.com is not answering right now (error ${res.status}). Try again in a minute, or paste the game’s PGN below.`,
+    );
   return res.json();
 }
 
@@ -22,7 +27,10 @@ export async function fetchMonths(user, signal) {
 // Standard chess only: chess.js cannot replay Chess960 castling or variants.
 export async function fetchGames(user, month, signal) {
   const { games } = await get(`${API}${encodeURIComponent(user.toLowerCase())}/games/${month}`, signal);
-  return games.filter((g) => g.rules === 'chess' && g.pgn).reverse().map((g) => ({ ...g, month }));
+  return games
+    .filter((g) => g.rules === 'chess' && g.pgn)
+    .reverse()
+    .map((g) => ({ ...g, month }));
 }
 
 export function viewFrom(game, user) {
@@ -33,5 +41,7 @@ export function viewFrom(game, user) {
 
 // From the link Chess.com puts in its PGNs, or the name Lichess puts there.
 export const openingName = (pgn) =>
-  (/\[ECOUrl ".*\/openings\/([^"]+)"/.exec(pgn)?.[1] ?? '').replace(/(-with)?-?(\d|\.\.\.).*$/, '').replaceAll('-', ' ')
-  || (/\[Opening "([^"?]+)"/.exec(pgn)?.[1] ?? '');
+  (/\[ECOUrl ".*\/openings\/([^"]+)"/.exec(pgn)?.[1] ?? '')
+    .replace(/(-with)?-?(\d|\.\.\.).*$/, '')
+    .replaceAll('-', ' ') ||
+  (/\[Opening "([^"?]+)"/.exec(pgn)?.[1] ?? '');

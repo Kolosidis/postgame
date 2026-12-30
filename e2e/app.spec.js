@@ -4,19 +4,33 @@ import { expect, test } from '@playwright/test';
 
 const PGN = '[White "Ann"]\n[Black "Bob"]\n[Result "1-0"]\n\n1. e4 e5 2. Nf3 Nc6 1-0';
 const URL = 'https://www.chess.com/game/live/111';
-const GAME = { url: URL, rules: 'chess', time_class: 'blitz', end_time: 1.7e9, pgn: PGN, white: { username: 'Ann', rating: 1500, result: 'win' }, black: { username: 'Bob', rating: 1500, result: 'resigned' } };
+const GAME = {
+  url: URL,
+  rules: 'chess',
+  time_class: 'blitz',
+  end_time: 1.7e9,
+  pgn: PGN,
+  white: { username: 'Ann', rating: 1500, result: 'win' },
+  black: { username: 'Bob', rating: 1500, result: 'resigned' },
+};
 const REPEATED = `#/pgn/${encodeURIComponent('1. Nf3 Nf6 2. Ng1 Ng8 3. Nf3 Nf6 4. Ng1 Ng8 1/2-1/2')}`;
 
 // Chess.com is never contacted: every player has this one game.
-test.beforeEach(({ context }) => context.route('https://api.chess.com/**', (route) =>
-  route.fulfill({ json: route.request().url().endsWith('/archives') ? { archives: ['x/2024/01'] } : { games: [GAME] } })));
+test.beforeEach(({ context }) =>
+  context.route('https://api.chess.com/**', (route) =>
+    route.fulfill({
+      json: route.request().url().endsWith('/archives') ? { archives: ['x/2024/01'] } : { games: [GAME] },
+    }),
+  ),
+);
 
 // What an earlier version left in localStorage, before the page first opens.
-const remember = (page, items) => page.addInitScript((all) => {
-  if (sessionStorage.filled) return;
-  sessionStorage.filled = 1;
-  for (const [k, v] of Object.entries(all)) localStorage.setItem(k, v);
-}, items);
+const remember = (page, items) =>
+  page.addInitScript((all) => {
+    if (sessionStorage.filled) return;
+    sessionStorage.filled = 1;
+    for (const [k, v] of Object.entries(all)) localStorage.setItem(k, v);
+  }, items);
 // The home page keeps its own board, hidden, while another page is open.
 const square = (page, name) => page.locator(`[data-square="${name}"]`).filter({ visible: true });
 const reviewed = (page) => expect(page.getByText('Your review is ready')).toBeVisible({ timeout: 35000 });
@@ -99,7 +113,14 @@ test.describe('offline', () => {
     await page.goto('/');
     await page.evaluate(() => navigator.serviceWorker.ready);
     await context.setOffline(true);
-    expect(await page.evaluate(() => fetch('./preview.png').then(() => 'online', () => 'offline'))).toBe('offline');
+    expect(
+      await page.evaluate(() =>
+        fetch('./preview.png').then(
+          () => 'online',
+          () => 'offline',
+        ),
+      ),
+    ).toBe('offline');
     await page.reload();
     await expect(page.getByRole('heading', { name: 'Review your chess games for free' })).toBeVisible();
     // Pages that load on demand are saved too.
@@ -174,7 +195,10 @@ test('the first page turns on beginner mode, and the review says what to learn',
 test('squares a piece can go to are marked for a tap and during a drag', async ({ page }) => {
   await page.goto('/#/analysis/4k3/8/8/3p4/8/2N5/8/4K3_w_-_-_0_1');
   await expect(page.getByRole('heading', { name: 'Analysis' })).toBeVisible();
-  const over = async (name) => { const b = await square(page, name).boundingBox(); await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2, { steps: 5 }); };
+  const over = async (name) => {
+    const b = await square(page, name).boundingBox();
+    await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2, { steps: 5 });
+  };
   const marked = page.locator('[data-square] div[style*="radial-gradient"]').filter({ visible: true });
   await square(page, 'c3').click();
   await expect(marked).toHaveCount(8);
@@ -207,7 +231,9 @@ test('a game against the computer survives a reload and can be reviewed', async 
 
 test('puzzles and the safe-move drill count towards the daily plan', async ({ page }) => {
   // Without chance, the first puzzle is the one closest to the starting level.
-  await page.addInitScript(() => { Math.random = () => 0; });
+  await page.addInitScript(() => {
+    Math.random = () => 0;
+  });
   const all = Object.values(JSON.parse(readFileSync('src/puzzles.json'))).flat();
   const [, , , line] = all.sort((a, b) => Math.abs(a[1] - 700) - Math.abs(b[1] - 700))[0];
   await page.goto('/#/train');
@@ -243,15 +269,21 @@ test('puzzles and the safe-move drill count towards the daily plan', async ({ pa
 test('the last part of the plan ends it', async ({ page }) => {
   await page.goto('/#/train/safe');
   await expect(page.getByRole('button', { name: 'It is safe' })).toBeVisible();
-  await page.evaluate(() => new Promise((done) => {
-    const now = new Date();
-    const day = Math.floor((now - now.getTimezoneOffset() * 60000) / 86400000);
-    indexedDB.open('postgame', 1).onsuccess = (e) => {
-      const tx = e.target.result.transaction('kept', 'readwrite');
-      tx.objectStore('kept').put(JSON.stringify({ day, puzzles: 5, safe: 4, endgame: 1, streak: 2, last: day - 1 }), 'plan');
-      tx.oncomplete = done;
-    };
-  }));
+  await page.evaluate(
+    () =>
+      new Promise((done) => {
+        const now = new Date();
+        const day = Math.floor((now - now.getTimezoneOffset() * 60000) / 86400000);
+        indexedDB.open('postgame', 1).onsuccess = (e) => {
+          const tx = e.target.result.transaction('kept', 'readwrite');
+          tx.objectStore('kept').put(
+            JSON.stringify({ day, puzzles: 5, safe: 4, endgame: 1, streak: 2, last: day - 1 }),
+            'plan',
+          );
+          tx.oncomplete = done;
+        };
+      }),
+  );
   await page.reload();
   await page.getByRole('button', { name: 'It is safe' }).click();
   await expect(page.getByText('Today’s plan is done. Well played! 3 days in a row.')).toBeVisible();
@@ -270,10 +302,21 @@ test('a complete beginner can learn how the pieces move', async ({ page }) => {
 });
 
 test('Lichess games can be found, reviewed and reopened', async ({ page, context }) => {
-  const line = { id: 'abcd1234', variant: 'standard', speed: 'rapid', lastMoveAt: 1.7e12, winner: 'white', moves: 'e4 e5 Nf3 Nc6', pgn: PGN.replace('[Result', '[Opening "King\'s Knight Opening"]\n[Result'),
-    players: { white: { user: { name: 'Ann' }, rating: 1500 }, black: { user: { name: 'Bob' }, rating: 1500 } } };
-  await context.route('https://lichess.org/api/**', (route) => route.request().url().includes('/api/user/')
-    ? route.fulfill({ json: { createdAt: 1.7e12, seenAt: 1.7e12, count: { all: 1 } } }) : route.fulfill({ body: JSON.stringify(line) }));
+  const line = {
+    id: 'abcd1234',
+    variant: 'standard',
+    speed: 'rapid',
+    lastMoveAt: 1.7e12,
+    winner: 'white',
+    moves: 'e4 e5 Nf3 Nc6',
+    pgn: PGN.replace('[Result', '[Opening "King\'s Knight Opening"]\n[Result'),
+    players: { white: { user: { name: 'Ann' }, rating: 1500 }, black: { user: { name: 'Bob' }, rating: 1500 } },
+  };
+  await context.route('https://lichess.org/api/**', (route) =>
+    route.request().url().includes('/api/user/')
+      ? route.fulfill({ json: { createdAt: 1.7e12, seenAt: 1.7e12, count: { all: 1 } } })
+      : route.fulfill({ body: JSON.stringify(line) }),
+  );
   await page.goto('/');
   await page.getByLabel('Chess site').selectOption('lichess');
   await page.getByLabel('Lichess username').fill('Ann');
@@ -288,16 +331,24 @@ test('Lichess games can be found, reviewed and reopened', async ({ page, context
 });
 
 test('the coach warns, and mistakes against the computer are kept for practice', async ({ page }) => {
-  await page.addInitScript(() => { Math.random = () => 0; }); // the computer picks its best move
+  await page.addInitScript(() => {
+    Math.random = () => 0;
+  }); // the computer picks its best move
   await page.goto('/#/play');
   await expect(page.getByRole('button', { name: 'Start the game' })).toBeVisible();
-  await page.evaluate(() => new Promise((done) => {
-    indexedDB.open('postgame', 1).onsuccess = (e) => {
-      const tx = e.target.result.transaction('kept', 'readwrite');
-      tx.objectStore('kept').put(JSON.stringify({ level: 'new', side: 'white', moves: ['f2f3', 'e7e5'], resigned: false, coach: true }), 'play');
-      tx.oncomplete = done;
-    };
-  }));
+  await page.evaluate(
+    () =>
+      new Promise((done) => {
+        indexedDB.open('postgame', 1).onsuccess = (e) => {
+          const tx = e.target.result.transaction('kept', 'readwrite');
+          tx.objectStore('kept').put(
+            JSON.stringify({ level: 'new', side: 'white', moves: ['f2f3', 'e7e5'], resigned: false, coach: true }),
+            'play',
+          );
+          tx.oncomplete = done;
+        };
+      }),
+  );
   await page.reload();
   const blunder = async () => {
     await expect(page.getByRole('heading', { name: 'Your move' })).toBeVisible();
@@ -325,12 +376,21 @@ test('the guide opens in the app, with working links and pictures', async ({ pag
   await expect(page.getByRole('heading', { name: 'Postgame user guide' })).toBeVisible();
   await expect(page.locator('#settings')).toBeHidden();
   const broken = await page.evaluate(async () => [
-    ...[...document.querySelectorAll('.guide a[href^="#"]')].filter((a) => !document.getElementById(`g-${a.hash.split('/')[2]}`)).map((a) => a.hash),
-    ...(await Promise.all([...document.querySelectorAll('.guide img')].map(async (i) => ((await fetch(i.src)).headers.get('content-type') === 'image/png' && i.width ? '' : i.src)))).filter(Boolean),
+    ...[...document.querySelectorAll('.guide a[href^="#"]')]
+      .filter((a) => !document.getElementById(`g-${a.hash.split('/')[2]}`))
+      .map((a) => a.hash),
+    ...(
+      await Promise.all(
+        [...document.querySelectorAll('.guide img')].map(async (i) =>
+          (await fetch(i.src)).headers.get('content-type') === 'image/png' && i.width ? '' : i.src,
+        ),
+      )
+    ).filter(Boolean),
   ]);
   expect(broken).toEqual([]);
   const link = page.locator('.guide ol').first().getByRole('link', { name: 'Playing the computer' });
-  for (let i = 0; i < 2; i++) { // the second time the address stays the same
+  for (let i = 0; i < 2; i++) {
+    // the second time the address stays the same
     await link.click();
     await expect(page.getByRole('heading', { name: 'Playing the computer' })).toBeInViewport();
   }
@@ -339,15 +399,28 @@ test('the guide opens in the app, with working links and pictures', async ({ pag
 test('after three of your own mistakes the plan moves on', async ({ page }) => {
   await page.goto('/#/train');
   await expect(page.getByRole('heading', { name: 'Train', exact: true })).toBeVisible();
-  await page.evaluate(() => new Promise((done) => {
-    const card = { user: '', loss: 20, theme: 'plan', idea: 'fork', route: '#/game/ann/2024/01/1/1', best: { san: 'e4', reasons: ['It claims space.'] }, streak: 0, due: 0,
-      move: { before: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1', color: 'w', san: 'a3' }, before: { score: { win: 52 }, lines: [{ pv: ['e2e4'] }] } };
-    indexedDB.open('postgame', 1).onsuccess = (e) => {
-      const tx = e.target.result.transaction('kept', 'readwrite');
-      tx.objectStore('kept').put(JSON.stringify({ a: card, b: card, c: card, d: card }), 'cards');
-      tx.oncomplete = done;
-    };
-  }));
+  await page.evaluate(
+    () =>
+      new Promise((done) => {
+        const card = {
+          user: '',
+          loss: 20,
+          theme: 'plan',
+          idea: 'fork',
+          route: '#/game/ann/2024/01/1/1',
+          best: { san: 'e4', reasons: ['It claims space.'] },
+          streak: 0,
+          due: 0,
+          move: { before: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1', color: 'w', san: 'a3' },
+          before: { score: { win: 52 }, lines: [{ pv: ['e2e4'] }] },
+        };
+        indexedDB.open('postgame', 1).onsuccess = (e) => {
+          const tx = e.target.result.transaction('kept', 'readwrite');
+          tx.objectStore('kept').put(JSON.stringify({ a: card, b: card, c: card, d: card }), 'cards');
+          tx.oncomplete = done;
+        };
+      }),
+  );
   await page.reload();
   await page.getByRole('link', { name: 'Your own mistakes: start' }).click();
   for (let i = 0; i < 3; i++) {
@@ -407,17 +480,32 @@ test('other pieces can be chosen, and a right move lights up', async ({ page }) 
   const picture = page.locator('main:not([hidden]) .board img.piece').first();
   await expect.poll(() => picture.evaluate((i) => i.complete && i.naturalWidth > 0)).toBe(true);
   await page.goto('/#/train/safe');
-  await page.evaluate(() => { const old = Element.prototype.animate; Element.prototype.animate = function (...a) { if (this.dataset?.square) window.lit = a[0][0].boxShadow; return old.apply(this, a); }; });
+  await page.evaluate(() => {
+    const old = Element.prototype.animate;
+    Element.prototype.animate = function (...a) {
+      if (this.dataset?.square) window.lit = a[0][0].boxShadow;
+      return old.apply(this, a);
+    };
+  });
   await page.getByRole('button', { name: 'It is safe' }).click();
   expect(await page.evaluate(() => window.lit)).toMatch(/#3fae5a|#d9483b/);
 });
 
 test('puzzle rush counts a solved puzzle and moves on after a wrong move', async ({ page }) => {
-  await page.addInitScript(() => { Math.random = () => 0; }); // always the puzzle closest to the level
+  await page.addInitScript(() => {
+    Math.random = () => 0;
+  }); // always the puzzle closest to the level
   const all = Object.values(JSON.parse(readFileSync('src/puzzles.json'))).flat();
-  const closest = (level, ...used) => all.filter((p) => !used.includes(p[0])).sort((a, b) => Math.abs(a[1] - level) - Math.abs(b[1] - level))[0];
-  const type = async (san) => { await page.getByLabel('Type a move').fill(san); await page.keyboard.press('Enter'); };
-  const open = (p) => { const chess = new Chess(p[2]); return p[3].split(' ').map((u) => chess.move(u)); };
+  const closest = (level, ...used) =>
+    all.filter((p) => !used.includes(p[0])).sort((a, b) => Math.abs(a[1] - level) - Math.abs(b[1] - level))[0];
+  const type = async (san) => {
+    await page.getByLabel('Type a move').fill(san);
+    await page.keyboard.press('Enter');
+  };
+  const open = (p) => {
+    const chess = new Chess(p[2]);
+    return p[3].split(' ').map((u) => chess.move(u));
+  };
   await page.goto('/#/train/rush');
   await page.getByRole('button', { name: 'Start' }).click();
   const first = closest(600);
@@ -432,7 +520,9 @@ test('puzzle rush counts a solved puzzle and moves on after a wrong move', async
   const count = (fen) => fen.split(' ')[0].replace(/[^a-z]/gi, '').length;
   await expect(page.getByText(`Level ${second[1]}`)).toBeVisible();
   await expect(shown).toHaveCount(count(before.after));
-  await type(new Chess(before.after).moves({ verbose: true }).find((m) => m.san !== best.san && !m.san.includes('#')).san);
+  await type(
+    new Chess(before.after).moves({ verbose: true }).find((m) => m.san !== best.san && !m.san.includes('#')).san,
+  );
   const [third] = open(closest(625, first[0], second[0]));
   await expect(shown).toHaveCount(count(third.after));
   await expect(page.getByText('1 solved')).toBeVisible();

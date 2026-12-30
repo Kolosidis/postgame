@@ -21,13 +21,22 @@ export const TOPICS = {
 const LEVEL = '_level'; // no puzzle has this id
 const [LOW, HIGH, STEP] = [600, 1700, 25];
 // { puzzle id: 0 when solved at the first try, else the day it was missed }, and the player's level.
-const read = (key = 'puzzles') => { try { return JSON.parse(storage.getItem(key)) ?? {}; } catch { return {}; } };
+const read = (key = 'puzzles') => {
+  try {
+    return JSON.parse(storage.getItem(key)) ?? {};
+  } catch {
+    return {};
+  }
+};
 // The level at the end of each day with puzzles, oldest first: [day, level].
 export const levels = () => Object.entries(read('levels')).map(([day, level]) => [+day, level]);
 
 // Puzzles are [id, rating, position, moves]. `all` is puzzles.json.
 export const listOf = (all, topic) => (topic === 'mix' ? Object.values(all).flat() : all[topic]);
-export const solvedOf = (list) => { const seen = read(); return list.filter(([id]) => seen[id] === 0).length; };
+export const solvedOf = (list) => {
+  const seen = read();
+  return list.filter(([id]) => seen[id] === 0).length;
+};
 
 // One missed on an earlier day comes back first. Otherwise a new one near the player's level.
 export function nextPuzzle(list, random = Math.random) {
@@ -35,7 +44,11 @@ export function nextPuzzle(list, random = Math.random) {
   const again = list.find(([id]) => seen[id] && seen[id] < today());
   if (again) return again;
   const level = seen[LEVEL] ?? LOW + 100;
-  return near(list.filter(([id]) => seen[id] === undefined), level, random);
+  return near(
+    list.filter(([id]) => seen[id] === undefined),
+    level,
+    random,
+  );
 }
 function near(list, level, random) {
   const best = list.toSorted((a, b) => Math.abs(a[1] - level) - Math.abs(b[1] - level)).slice(0, 8);
@@ -43,7 +56,12 @@ function near(list, level, random) {
 }
 
 // Puzzle rush: easy at first, harder with every solved one. `used` holds the ids already shown.
-export const rushPuzzle = (list, solved, used, random = Math.random) => near(list.filter(([id]) => !used.has(id)), LOW + solved * STEP, random);
+export const rushPuzzle = (list, solved, used, random = Math.random) =>
+  near(
+    list.filter(([id]) => !used.has(id)),
+    LOW + solved * STEP,
+    random,
+  );
 
 // Best results of the timed games: { rush, squares }. Returns whether this one is a new best.
 export const bests = () => read('best');
@@ -55,7 +73,10 @@ export function saveBest(game, score) {
 
 // The topic behind most of the player's saved mistakes, once there are two of a kind.
 export function weakSpot() {
-  const topics = own().filter((c) => !c.learned).map((c) => c.idea ?? THEMES[c.theme]?.lesson).filter((id) => TOPICS[id]);
+  const topics = own()
+    .filter((c) => !c.learned)
+    .map((c) => c.idea ?? THEMES[c.theme]?.lesson)
+    .filter((id) => TOPICS[id]);
   const [top] = Object.entries(Object.groupBy(topics, (id) => id)).sort((a, b) => b[1].length - a[1].length);
   return top?.[1].length > 1 ? top[0] : null;
 }
@@ -65,7 +86,17 @@ export function answerPuzzle(id, right) {
   const seen = read();
   const level = Math.max(LOW, Math.min(HIGH, (seen[LEVEL] ?? LOW + 100) + (right ? STEP : -STEP)));
   save('puzzles', JSON.stringify({ ...seen, [id]: right ? 0 : today(), [LEVEL]: level }));
-  save('levels', JSON.stringify(Object.fromEntries([...levels().filter(([day]) => day !== today()).slice(-364), [today(), level]])));
+  save(
+    'levels',
+    JSON.stringify(
+      Object.fromEntries([
+        ...levels()
+          .filter(([day]) => day !== today())
+          .slice(-364),
+        [today(), level],
+      ]),
+    ),
+  );
   tick('puzzles', right);
 }
 

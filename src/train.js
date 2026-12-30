@@ -11,7 +11,11 @@ const MAX_GAMES = 500;
 const SERIOUS = ['mistake', 'miss', 'blunder'];
 
 const read = (key) => {
-  try { return JSON.parse(storage.getItem(key)) ?? {}; } catch { return {}; }
+  try {
+    return JSON.parse(storage.getItem(key)) ?? {};
+  } catch {
+    return {};
+  }
 };
 const write = (key, value) => save(key, JSON.stringify(value));
 // Makes room in an object: the entries worth least go first, and of those the oldest (they are stored
@@ -30,9 +34,13 @@ const isMine = (user) => !user || user === me(); // positions from pasted games 
 // Saves up to three costly mistakes of `side` from a finished review. Returns how many were new.
 export function saveMistakes({ id, user, side, moves, evals, items, route }) {
   const cards = read('cards');
-  const room = 3 - Object.entries(cards).filter(([k, c]) => k.startsWith(`${id}#`) && c.user === user && c.move.color === side[0]).length;
+  const room =
+    3 -
+    Object.entries(cards).filter(([k, c]) => k.startsWith(`${id}#`) && c.user === user && c.move.color === side[0])
+      .length;
   if (room <= 0) return 0; // already saved: explaining every mistake again would be slow
-  const worst = items.map((x, i) => ({ ...x, i }))
+  const worst = items
+    .map((x, i) => ({ ...x, i }))
     .filter((x) => SERIOUS.includes(x.cls) && moves[x.i].color === side[0] && !cards[`${id}#${x.i}`])
     .map((x) => ({ ...x, ...explain(moves, evals, items, x.i) }))
     // Mistakes with a clear idea behind them teach more than quiet slips.
@@ -41,11 +49,23 @@ export function saveMistakes({ id, user, side, moves, evals, items, route }) {
   for (const { i, loss, best, theme, idea } of worst) {
     const { score, lines } = evals[i];
     cards[`${id}#${i}`] = {
-      user, loss, theme, idea, route: `${route}/${i + 1}`, best: { san: best.san, reasons: best.reasons },
-      move: { before: moves[i].before, color: moves[i].color, san: moves[i].san }, before: { score, lines: [{ pv: lines[0].pv }] }, streak: 0, due: 0,
+      user,
+      loss,
+      theme,
+      idea,
+      route: `${route}/${i + 1}`,
+      best: { san: best.san, reasons: best.reasons },
+      move: { before: moves[i].before, color: moves[i].color, san: moves[i].san },
+      before: { score, lines: [{ pv: lines[0].pv }] },
+      streak: 0,
+      due: 0,
     };
   }
-  if (worst.length) write('cards', trim(cards, MAX_CARDS, (c) => (!isMine(c.user) ? 0 : c.learned ? 1 : 2)));
+  if (worst.length)
+    write(
+      'cards',
+      trim(cards, MAX_CARDS, (c) => (!isMine(c.user) ? 0 : c.learned ? 1 : 2)),
+    );
   return worst.length;
 }
 
@@ -57,21 +77,40 @@ export function recordGame({ id, side, moves, evals, items, accuracy, headers, r
   if (read('log')[id]?.user === me() && user !== me()) return;
   const count = (...cls) => items.filter((x, i) => moves[i].color === side[0] && cls.includes(x.cls)).length;
   const won = { '1-0': 'white', '0-1': 'black' }[headers.Result];
-  write('log', trim({
-    ...read('log'),
-    [id]: {
-      user, side, route, accuracy: accuracy[side[0]], serious: count(...SERIOUS), foe: headers[side === 'white' ? 'Black' : 'White'],
-      result: !won ? 'Drew' : won === side ? 'Won' : 'Lost', date: `${headers.UTCDate ?? headers.Date ?? ''} ${headers.UTCTime ?? ''}`,
-    },
-  }, MAX_GAMES, (g) => (isMine(g.user) ? 1 : 0)));
+  write(
+    'log',
+    trim(
+      {
+        ...read('log'),
+        [id]: {
+          user,
+          side,
+          route,
+          accuracy: accuracy[side[0]],
+          serious: count(...SERIOUS),
+          foe: headers[side === 'white' ? 'Black' : 'White'],
+          result: !won ? 'Drew' : won === side ? 'Won' : 'Lost',
+          date: `${headers.UTCDate ?? headers.Date ?? ''} ${headers.UTCTime ?? ''}`,
+        },
+      },
+      MAX_GAMES,
+      (g) => (isMine(g.user) ? 1 : 0),
+    ),
+  );
 }
 
 // The current player's reviewed games, oldest first.
-export const gameLog = () => Object.values(read('log')).filter((g) => g.user === me() && g.accuracy != null).sort((a, b) => a.date.localeCompare(b.date));
+export const gameLog = () =>
+  Object.values(read('log'))
+    .filter((g) => g.user === me() && g.accuracy != null)
+    .sort((a, b) => a.date.localeCompare(b.date));
 
 // The last seven days and the seven before, by the date of each game: { games, accuracy, serious }, or null.
 export function weeks(now = today()) {
-  const log = gameLog().map((g) => ({ ...g, ago: Math.max(0, now - Date.parse(g.date.split(' ')[0].replaceAll('.', '-')) / 86400000) }));
+  const log = gameLog().map((g) => ({
+    ...g,
+    ago: Math.max(0, now - Date.parse(g.date.split(' ')[0].replaceAll('.', '-')) / 86400000),
+  }));
   return [0, 1].map((week) => {
     const list = log.filter((g) => Math.floor(g.ago / 7) === week);
     const mean = (key) => list.reduce((t, g) => t + g[key], 0) / list.length;
@@ -79,14 +118,24 @@ export function weeks(now = today()) {
   });
 }
 
-export const own = () => Object.entries(read('cards')).map(([id, c]) => ({ id, ...c })).filter((c) => isMine(c.user));
+export const own = () =>
+  Object.entries(read('cards'))
+    .map(([id, c]) => ({ id, ...c }))
+    .filter((c) => isMine(c.user));
 
 // Positions to practise now: ones seen before come first, then the most costly.
-export const dueCards = () => own().filter((c) => !c.learned && c.due <= today()).sort((a, b) => !!b.due - !!a.due || b.loss - a.loss);
+export const dueCards = () =>
+  own()
+    .filter((c) => !c.learned && c.due <= today())
+    .sort((a, b) => !!b.due - !!a.due || b.loss - a.loss);
 export function cardStats() {
   const all = own();
   const waiting = all.filter((c) => !c.learned);
-  return { total: all.length, learned: all.length - waiting.length, next: waiting.length ? Math.max(0, Math.min(...waiting.map((c) => c.due)) - today()) : null };
+  return {
+    total: all.length,
+    learned: all.length - waiting.length,
+    next: waiting.length ? Math.max(0, Math.min(...waiting.map((c) => c.due)) - today()) : null,
+  };
 }
 
 // Solved at the first try: it comes back later each time, then counts as learned. Missed: back tomorrow.
@@ -115,11 +164,25 @@ const GOALS = { mistakes: 3, puzzles: 5, safe: 5, endgame: 1 };
 // What to do today, about ten minutes. Own mistakes appear only when there are any.
 export function todaysPlan() {
   const p = read('plan');
-  const done = (kind) => (p.day === today() ? p[kind] ?? 0 : 0);
+  const done = (kind) => (p.day === today() ? (p[kind] ?? 0) : 0);
   const goals = { ...GOALS, mistakes: Math.min(GOALS.mistakes, done('mistakes') + dueCards().length) };
-  const steps = Object.entries(goals).filter(([, goal]) => goal).map(([kind, goal]) => ({ kind, goal, done: Math.min(goal, done(kind)), extra: done(kind) > goal, count: done(kind), right: p[`${kind}Right`] }));
+  const steps = Object.entries(goals)
+    .filter(([, goal]) => goal)
+    .map(([kind, goal]) => ({
+      kind,
+      goal,
+      done: Math.min(goal, done(kind)),
+      extra: done(kind) > goal,
+      count: done(kind),
+      right: p[`${kind}Right`],
+    }));
   // `extra`: the player went on after reaching the goal. One missed day is forgiven.
-  return { steps, next: steps.find((s) => s.done < s.goal), streak: today() - p.last <= 2 ? p.streak : 0, endgame: endgameOf(today()) };
+  return {
+    steps,
+    next: steps.find((s) => s.done < s.goal),
+    streak: today() - p.last <= 2 ? p.streak : 0,
+    endgame: endgameOf(today()),
+  };
 }
 // One that is new to the player if there is any, else a different one each day.
 function endgameOf(day) {
@@ -132,7 +195,11 @@ export function tick(kind, right) {
   const old = read('plan');
   const kept = { streak: old.streak ?? 0, ...(old.last !== undefined && { last: old.last }) };
   const p = old.day === today() ? old : { day: today(), ...kept };
-  write('plan', { ...p, [kind]: (p[kind] ?? 0) + 1, ...(right !== undefined && { [`${kind}Right`]: (p[`${kind}Right`] ?? 0) + right }) });
+  write('plan', {
+    ...p,
+    [kind]: (p[kind] ?? 0) + 1,
+    ...(right !== undefined && { [`${kind}Right`]: (p[`${kind}Right`] ?? 0) + right }),
+  });
   if (p.last === today() || todaysPlan().next) return;
   write('plan', { ...read('plan'), streak: today() - p.last <= 2 ? p.streak + 1 : 1, last: today() });
 }

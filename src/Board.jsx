@@ -20,23 +20,39 @@ const LOOK = {
 // and `onMove` gets the move as UCI ("e2e4"). `last` highlights a move, `badge` rates it.
 // `flash` ({ to, good }, a new object each time) lights a square up green or red for a moment.
 // With `onEdit(from, to)` pieces go anywhere instead: `from` is null for a tap, `to` null beside the board.
-export default function Board({ id, fen, orientation = 'white', playable = null, onMove, arrows = [], last, tint = '#e8b84a', badge, flash, onEdit }) {
+export default function Board({
+  id,
+  fen,
+  orientation = 'white',
+  playable = null,
+  onMove,
+  arrows = [],
+  last,
+  tint = '#e8b84a',
+  badge,
+  flash,
+  onEdit,
+}) {
   const [picked, setPicked] = useState(null); // square tapped, or dragged from, while choosing a move
   const [promoting, setPromoting] = useState(''); // a pawn move ('e7e8') that waits for its new piece
-  useEffect(() => { setPicked(null); setPromoting(''); }, [fen, playable]);
+  useEffect(() => {
+    setPicked(null);
+    setPromoting('');
+  }, [fen, playable]);
 
   // The board library leaves pieces unnamed and puts all 32 in the Tab order. Name them for screen
   // readers and skip them with Tab: typing a move is the keyboard way to play.
   const box = useRef(null);
   useEffect(() => {
-    const label = () => box.current.querySelectorAll('[role=button]').forEach((el) => {
-      const code = el.querySelector('[data-piece]')?.dataset.piece ?? el.dataset.piece;
-      const square = el.closest('[data-square]')?.dataset.square;
-      if (!code || !square) return;
-      const name = `${code[0] === 'w' ? 'White' : 'Black'} ${NAME[code[1].toLowerCase()]} on ${square}`;
-      if (el.ariaLabel !== name) el.ariaLabel = name;
-      if (el.tabIndex !== -1) el.tabIndex = -1;
-    });
+    const label = () =>
+      box.current.querySelectorAll('[role=button]').forEach((el) => {
+        const code = el.querySelector('[data-piece]')?.dataset.piece ?? el.dataset.piece;
+        const square = el.closest('[data-square]')?.dataset.square;
+        if (!code || !square) return;
+        const name = `${code[0] === 'w' ? 'White' : 'Black'} ${NAME[code[1].toLowerCase()]} on ${square}`;
+        if (el.ariaLabel !== name) el.ariaLabel = name;
+        if (el.tabIndex !== -1) el.tabIndex = -1;
+      });
     label();
     const watch = new MutationObserver(label);
     watch.observe(box.current, { childList: true, subtree: true });
@@ -46,13 +62,19 @@ export default function Board({ id, fen, orientation = 'white', playable = null,
   useEffect(() => {
     if (!flash) return;
     const color = flash.good ? '#3fae5a' : '#d9483b';
-    box.current.querySelector(`[data-square="${flash.to}"]`)?.animate([{ boxShadow: `inset 0 0 0 100px ${color}` }, { boxShadow: `inset 0 0 0 100px ${color}00` }], { duration: 700, easing: 'ease-in' });
+    box.current
+      .querySelector(`[data-square="${flash.to}"]`)
+      ?.animate([{ boxShadow: `inset 0 0 0 100px ${color}` }, { boxShadow: `inset 0 0 0 100px ${color}00` }], {
+        duration: 700,
+        easing: 'ease-in',
+      });
   }, [flash]);
 
   const mine = (square) => !!playable && new Chess(playable).get(square)?.color === playable.split(' ')[1];
   function drop(from, to) {
     setPicked(null);
-    if (!new Chess(playable).moves({ square: from, verbose: true }).some((m) => m.to === to && m.promotion)) return onMove(from + to);
+    if (!new Chess(playable).moves({ square: from, verbose: true }).some((m) => m.to === to && m.promotion))
+      return onMove(from + to);
     setPromoting(from + to);
     return false; // the pawn waits on its square
   }
@@ -66,32 +88,52 @@ export default function Board({ id, fen, orientation = 'white', playable = null,
 
   return (
     <div className="board" ref={box}>
-      <Chessboard options={{
-        id,
-        pieces: usePieces(),
-        position: fen,
-        boardOrientation: orientation,
-        allowDragging: !!playable || !!onEdit,
-        canDragPiece: ({ square }) => !!onEdit || mine(square),
-        onPieceDrop: ({ sourceSquare, targetSquare }) => {
-          if (onEdit) { if (sourceSquare !== targetSquare) onEdit(sourceSquare, targetSquare); return true; }
-          if (targetSquare && targetSquare !== sourceSquare) return drop(sourceSquare, targetSquare);
-          setPicked(null);
-          return false;
-        },
-        onPieceDrag: ({ square }) => { if (mine(square)) setPicked(square); },
-        onPieceDragCancel: () => setPicked(null),
-        onSquareClick: tap,
-        allowDrawingArrows: false,
-        arrows: arrows.map((a) => ({ startSquare: a.slice(0, 2), endSquare: a.slice(2, 4), color: COLORS.best })),
-        animationDurationInMs: 180,
-        showAnimations: !onEdit, // a placed piece is there at once
-        ...LOOK,
-        squareStyles: picked
-          ? Object.fromEntries([[picked, { boxShadow: `inset 0 0 0 100px ${COLORS.best}80` }], ...hints.map((m) => [m.to, m.captured ? RING : DOT])])
-          : last ? Object.fromEntries([last.from, last.to].map((s) => [s, { boxShadow: `inset 0 0 0 100px ${tint}80` }])) : {},
-      }} />
-      {promoting && <Promotion color={playable.split(' ')[1]} onPick={(type) => { setPromoting(''); if (type) onMove(promoting + type); }} />}
+      <Chessboard
+        options={{
+          id,
+          pieces: usePieces(),
+          position: fen,
+          boardOrientation: orientation,
+          allowDragging: !!playable || !!onEdit,
+          canDragPiece: ({ square }) => !!onEdit || mine(square),
+          onPieceDrop: ({ sourceSquare, targetSquare }) => {
+            if (onEdit) {
+              if (sourceSquare !== targetSquare) onEdit(sourceSquare, targetSquare);
+              return true;
+            }
+            if (targetSquare && targetSquare !== sourceSquare) return drop(sourceSquare, targetSquare);
+            setPicked(null);
+            return false;
+          },
+          onPieceDrag: ({ square }) => {
+            if (mine(square)) setPicked(square);
+          },
+          onPieceDragCancel: () => setPicked(null),
+          onSquareClick: tap,
+          allowDrawingArrows: false,
+          arrows: arrows.map((a) => ({ startSquare: a.slice(0, 2), endSquare: a.slice(2, 4), color: COLORS.best })),
+          animationDurationInMs: 180,
+          showAnimations: !onEdit, // a placed piece is there at once
+          ...LOOK,
+          squareStyles: picked
+            ? Object.fromEntries([
+                [picked, { boxShadow: `inset 0 0 0 100px ${COLORS.best}80` }],
+                ...hints.map((m) => [m.to, m.captured ? RING : DOT]),
+              ])
+            : last
+              ? Object.fromEntries([last.from, last.to].map((s) => [s, { boxShadow: `inset 0 0 0 100px ${tint}80` }]))
+              : {},
+        }}
+      />
+      {promoting && (
+        <Promotion
+          color={playable.split(' ')[1]}
+          onPick={(type) => {
+            setPromoting('');
+            if (type) onMove(promoting + type);
+          }}
+        />
+      )}
       {badge && <Badge cls={badge} style={corner(last.to, orientation)} />}
     </div>
   );
@@ -101,14 +143,30 @@ export default function Board({ id, fen, orientation = 'white', playable = null,
 function Promotion({ color, onPick }) {
   const pieces = usePieces();
   const box = useRef(null);
-  useEffect(() => { if (!box.current.open) box.current.showModal(); }, []);
+  useEffect(() => {
+    if (!box.current.open) box.current.showModal();
+  }, []);
   return (
-    <dialog className="promotion" ref={box} aria-label="Promote the pawn to" onCancel={(e) => { e.preventDefault(); onPick(); }}
-      onClick={(e) => { if (e.target === box.current) onPick(); }}>
+    <dialog
+      className="promotion"
+      ref={box}
+      aria-label="Promote the pawn to"
+      onCancel={(e) => {
+        e.preventDefault();
+        onPick();
+      }}
+      onClick={(e) => {
+        if (e.target === box.current) onPick();
+      }}
+    >
       <div className="brushes">
         {[...'qrbn'].map((type) => {
           const Piece = pieces[color + type.toUpperCase()];
-          return <button key={type} aria-label={NAME[type]} onClick={() => onPick(type)}><Piece /></button>;
+          return (
+            <button key={type} aria-label={NAME[type]} onClick={() => onPick(type)}>
+              <Piece />
+            </button>
+          );
         })}
       </div>
     </dialog>
@@ -117,8 +175,12 @@ function Promotion({ color, onPick }) {
 
 // White's share of the winning chances, beside the board.
 export const EvalBar = ({ score, orientation }) => (
-  <div className="evalbar" role="img" aria-label={score ? `Evaluation ${score.text}` : 'Evaluation pending'}
-    style={{ transform: orientation === 'black' ? 'rotate(180deg)' : undefined }}>
+  <div
+    className="evalbar"
+    role="img"
+    aria-label={score ? `Evaluation ${score.text}` : 'Evaluation pending'}
+    style={{ transform: orientation === 'black' ? 'rotate(180deg)' : undefined }}
+  >
     <div style={{ height: `${score?.win ?? 50}%` }} />
   </div>
 );

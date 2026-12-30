@@ -8,7 +8,20 @@ import Text from './Text.jsx';
 import { capital, moveInWords } from './words.js';
 
 // The start of a review: both players' ratings and what the game can teach.
-export function Ready({ moves, review, headers, clocks, side, practice, learned, lesson, saved, onSave, onPractise, go }) {
+export function Ready({
+  moves,
+  review,
+  headers,
+  clocks,
+  side,
+  practice,
+  learned,
+  lesson,
+  saved,
+  onSave,
+  onPractise,
+  go,
+}) {
   const settings = useSettings();
   const { simple } = settings;
   const say = (san) => (simple ? moveInWords(san) : san);
@@ -16,20 +29,44 @@ export function Ready({ moves, review, headers, clocks, side, practice, learned,
     <>
       <h2>Your review is ready</h2>
       <div className="actions">
-        <button className="primary" onClick={() => go(1)}>Start review</button>
-        {practice.length > 0 && <button onClick={onPractise}>Practise {side === 'white' ? 'White' : 'Black'}’s mistakes ({practice.length})</button>}
+        <button className="primary" onClick={() => go(1)}>
+          Start review
+        </button>
+        {practice.length > 0 && (
+          <button onClick={onPractise}>
+            Practise {side === 'white' ? 'White' : 'Black'}’s mistakes ({practice.length})
+          </button>
+        )}
       </div>
       {!simple && <Overview moves={moves} review={review} headers={headers} />}
       <Takeaways list={learned} moves={moves} side={side} say={say} onPick={(i) => go(i + 1)} />
       <details>
         <summary>{simple ? 'Accuracy and move ratings' : 'What do these ratings mean?'}</summary>
         {simple && <Overview moves={moves} review={review} headers={headers} />}
-        <dl className="key">{Object.entries(CLASSES).map(([k, c]) => <div key={k}><dt><Badge cls={k} /> {c.label}</dt><dd>{c.about}</dd></div>)}</dl>
-        {!simple && <p>New to chess? <button onClick={() => saveSettings({ ...settings, simple: true })}>Turn on beginner mode</button></p>}
+        <dl className="key">
+          {Object.entries(CLASSES).map(([k, c]) => (
+            <div key={k}>
+              <dt>
+                <Badge cls={k} /> {c.label}
+              </dt>
+              <dd>{c.about}</dd>
+            </div>
+          ))}
+        </dl>
+        {!simple && (
+          <p>
+            New to chess?{' '}
+            <button onClick={() => saveSettings({ ...settings, simple: true })}>Turn on beginner mode</button>
+          </p>
+        )}
       </details>
       {clocks && !simple && <Pace moves={moves} items={review.items} clocks={clocks} color={side[0]} />}
       {lesson && <Learn lesson={lesson} />}
-      {onSave && <button disabled={saved} onClick={onSave}>{saved ? 'Saved in Train' : 'Save these mistakes for daily practice'}</button>}
+      {onSave && (
+        <button disabled={saved} onClick={onSave}>
+          {saved ? 'Saved in Train' : 'Save these mistakes for daily practice'}
+        </button>
+      )}
     </>
   );
 }
@@ -40,19 +77,54 @@ export function MoveNotes({ move, item, notes, score, clock, lesson, preview, on
   const say = (san) => (simple ? moveInWords(san) : san);
   return (
     <>
-      <h2><Badge cls={item.cls} /> {simple ? capital(say(move.san)) : move.san} {CLASSES[item.cls].phrase}{!simple && <span className="score">{score.text}</span>}</h2>
-      {!simple && isBad(item.cls) && <p className="odds">{move.color === 'w' ? 'White' : 'Black'}’s winning chances: {Math.round(item.winBefore)}% → {Math.round(item.winAfter)}%</p>}
+      <h2>
+        <Badge cls={item.cls} /> {simple ? capital(say(move.san)) : move.san} {CLASSES[item.cls].phrase}
+        {!simple && <span className="score">{score.text}</span>}
+      </h2>
+      {!simple && isBad(item.cls) && (
+        <p className="odds">
+          {move.color === 'w' ? 'White' : 'Black'}’s winning chances: {Math.round(item.winBefore)}% →{' '}
+          {Math.round(item.winAfter)}%
+        </p>
+      )}
       {clock && <Clock clock={clock} bad={isBad(item.cls)} />}
       {isBad(item.cls) && <h3>Why it’s a problem</h3>}
-      {notes.played.map((t) => <Text key={t}>{t}</Text>)}
-      {notes.idea && <p className="learn">This is about {BASICS.find((b) => b.id === notes.idea).name.toLowerCase()}. <a className="button" href={`#/train/${notes.idea}`}>Learn the idea</a></p>}
+      {notes.played.map((t) => (
+        <Text key={t}>{t}</Text>
+      ))}
+      {notes.idea && (
+        <p className="learn">
+          This is about {BASICS.find((b) => b.id === notes.idea).name.toLowerCase()}.{' '}
+          <a className="button" href={`#/train/${notes.idea}`}>
+            Learn the idea
+          </a>
+        </p>
+      )}
       {lesson && <Learn lesson={lesson} />}
-      {notes.continuation && <Line title={isBad(item.cls) ? 'How it can go wrong' : 'What could come next'} steps={notes.continuation} active={preview} onPick={onPreview} />}
+      {notes.continuation && (
+        <Line
+          title={isBad(item.cls) ? 'How it can go wrong' : 'What could come next'}
+          steps={notes.continuation}
+          active={preview}
+          onPick={onPreview}
+        />
+      )}
       {notes.best && item.cls !== 'book' && (
         <>
-          <h3>{isBad(item.cls) ? `Better was ${say(notes.best.san)}` : `The engine’s first choice was ${say(notes.best.san)}`}</h3>
-          {notes.best.reasons.map((t) => <Text key={t}>{t}</Text>)}
-          <Line title={`How ${say(notes.best.san)} could continue`} steps={notes.best.steps} active={preview} onPick={onPreview} />
+          <h3>
+            {isBad(item.cls)
+              ? `Better was ${say(notes.best.san)}`
+              : `The engine’s first choice was ${say(notes.best.san)}`}
+          </h3>
+          {notes.best.reasons.map((t) => (
+            <Text key={t}>{t}</Text>
+          ))}
+          <Line
+            title={`How ${say(notes.best.san)} could continue`}
+            steps={notes.best.steps}
+            active={preview}
+            onPick={onPreview}
+          />
         </>
       )}
     </>
@@ -69,10 +141,23 @@ function Takeaways({ list, moves, side, say, onPick }) {
       <ul className="takeaways">
         {list.map(({ theme, lesson, at }) => (
           <li key={theme}>
-            <strong>{THEMES[theme].label}{at.length > 1 && ` (${at.length} times)`}</strong>
+            <strong>
+              {THEMES[theme].label}
+              {at.length > 1 && ` (${at.length} times)`}
+            </strong>
             <p>{THEMES[theme].tip}</p>
-            <div className="line">{at.map((i) => <button key={i} onClick={() => onPick(i)}>Move {moves[i].before.split(' ')[5]}: {say(moves[i].san)}</button>)}</div>
-            {lesson && <a className="button" href={`#/train/${lesson}`}>Short lesson: {BASICS.find((b) => b.id === lesson).name.toLowerCase()}</a>}
+            <div className="line">
+              {at.map((i) => (
+                <button key={i} onClick={() => onPick(i)}>
+                  Move {moves[i].before.split(' ')[5]}: {say(moves[i].san)}
+                </button>
+              ))}
+            </div>
+            {lesson && (
+              <a className="button" href={`#/train/${lesson}`}>
+                Short lesson: {BASICS.find((b) => b.id === lesson).name.toLowerCase()}
+              </a>
+            )}
           </li>
         ))}
       </ul>
@@ -84,8 +169,12 @@ function Takeaways({ list, moves, side, say, onPick }) {
 function Learn({ lesson: { lesson, ply, played, instead } }) {
   return (
     <p className="learn">
-      {ply ? `On move ${Math.ceil(ply / 2)} you left the lesson’s line (${lesson.name}): ${played} instead of ${instead}.` : `Your opening: ${lesson.name}.`}{' '}
-      <a className="button" href={`#/openings/${lesson.id}`}>Open the lesson</a>
+      {ply
+        ? `On move ${Math.ceil(ply / 2)} you left the lesson’s line (${lesson.name}): ${played} instead of ${instead}.`
+        : `Your opening: ${lesson.name}.`}{' '}
+      <a className="button" href={`#/openings/${lesson.id}`}>
+        Open the lesson
+      </a>
     </p>
   );
 }
@@ -96,7 +185,8 @@ export function Share({ link }) {
     const url = location.href.split('#')[0] + link;
     try {
       // Phones get their own share sheet; elsewhere the link is copied.
-      if (navigator.share && matchMedia('(pointer: coarse)').matches) await navigator.share({ title: 'Chess game review', url });
+      if (navigator.share && matchMedia('(pointer: coarse)').matches)
+        await navigator.share({ title: 'Chess game review', url });
       else {
         await navigator.clipboard.writeText(url);
         setSaid('Link copied. It opens at this move.');
@@ -106,10 +196,22 @@ export function Share({ link }) {
     }
   }
   useEffect(() => setSaid(''), [link]);
-  return <><button onClick={send}>Share this position</button><span className="said" role="status">{said}</span></>;
+  return (
+    <>
+      <button onClick={send}>Share this position</button>
+      <span className="said" role="status">
+        {said}
+      </span>
+    </>
+  );
 }
 
-const time = (s) => (s < 10 ? `${s.toFixed(1)}s` : s < 60 ? `${Math.floor(s)}s` : `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`);
+const time = (s) =>
+  s < 10
+    ? `${s.toFixed(1)}s`
+    : s < 60
+      ? `${Math.floor(s)}s`
+      : `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 
 function Clock({ clock, bad }) {
   return (
@@ -128,8 +230,8 @@ function Pace({ moves, items, clocks, color }) {
   if (!bad.length) return null;
   return (
     <p>
-      {color === 'w' ? 'White' : 'Black'} made {bad.length} weak {bad.length === 1 ? 'move' : 'moves'}: {count('rushed')} played
-      quickly with plenty of time left, and {count('trouble')} in time trouble.
+      {color === 'w' ? 'White' : 'Black'} made {bad.length} weak {bad.length === 1 ? 'move' : 'moves'}:{' '}
+      {count('rushed')} played quickly with plenty of time left, and {count('trouble')} in time trouble.
     </p>
   );
 }
@@ -143,7 +245,11 @@ export function Player({ color, headers, review }) {
       <i className={`chip ${key.toLowerCase()}`} />
       <strong>{headers[key] && headers[key] !== '?' ? headers[key] : key}</strong>
       {elo && <small>({elo})</small>}
-      {accuracy != null && <span className="accuracy"><small>Accuracy</small> {accuracy.toFixed(1)}</span>}
+      {accuracy != null && (
+        <span className="accuracy">
+          <small>Accuracy</small> {accuracy.toFixed(1)}
+        </span>
+      )}
     </div>
   );
 }
@@ -151,10 +257,14 @@ export function Player({ color, headers, review }) {
 export function Line({ title, steps, active, onPick }) {
   const { simple } = useSettings();
   return (
-  <div className="line">
-    <small>{title} (select a move to see it)</small>
-    {steps.map((s) => <button key={s.fen} aria-pressed={active?.fen === s.fen} onClick={() => onPick(s)}>{simple ? s.label.replace(/\S+$/, moveInWords) : s.label}</button>)}
-  </div>
+    <div className="line">
+      <small>{title} (select a move to see it)</small>
+      {steps.map((s) => (
+        <button key={s.fen} aria-pressed={active?.fen === s.fen} onClick={() => onPick(s)}>
+          {simple ? s.label.replace(/\S+$/, moveInWords) : s.label}
+        </button>
+      ))}
+    </div>
   );
 }
 
@@ -176,11 +286,20 @@ export function MoveList({ marked, moves, items, ply, onPick }) {
       {rows.map((r) => (
         <li key={r.n}>
           <span>{r.n}.</span>
-          {r.cells.map((i) => i === null ? <span key="gap">…</span> : (
-            <button key={i} ref={i === ply - 1 ? current : null} aria-current={i === ply - 1 || undefined} onClick={() => onPick(i + 1)}>
-              {items && (!marked || marked.includes(i)) && <Badge cls={items[i].cls} />} {moves[i].san}
-            </button>
-          ))}
+          {r.cells.map((i) =>
+            i === null ? (
+              <span key="gap">…</span>
+            ) : (
+              <button
+                key={i}
+                ref={i === ply - 1 ? current : null}
+                aria-current={i === ply - 1 || undefined}
+                onClick={() => onPick(i + 1)}
+              >
+                {items && (!marked || marked.includes(i)) && <Badge cls={items[i].cls} />} {moves[i].san}
+              </button>
+            ),
+          )}
         </li>
       ))}
     </ol>
@@ -202,8 +321,14 @@ export function Graph({ evals, items, ply, onPick }) {
         <line x1="0" x2="100" y1="50" y2="50" />
         <line className="now" x1={x(ply)} x2={x(ply)} y1="0" y2="100" />
       </svg>
-      {items.map((it, i) => (isBad(it.cls) && it.cls !== 'inaccuracy') || it.cls === 'brilliant' || it.cls === 'great'
-        ? <i key={i} style={{ left: `${x(i + 1)}%`, top: `${100 - evals[i + 1].score.win}%`, background: COLORS[it.cls] }} /> : null)}
+      {items.map((it, i) =>
+        (isBad(it.cls) && it.cls !== 'inaccuracy') || it.cls === 'brilliant' || it.cls === 'great' ? (
+          <i
+            key={i}
+            style={{ left: `${x(i + 1)}%`, top: `${100 - evals[i + 1].score.win}%`, background: COLORS[it.cls] }}
+          />
+        ) : null,
+      )}
     </div>
   );
 }
@@ -211,15 +336,33 @@ export function Graph({ evals, items, ply, onPick }) {
 // Both players side by side: accuracy, then only the move ratings that occurred.
 function Overview({ moves, review, headers }) {
   const count = (cls, color) => review.items.filter((it, i) => it.cls === cls && moves[i].color === color).length;
-  const rows = Object.keys(CLASSES).map((c) => [c, count(c, 'w'), count(c, 'b')]).filter(([, w, b]) => w + b);
+  const rows = Object.keys(CLASSES)
+    .map((c) => [c, count(c, 'w'), count(c, 'b')])
+    .filter(([, w, b]) => w + b);
   const name = (key) => (headers[key] && headers[key] !== '?' ? headers[key] : key);
   return (
     <table className="summary">
-      <thead><tr><td /><th scope="col">{name('White')}</th><th scope="col">{name('Black')}</th></tr></thead>
+      <thead>
+        <tr>
+          <td />
+          <th scope="col">{name('White')}</th>
+          <th scope="col">{name('Black')}</th>
+        </tr>
+      </thead>
       <tbody>
-        <tr className="big"><th scope="row">Accuracy</th><td>{review.accuracy.w?.toFixed(1)}</td><td>{review.accuracy.b?.toFixed(1) ?? '–'}</td></tr>
+        <tr className="big">
+          <th scope="row">Accuracy</th>
+          <td>{review.accuracy.w?.toFixed(1)}</td>
+          <td>{review.accuracy.b?.toFixed(1) ?? '–'}</td>
+        </tr>
         {rows.map(([c, w, b]) => (
-          <tr key={c} style={{ '--tone': COLORS[c] }}><th scope="row"><Badge cls={c} /> {CLASSES[c].label}</th><td>{w}</td><td>{b}</td></tr>
+          <tr key={c} style={{ '--tone': COLORS[c] }}>
+            <th scope="row">
+              <Badge cls={c} /> {CLASSES[c].label}
+            </th>
+            <td>{w}</td>
+            <td>{b}</td>
+          </tr>
         ))}
       </tbody>
     </table>

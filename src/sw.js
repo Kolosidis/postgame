@@ -19,11 +19,16 @@ async function clean() {
   await Promise.all(names.filter((k) => k.startsWith('postgame-') && k !== CACHE).map((k) => caches.delete(k)));
   const cache = await caches.open(CACHE);
   const now = new Set(FILES.map((file) => new URL(file, location).href));
-  await Promise.all((await cache.keys()).filter((k) => k.url.includes('/assets/') && !now.has(k.url)).map((k) => cache.delete(k)));
+  await Promise.all(
+    (await cache.keys()).filter((k) => k.url.includes('/assets/') && !now.has(k.url)).map((k) => cache.delete(k)),
+  );
   await self.clients.claim();
 }
 
-self.addEventListener('install', (e) => { self.skipWaiting(); e.waitUntil(precache()); });
+self.addEventListener('install', (e) => {
+  self.skipWaiting();
+  e.waitUntil(precache());
+});
 self.addEventListener('activate', (e) => e.waitUntil(clean()));
 
 // Fetches by address: handing on the browser's own page request left a blank page in Chrome
@@ -41,7 +46,9 @@ self.addEventListener('fetch', (e) => {
   const { request } = e;
   if (request.method !== 'GET' || new URL(request.url).origin !== location.origin) return;
   // Pages: newest version first, so updates arrive. Built files and the engine never change: cache first.
-  e.respondWith(request.mode === 'navigate'
-    ? fetch(request.url).catch(async () => (await caches.match(PAGE)) ?? Response.error())
-    : caches.match(request, { ignoreVary: true }).then((hit) => hit ?? fromNetwork(e)));
+  e.respondWith(
+    request.mode === 'navigate'
+      ? fetch(request.url).catch(async () => (await caches.match(PAGE)) ?? Response.error())
+      : caches.match(request, { ignoreVary: true }).then((hit) => hit ?? fromNetwork(e)),
+  );
 });

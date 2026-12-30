@@ -28,17 +28,44 @@ export function gameReport({ game, pgn, headers, moves, evals, side, result }) {
     const p = (phases[phase] ??= { sum: 0, n: 0 });
     p.sum += item.accuracy;
     p.n += 1;
-    if (isBad(item.cls)) mistakes.push({ i, san: moves[i].san, cls: item.cls, loss: item.loss, phase, pace: clocks?.[i].pace, theme: explain(moves, evals, items, i).theme });
+    if (isBad(item.cls))
+      mistakes.push({
+        i,
+        san: moves[i].san,
+        cls: item.cls,
+        loss: item.loss,
+        phase,
+        pace: clocks?.[i].pace,
+        theme: explain(moves, evals, items, i).theme,
+      });
   });
-  return { game, side, result, accuracy: accuracy[color], opening: openingFamily(openingName(pgn)), lesson: lessonFor(moves, side), timed: !!clocks, phases, mistakes };
+  return {
+    game,
+    side,
+    result,
+    accuracy: accuracy[color],
+    opening: openingFamily(openingName(pgn)),
+    lesson: lessonFor(moves, side),
+    timed: !!clocks,
+    phases,
+    mistakes,
+  };
 }
 
 // What one game teaches: the three costliest of the mistakes at `at`, grouped by what went wrong.
 export function takeaways(moves, evals, items, at) {
-  const worst = at.toSorted((a, b) => items[b].loss - items[a].loss).slice(0, 3)
-    .map((i) => { const { theme, idea } = explain(moves, evals, items, i); return { i, theme, lesson: idea ?? THEMES[theme].lesson }; });
-  return Object.values(Object.groupBy(worst, (m) => m.theme))
-    .map((list) => ({ theme: list[0].theme, lesson: list.find((m) => m.lesson)?.lesson, at: list.map((m) => m.i).sort((a, b) => a - b) }));
+  const worst = at
+    .toSorted((a, b) => items[b].loss - items[a].loss)
+    .slice(0, 3)
+    .map((i) => {
+      const { theme, idea } = explain(moves, evals, items, i);
+      return { i, theme, lesson: idea ?? THEMES[theme].lesson };
+    });
+  return Object.values(Object.groupBy(worst, (m) => m.theme)).map((list) => ({
+    theme: list[0].theme,
+    lesson: list.find((m) => m.lesson)?.lesson,
+    at: list.map((m) => m.i).sort((a, b) => a - b),
+  }));
 }
 
 // The most common number, if it came up at least twice.
@@ -66,16 +93,39 @@ export function summarise(reports) {
 
   const phases = ['opening', 'middlegame', 'endgame'].flatMap((name) => {
     const n = reports.reduce((t, r) => t + (r.phases[name]?.n ?? 0), 0);
-    return n ? [{ name, moves: n, accuracy: reports.reduce((t, r) => t + (r.phases[name]?.sum ?? 0), 0) / n, mistakes: all.filter((m) => m.phase === name).length }] : [];
+    return n
+      ? [
+          {
+            name,
+            moves: n,
+            accuracy: reports.reduce((t, r) => t + (r.phases[name]?.sum ?? 0), 0) / n,
+            mistakes: all.filter((m) => m.phase === name).length,
+          },
+        ]
+      : [];
   });
 
-  const openings = Object.entries(Object.groupBy(reports.filter((r) => r.opening), (r) => `${r.opening}|${r.side}`))
-    .map(([key, list]) => [key, list, commonest(list.filter((r) => r.lesson), (r) => r.lesson.lesson.id)?.[0].lesson.lesson])
+  const openings = Object.entries(
+    Object.groupBy(
+      reports.filter((r) => r.opening),
+      (r) => `${r.opening}|${r.side}`,
+    ),
+  )
+    .map(([key, list]) => [
+      key,
+      list,
+      commonest(
+        list.filter((r) => r.lesson),
+        (r) => r.lesson.lesson.id,
+      )?.[0].lesson.lesson,
+    ])
     .map(([key, list, lesson]) => ({
       name: key.split('|')[0],
       side: list[0].side,
       lesson,
-      left: usual(list.flatMap((r) => (r.lesson?.ply && r.lesson.lesson === lesson ? [Math.ceil(r.lesson.ply / 2)] : []))),
+      left: usual(
+        list.flatMap((r) => (r.lesson?.ply && r.lesson.lesson === lesson ? [Math.ceil(r.lesson.ply / 2)] : [])),
+      ),
       games: list.length,
       points: list.reduce((t, r) => t + { Won: 1, Drew: 0.5, Lost: 0 }[r.result], 0),
       accuracy: list.reduce((t, r) => t + r.accuracy, 0) / list.length,
@@ -91,6 +141,12 @@ export function summarise(reports) {
     themes,
     phases,
     openings,
-    clock: timed.length ? { total: timed.length, rushed: timed.filter((m) => m.pace === 'rushed').length, trouble: timed.filter((m) => m.pace === 'trouble').length } : null,
+    clock: timed.length
+      ? {
+          total: timed.length,
+          rushed: timed.filter((m) => m.pace === 'rushed').length,
+          trouble: timed.filter((m) => m.pace === 'trouble').length,
+        }
+      : null,
   };
 }

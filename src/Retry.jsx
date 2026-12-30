@@ -36,7 +36,14 @@ export function MoveInput({ fen, label, onMove }) {
   }
   return (
     <form className="type" onSubmit={submit}>
-      <input name="move" aria-label={label} placeholder="Or type it, e.g. Nf3" autoComplete="off" required onInput={(e) => e.target.setCustomValidity('')} />
+      <input
+        name="move"
+        aria-label={label}
+        placeholder="Or type it, e.g. Nf3"
+        autoComplete="off"
+        required
+        onInput={(e) => e.target.setCustomValidity('')}
+      />
       <button>Try</button>
     </form>
   );
@@ -59,7 +66,9 @@ export default function Retry({ move, retry, best, onTry, onReset, onHint, onSho
       <h2>{solved ? 'Solved' : shown ? `The answer: ${say(best.san)}` : `Find a better move for ${side}`}</h2>
       {retry.status === 'ask' && (
         <>
-          <p>In the game {side} played {say(move.san)}. Drag a piece, or tap it and then tap where it should go.</p>
+          <p>
+            In the game {side} played {say(move.san)}. Drag a piece, or tap it and then tap where it should go.
+          </p>
           <MoveInput fen={move.before} label="Type a move" onMove={onTry} />
         </>
       )}
@@ -67,16 +76,45 @@ export default function Retry({ move, retry, best, onTry, onReset, onHint, onSho
       {retry.status === 'error' && <p>{retry.message}</p>}
       {retry.status === 'same' && <p>{Say(retry.san)} is the move from the game. Look for something stronger.</p>}
       {retry.status === 'wrong' && (
-        <p>{Say(retry.san)} isn’t it. {retry.reply && `The strongest reply is ${say(retry.reply)}${simple ? '' : `, which leaves ${side} with a ${retry.chances}% chance of winning`}.`}</p>
+        <p>
+          {Say(retry.san)} isn’t it.{' '}
+          {retry.reply &&
+            `The strongest reply is ${say(retry.reply)}${simple ? '' : `, which leaves ${side} with a ${retry.chances}% chance of winning`}.`}
+        </p>
       )}
       {retry.status === 'best' && <p>{Say(retry.san)} is the best move.</p>}
-      {retry.status === 'good' && <p>{Say(retry.san)} works well too. The engine’s first choice was {say(best.san)}.</p>}
-      {hinted && !solved && !shown && <p><strong>Hint:</strong> look at the {NAME[from.piece]} on {from.from}.</p>}
+      {retry.status === 'good' && (
+        <p>
+          {Say(retry.san)} works well too. The engine’s first choice was {say(best.san)}.
+        </p>
+      )}
+      {hinted && !solved && !shown && (
+        <p>
+          <strong>Hint:</strong> look at the {NAME[from.piece]} on {from.from}.
+        </p>
+      )}
       {(solved || shown) && best.reasons.map((t) => <Text key={t}>{t}</Text>)}
       <div className="actions">
-        {['wrong', 'same', 'error'].includes(retry.status) && <button className="primary" onClick={onReset}>Try again</button>}
-        {(solved || shown) && onNext && <button className="primary" onClick={onNext}>Next mistake</button>}
-        {canHint && !hinted && <button onClick={() => { setHinted(true); onHint?.(); }}>Give me a hint</button>}
+        {['wrong', 'same', 'error'].includes(retry.status) && (
+          <button className="primary" onClick={onReset}>
+            Try again
+          </button>
+        )}
+        {(solved || shown) && onNext && (
+          <button className="primary" onClick={onNext}>
+            Next mistake
+          </button>
+        )}
+        {canHint && !hinted && (
+          <button
+            onClick={() => {
+              setHinted(true);
+              onHint?.();
+            }}
+          >
+            Give me a hint
+          </button>
+        )}
         {onShow && <button onClick={onShow}>{solved ? 'See the full explanation' : 'Show the answer'}</button>}
       </div>
     </div>

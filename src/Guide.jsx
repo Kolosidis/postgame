@@ -5,6 +5,8 @@ import { useTitle } from './title.js';
 // `at` is { id }: the section to show, or '' for the top. A new object scrolls there again.
 export default function Guide({ at }) {
   useTitle('Guide');
-  useEffect(() => { document.getElementById(`g-${at.id}`)?.scrollIntoView(); }, [at]);
+  useEffect(() => {
+    document.getElementById(`g-${at.id}`)?.scrollIntoView();
+  }, [at]);
   return <main className="home guide" dangerouslySetInnerHTML={{ __html: html }} />;
 }

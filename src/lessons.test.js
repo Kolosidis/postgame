@@ -17,14 +17,21 @@ test('every lesson and trap is legal, and every main-line move is explained', ()
     assert.deepEqual([...new Set(l.traps.map((t) => t.kind))], ['Use it', 'Avoid it'], l.id);
     assert.ok(l.plans.white && l.plans.black && l.suits && l.level, l.id);
     assert.equal(lessonSteps(l.moves).length, l.moves.length);
-    assert.ok(l.moves.every(([, text]) => text), l.id);
+    assert.ok(
+      l.moves.every(([, text]) => text),
+      l.id,
+    );
     assert.equal(lessonFor(game(l.moves.map(([san]) => san).join(' ')), l.side).lesson.id, l.id);
     for (const t of l.traps) {
       const steps = lessonSteps(t.moves);
       const end = new Chess(steps.at(-1).fen);
       assert.equal(end.isCheckmate(), steps.at(-1).san.endsWith('#'));
     }
-    for (const [san, , arrows = []] of [...l.moves, ...l.traps.flatMap((t) => t.moves)]) assert.ok(arrows.every((a) => /^([a-h][1-8]){2}$/.test(a)), san);
+    for (const [san, , arrows = []] of [...l.moves, ...l.traps.flatMap((t) => t.moves)])
+      assert.ok(
+        arrows.every((a) => /^([a-h][1-8]){2}$/.test(a)),
+        san,
+      );
   }
 });
 

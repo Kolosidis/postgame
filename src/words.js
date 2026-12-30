@@ -1,13 +1,17 @@
 // Beginner mode: chess notation as words, and short definitions.
 import { NAME } from './analysis.js';
 
-const TOKEN = /(?<![\w=])(?:O-O-O|O-O|([KQRBN])[a-h]?[1-8]?(x?)([a-h][1-8])|[a-h](x)([a-h][1-8])(?:=([QRBN]))?|()()([a-h][18])=([QRBN]))([+#]?)/g;
+const TOKEN =
+  /(?<![\w=])(?:O-O-O|O-O|([KQRBN])[a-h]?[1-8]?(x?)([a-h][1-8])|[a-h](x)([a-h][1-8])(?:=([QRBN]))?|()()([a-h][18])=([QRBN]))([+#]?)/g;
 
 function say(whole, piece, takes, to, pawnTakes, to2, promo2, _a, _b, to3, promo3, end) {
   const square = to ?? to2 ?? to3;
   const promo = promo2 ?? promo3;
-  const text = whole.startsWith('O-O-O') ? 'castling long' : whole.startsWith('O-O') ? 'castling short'
-    : `${piece ? NAME[piece.toLowerCase()] : 'pawn'} ${takes || pawnTakes ? 'takes on' : 'to'} ${square}${promo ? `, becoming a ${NAME[promo.toLowerCase()]}` : ''}`;
+  const text = whole.startsWith('O-O-O')
+    ? 'castling long'
+    : whole.startsWith('O-O')
+      ? 'castling short'
+      : `${piece ? NAME[piece.toLowerCase()] : 'pawn'} ${takes || pawnTakes ? 'takes on' : 'to'} ${square}${promo ? `, becoming a ${NAME[promo.toLowerCase()]}` : ''}`;
   return text + (end === '#' ? ' (checkmate)' : end === '+' ? ' (check)' : '');
 }
 
@@ -15,7 +19,9 @@ function say(whole, piece, takes, to, pawnTakes, to2, promo2, _a, _b, to3, promo
 export const inWords = (text) => text.replace(TOKEN, say);
 // One move on its own.
 export function moveInWords(san) {
-  return /^[a-h][1-8][+#]?$/.test(san) ? `pawn to ${san.slice(0, 2)}${san.endsWith('#') ? ' (checkmate)' : san.endsWith('+') ? ' (check)' : ''}` : inWords(san);
+  return /^[a-h][1-8][+#]?$/.test(san)
+    ? `pawn to ${san.slice(0, 2)}${san.endsWith('#') ? ' (checkmate)' : san.endsWith('+') ? ' (check)' : ''}`
+    : inWords(san);
 }
 export const capital = (text) => text[0].toUpperCase() + text.slice(1);
 
@@ -23,9 +29,15 @@ export const capital = (text) => text[0].toUpperCase() + text.slice(1);
 export const TERMS = [
   ['pins|pinning|pinned|pin', 'A pinned piece cannot move without exposing a bigger piece behind it.'],
   ['skewers|skewering|skewer', 'An attack on a big piece that must move, so the piece behind it can be taken.'],
-  ['uncovers an attack|uncovering an attack', 'One piece moves out of the way and opens the line of another. Also called a discovered attack.'],
+  [
+    'uncovers an attack|uncovering an attack',
+    'One piece moves out of the way and opens the line of another. Also called a discovered attack.',
+  ],
   ['develops|developed|development', 'Bringing knights and bishops from their starting squares into play.'],
-  ['castles|castle|castling long|castling short', 'A special move of king and rook together. It hides the king and brings the rook into play.'],
+  [
+    'castles|castle|castling long|castling short',
+    'A special move of king and rook together. It hides the king and brings the rook into play.',
+  ],
   ['recaptures|exchanges|exchange', 'Trading pieces: one side takes and the other takes back.'],
   ['passed pawn', 'A pawn with no enemy pawns in front of it or on the files beside it, so only pieces can stop it.'],
   ['doubled pawns', 'Two pawns of one side on the same file. They cannot protect each other.'],

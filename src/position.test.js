@@ -7,9 +7,17 @@ test('positions are checked, completed and edited', () => {
   assert.equal(readFen(START), START);
   assert.equal(readFen(' 4k3/8/8/8/8/8/4P3/4K3 '), '4k3/8/8/8/8/8/4P3/4K3 w - - 0 1');
   assert.equal(readFen('4k3/8/8/8/8/8/8/4K2R w KQkq - 3 20'), '4k3/8/8/8/8/8/8/4K2R w K - 3 20'); // impossible castling goes
-  const bad = { 'hello': /not a position/, [EMPTY]: /one king/, '4k3/8/8/8/8/8/8/P3K3 w - - 0 1': /Pawns/, 'P3k3/8/8/8/8/8/8/4K3 w - - 0 1': /Pawns/,
-    '4k3/8/8/8/8/8/4R3/4K3 w - - 0 1': /Black is in check/, '4k3/9/8/8/8/8/8/4K3 w': /not a position/, '4k3/8/8/8/8/8/8/4K3 x': /not complete/, '4k3/44p/8/8/8/8/8/4K3 w': /not complete/,
-    'qqqqkqqq/qqqqqqqq/q7/8/8/8/8/4K3 b - - 0 1': /too many/ };
+  const bad = {
+    hello: /not a position/,
+    [EMPTY]: /one king/,
+    '4k3/8/8/8/8/8/8/P3K3 w - - 0 1': /Pawns/,
+    'P3k3/8/8/8/8/8/8/4K3 w - - 0 1': /Pawns/,
+    '4k3/8/8/8/8/8/4R3/4K3 w - - 0 1': /Black is in check/,
+    '4k3/9/8/8/8/8/8/4K3 w': /not a position/,
+    '4k3/8/8/8/8/8/8/4K3 x': /not complete/,
+    '4k3/44p/8/8/8/8/8/4K3 w': /not complete/,
+    'qqqqkqqq/qqqqqqqq/q7/8/8/8/8/4K3 b - - 0 1': /too many/,
+  };
   for (const [fen, error] of Object.entries(bad)) assert.throws(() => readFen(fen), error, fen);
   let fen = place(place(EMPTY, 'e1', { type: 'k', color: 'w' }), 'g1', { type: 'k', color: 'w' });
   assert.equal(fen.split(' ')[0], '8/8/8/8/8/8/8/6K1'); // one king only

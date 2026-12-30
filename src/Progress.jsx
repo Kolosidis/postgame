@@ -23,12 +23,33 @@ function Week() {
     <div className="card progress">
       <h3>Your last seven days</h3>
       {now ? (
-        <p><strong>{plural(now.games, 'game')} reviewed, {now.accuracy.toFixed(1)} average accuracy.</strong> {before && (Math.abs(change) < 1 ? 'About the same as the week before. ' : `That is ${Math.abs(change).toFixed(1)} ${change > 0 ? 'better' : 'lower'} than the week before. `)}You made {now.serious.toFixed(1)} serious mistakes a game{before && `, against ${before.serious.toFixed(1)}`}.</p>
-      ) : <p>No games from this week reviewed yet. The week before you averaged {before.accuracy.toFixed(1)} accuracy.</p>}
-      {spot && <p>One thing to work on: <strong>{TOPICS[spot].name.toLowerCase()}</strong>.</p>}
+        <p>
+          <strong>
+            {plural(now.games, 'game')} reviewed, {now.accuracy.toFixed(1)} average accuracy.
+          </strong>{' '}
+          {before &&
+            (Math.abs(change) < 1
+              ? 'About the same as the week before. '
+              : `That is ${Math.abs(change).toFixed(1)} ${change > 0 ? 'better' : 'lower'} than the week before. `)}
+          You made {now.serious.toFixed(1)} serious mistakes a game{before && `, against ${before.serious.toFixed(1)}`}.
+        </p>
+      ) : (
+        <p>No games from this week reviewed yet. The week before you averaged {before.accuracy.toFixed(1)} accuracy.</p>
+      )}
+      {spot && (
+        <p>
+          One thing to work on: <strong>{TOPICS[spot].name.toLowerCase()}</strong>.
+        </p>
+      )}
       <div className="actions">
-        {spot && <a className="button primary" href={`#/train/puzzles-${spot}`}>Practise {TOPICS[spot].name.toLowerCase()}</a>}
-        <a className={spot ? 'button' : 'button primary'} href="#/">Review a game</a>
+        {spot && (
+          <a className="button primary" href={`#/train/puzzles-${spot}`}>
+            Practise {TOPICS[spot].name.toLowerCase()}
+          </a>
+        )}
+        <a className={spot ? 'button' : 'button primary'} href="#/">
+          Review a game
+        </a>
       </div>
     </div>
   );
@@ -62,16 +83,33 @@ function PuzzleLevel() {
   const days = levels().slice(-30);
   if (!days.length) return null;
   const now = days.at(-1)[1];
-  if (days.length < 2) return <div className="card progress"><h3>Puzzle level</h3><p>Your level is {now}. The chart starts on your second day of puzzles.</p></div>;
+  if (days.length < 2)
+    return (
+      <div className="card progress">
+        <h3>Puzzle level</h3>
+        <p>Your level is {now}. The chart starts on your second day of puzzles.</p>
+      </div>
+    );
   const all = days.map(([, level]) => level);
   const best = Math.max(...all);
-  const date = (day) => new Date(day * 86400000).toLocaleDateString('en', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+  const date = (day) =>
+    new Date(day * 86400000).toLocaleDateString('en', { day: 'numeric', month: 'short', timeZone: 'UTC' });
   return (
     <div className="card progress">
       <h3>Puzzle level</h3>
-      <p>Now {now}. The highest was {best}.</p>
-      <LineChart low={Math.floor(Math.min(...all) / 100) * 100} high={Math.ceil((best + 1) / 100) * 100}
-        points={days.map(([day, level]) => ({ key: day, href: '#/train/puzzles', tip: `${date(day)}: level ${level}`, value: level }))} />
+      <p>
+        Now {now}. The highest was {best}.
+      </p>
+      <LineChart
+        low={Math.floor(Math.min(...all) / 100) * 100}
+        high={Math.ceil((best + 1) / 100) * 100}
+        points={days.map(([day, level]) => ({
+          key: day,
+          href: '#/train/puzzles',
+          tip: `${date(day)}: level ${level}`,
+          value: level,
+        }))}
+      />
     </div>
   );
 }
@@ -82,32 +120,76 @@ const accuracyOf = (games) => mean(games.map((g) => g.accuracy));
 // Accuracy and serious mistakes in the last 30 reviewed games.
 function Games() {
   const games = gameLog().slice(-30);
-  if (games.length < 3) return <p className="lead">Review {games.length ? `${3 - games.length} more of your games` : 'three of your games'} to see a chart of your accuracy and mistakes. <strong>Patterns</strong>, next to your game list, reviews 10 or 20 at once.</p>;
+  if (games.length < 3)
+    return (
+      <p className="lead">
+        Review {games.length ? `${3 - games.length} more of your games` : 'three of your games'} to see a chart of your
+        accuracy and mistakes. <strong>Patterns</strong>, next to your game list, reviews 10 or 20 at once.
+      </p>
+    );
   const half = Math.min(10, Math.floor(games.length / 2));
   const before = accuracyOf(games.slice(-2 * half, -half));
   const recent = accuracyOf(games.slice(-half));
   const change = recent - before;
   const most = Math.max(1, ...games.map((g) => g.serious));
   const date = (g) => g.date.split(' ')[0].replaceAll('.', '-');
-  const tip = (g) => `${g.result} against ${g.foe}, ${date(g)}: accuracy ${g.accuracy.toFixed(1)}, ${plural(g.serious, 'serious mistake')}`;
+  const tip = (g) =>
+    `${g.result} against ${g.foe}, ${date(g)}: accuracy ${g.accuracy.toFixed(1)}, ${plural(g.serious, 'serious mistake')}`;
   return (
     <div className="card progress">
-      {half >= 3 && <p><strong>{Math.abs(change) < 1 ? 'About the same as before.' : change > 0 ? 'You are improving.' : 'A little lower than before.'}</strong> Your last {half} games averaged {recent.toFixed(1)} accuracy, the {half} before them {before.toFixed(1)}.</p>}
+      {half >= 3 && (
+        <p>
+          <strong>
+            {Math.abs(change) < 1
+              ? 'About the same as before.'
+              : change > 0
+                ? 'You are improving.'
+                : 'A little lower than before.'}
+          </strong>{' '}
+          Your last {half} games averaged {recent.toFixed(1)} accuracy, the {half} before them {before.toFixed(1)}.
+        </p>
+      )}
       <h3>Accuracy per game</h3>
-      <LineChart low={Math.min(80, Math.floor(Math.min(...games.map((g) => g.accuracy)) / 10) * 10)} high={100}
-        points={games.map((g) => ({ key: g.route, href: g.route, tip: tip(g), value: g.accuracy }))} />
+      <LineChart
+        low={Math.min(80, Math.floor(Math.min(...games.map((g) => g.accuracy)) / 10) * 10)}
+        high={100}
+        points={games.map((g) => ({ key: g.route, href: g.route, tip: tip(g), value: g.accuracy }))}
+      />
       <h3>Serious mistakes per game</h3>
       <div className="chart bars" aria-hidden="true">
         <span className="top-label">{most}</span>
         <span className="low-label">0</span>
-        {games.map((g, i) => <a key={g.route} href={g.route} tabIndex={-1} className={side(i, games.length)} data-tip={tip(g)}><i style={{ height: `${(g.serious / most) * 100}%` }} /></a>)}
+        {games.map((g, i) => (
+          <a key={g.route} href={g.route} tabIndex={-1} className={side(i, games.length)} data-tip={tip(g)}>
+            <i style={{ height: `${(g.serious / most) * 100}%` }} />
+          </a>
+        ))}
       </div>
       <p className="odds">Oldest on the left, newest on the right. Pick a game to open its review.</p>
       <details>
         <summary>Show as a table</summary>
         <table className="stats">
-          <thead><tr><th scope="col">Game</th><th scope="col">Accuracy</th><th scope="col">Serious mistakes</th></tr></thead>
-          <tbody>{games.toReversed().map((g) => <tr key={g.route}><th scope="row"><a href={g.route}>{g.result} vs {g.foe}</a> <small>{date(g)}</small></th><td>{g.accuracy.toFixed(1)}</td><td>{g.serious}</td></tr>)}</tbody>
+          <thead>
+            <tr>
+              <th scope="col">Game</th>
+              <th scope="col">Accuracy</th>
+              <th scope="col">Serious mistakes</th>
+            </tr>
+          </thead>
+          <tbody>
+            {games.toReversed().map((g) => (
+              <tr key={g.route}>
+                <th scope="row">
+                  <a href={g.route}>
+                    {g.result} vs {g.foe}
+                  </a>{' '}
+                  <small>{date(g)}</small>
+                </th>
+                <td>{g.accuracy.toFixed(1)}</td>
+                <td>{g.serious}</td>
+              </tr>
+            ))}
+          </tbody>
         </table>
       </details>
     </div>

@@ -28,14 +28,19 @@ function saved() {
     const g = JSON.parse(storage.getItem('play'));
     replay(g.moves, g.start);
     return OPPONENTS.some((o) => o.id === g.level) ? g : null;
-  } catch { return null; }
+  } catch {
+    return null;
+  }
 }
 
 // Why the game ended, or null while it goes on. `result` is as in a PGN.
 function ended(chess, game) {
   const lost = game.side === 'white' ? '0-1' : '1-0';
   if (game.resigned) return { title: 'You resigned', result: lost };
-  if (chess.isCheckmate()) return chess.turn() === game.side[0] ? { title: 'Checkmate. The computer won', result: lost } : { title: 'Checkmate. You won!', result: game.side === 'white' ? '1-0' : '0-1' };
+  if (chess.isCheckmate())
+    return chess.turn() === game.side[0]
+      ? { title: 'Checkmate. The computer won', result: lost }
+      : { title: 'Checkmate. You won!', result: game.side === 'white' ? '1-0' : '0-1' };
   if (chess.isStalemate()) return { title: 'A draw by stalemate', result: '1/2-1/2' };
   if (chess.isDraw()) return { title: 'A draw', result: '1/2-1/2' };
   return null;
@@ -45,10 +50,23 @@ function ended(chess, game) {
 export default function Play({ from }) {
   useTitle('Play the computer');
   const [game, setGame] = useState(() => (from ? null : saved()));
-  const change = (g) => { setGame(g); save('play', JSON.stringify(g)); };
+  const change = (g) => {
+    setGame(g);
+    save('play', JSON.stringify(g));
+  };
   return (
     <main className={game ? 'review lesson' : 'home'}>
-      {game ? <Game game={game} onChange={change} /> : <Choose from={from} onStart={(g) => { change(g); if (from) location.replace('#/play'); }} />}
+      {game ? (
+        <Game game={game} onChange={change} />
+      ) : (
+        <Choose
+          from={from}
+          onStart={(g) => {
+            change(g);
+            if (from) location.replace('#/play');
+          }}
+        />
+      )}
     </main>
   );
 }
@@ -59,31 +77,72 @@ function Choose({ from, onStart }) {
     try {
       const start = readFen(from);
       return new Chess(start).isGameOver() ? { problem: 'The game is already over in that position.' } : { start };
-    } catch { return { problem: 'The position in that link could not be read.' }; }
+    } catch {
+      return { problem: 'The position in that link could not be read.' };
+    }
   });
   const [side, setSide] = useState(fen?.split(' ')[1] === 'b' ? 'black' : 'white');
-  const [busy] = useState(() => { const g = fen && saved(); return !!g && g.moves.length > 0 && !ended(replay(g.moves, g.start), g); });
+  const [busy] = useState(() => {
+    const g = fen && saved();
+    return !!g && g.moves.length > 0 && !ended(replay(g.moves, g.start), g);
+  });
   function start(e) {
     e.preventDefault();
     const form = new FormData(e.target);
-    onStart({ level: form.get('level'), side: side === 'random' ? (Math.random() < 0.5 ? 'white' : 'black') : side, start: fen, moves: [], resigned: false, coach: form.has('coach') });
+    onStart({
+      level: form.get('level'),
+      side: side === 'random' ? (Math.random() < 0.5 ? 'white' : 'black') : side,
+      start: fen,
+      moves: [],
+      resigned: false,
+      coach: form.has('coach'),
+    });
   }
   return (
     <div className="start">
       <h1>Play the computer</h1>
-      <p className="lead">{fen ? `The game starts from this position, with ${fen.split(' ')[1] === 'w' ? 'White' : 'Black'} to move.` : 'Play a full game with no clock, then review it to see what to do better.'}</p>
-      {problem && <p className="error" role="alert">{problem}</p>}
-      {fen && <div className="from"><Board id="from" fen={fen} orientation={side === 'black' ? 'black' : 'white'} /></div>}
+      <p className="lead">
+        {fen
+          ? `The game starts from this position, with ${fen.split(' ')[1] === 'w' ? 'White' : 'Black'} to move.`
+          : 'Play a full game with no clock, then review it to see what to do better.'}
+      </p>
+      {problem && (
+        <p className="error" role="alert">
+          {problem}
+        </p>
+      )}
+      {fen && (
+        <div className="from">
+          <Board id="from" fen={fen} orientation={side === 'black' ? 'black' : 'white'} />
+        </div>
+      )}
       {busy && <p>You have a game in progress. Starting this one replaces it.</p>}
       <form className="choose" onSubmit={start}>
         <fieldset>
           <legend>Opponent</legend>
-          {OPPONENTS.map((o, i) => <label key={o.id} className="toggle"><input type="radio" name="level" value={o.id} defaultChecked={i === 0} /> <span><strong>{o.name}</strong> {o.about}</span></label>)}
+          {OPPONENTS.map((o, i) => (
+            <label key={o.id} className="toggle">
+              <input type="radio" name="level" value={o.id} defaultChecked={i === 0} />{' '}
+              <span>
+                <strong>{o.name}</strong> {o.about}
+              </span>
+            </label>
+          ))}
         </fieldset>
-        <label className="turn">You play
-          <select value={side} onChange={(e) => setSide(e.target.value)}><option value="white">White</option><option value="black">Black</option><option value="random">Surprise me</option></select>
+        <label className="turn">
+          You play
+          <select value={side} onChange={(e) => setSide(e.target.value)}>
+            <option value="white">White</option>
+            <option value="black">Black</option>
+            <option value="random">Surprise me</option>
+          </select>
         </label>
-        <label className="toggle"><input type="checkbox" name="coach" defaultChecked /> <span><strong>Coach</strong> Warns you after a serious mistake, so you can take the move back.</span></label>
+        <label className="toggle">
+          <input type="checkbox" name="coach" defaultChecked />{' '}
+          <span>
+            <strong>Coach</strong> Warns you after a serious mistake, so you can take the move back.
+          </span>
+        </label>
         <button className="primary">Start the game</button>
       </form>
     </div>
@@ -102,21 +161,31 @@ function Game({ game, onChange }) {
   const opponent = OPPONENTS.find((o) => o.id === level);
   const [warning, setWarning] = useState(null); // what is wrong with the move just played
   const evals = useRef({}); // the coach's results, by FEN
-  const add = (m) => { playMove(m.san); onChange({ ...game, moves: [...moves, m.lan] }); };
+  const add = (m) => {
+    playMove(m.san);
+    onChange({ ...game, moves: [...moves, m.lan] });
+  };
 
   useEffect(() => {
     if (over || mine) return;
     const ctl = new AbortController();
     setError('');
     (async () => {
-      const wrong = game.coach && history.length && game.kept !== moves.length ? await check(history.at(-1), ctl.signal) : null;
+      const wrong =
+        game.coach && history.length && game.kept !== moves.length ? await check(history.at(-1), ctl.signal) : null;
       if (ctl.signal.aborted) return;
-      if (wrong) { setWarning(wrong); return; }
+      if (wrong) {
+        setWarning(wrong);
+        return;
+      }
       // A short pause, so the player sees their own move land first.
       const [uci] = await Promise.all([opponentMove(chess, level, ctl.signal), new Promise((r) => setTimeout(r, 500))]);
       if (!ctl.signal.aborted) add(new Chess(chess.fen()).move(toMove(uci)));
     })().catch((e) => !ctl.signal.aborted && setError(e.message));
-    return () => { ctl.abort(); setWarning(null); };
+    return () => {
+      ctl.abort();
+      setWarning(null);
+    };
   }, [game, tries]);
 
   async function look(fen, signal) {
@@ -157,29 +226,102 @@ function Game({ game, onChange }) {
   const last = history.at(-1);
   return (
     <>
-      <div className="lessonhead"><h1>Playing: {opponent.name}</h1></div>
+      <div className="lessonhead">
+        <h1>Playing: {opponent.name}</h1>
+      </div>
       <section className="boardcol">
-        <Board id="play" fen={chess.fen()} orientation={side} playable={mine ? chess.fen() : null} onMove={onMove} last={last} />
+        <Board
+          id="play"
+          fen={chess.fen()}
+          orientation={side}
+          playable={mine ? chess.fen() : null}
+          onMove={onMove}
+          last={last}
+        />
       </section>
       <section className="panel">
-        {error && <div className="error" role="alert"><p>{error}</p><div className="actions"><button onClick={() => setTries(tries + 1)}>Try again</button></div></div>}
+        {error && (
+          <div className="error" role="alert">
+            <p>{error}</p>
+            <div className="actions">
+              <button onClick={() => setTries(tries + 1)}>Try again</button>
+            </div>
+          </div>
+        )}
         <div className="card coach" aria-live="polite">
-          <h2>{warning ? `Careful with ${simple ? moveInWords(last.san) : last.san}` : over ? over.title : mine ? 'Your move' : 'The computer is thinking…'}</h2>
+          <h2>
+            {warning
+              ? `Careful with ${simple ? moveInWords(last.san) : last.san}`
+              : over
+                ? over.title
+                : mine
+                  ? 'Your move'
+                  : 'The computer is thinking…'}
+          </h2>
           {warning && <Text>{warning}</Text>}
-          {last && !over && mine && <p>The computer played {simple ? moveInWords(last.san) : last.san}.{chess.isCheck() && ' You are in check.'}</p>}
-          {!last && mine && <p>You play {side === 'white' ? 'White' : 'Black'}. Drag a piece, or tap it and then its square.</p>}
+          {last && !over && mine && (
+            <p>
+              The computer played {simple ? moveInWords(last.san) : last.san}.{chess.isCheck() && ' You are in check.'}
+            </p>
+          )}
+          {!last && mine && (
+            <p>You play {side === 'white' ? 'White' : 'Black'}. Drag a piece, or tap it and then its square.</p>
+          )}
           {mine && <MoveInput fen={chess.fen()} label="Type a move" onMove={onMove} />}
           <div className="actions">
-            {warning && <button className="primary" onClick={undo}>Take it back</button>}
+            {warning && (
+              <button className="primary" onClick={undo}>
+                Take it back
+              </button>
+            )}
             {warning && <button onClick={() => onChange({ ...game, kept: moves.length })}>Play it anyway</button>}
-            {review && <a className="button primary" href={review}>Review this game</a>}
-            {over && <button className={review ? undefined : 'primary'} onClick={() => onChange(null)}>New game</button>}
-            {over && game.start && <button onClick={() => onChange({ ...game, moves: [], resigned: false, kept: undefined })}>Same position again</button>}
+            {review && (
+              <a className="button primary" href={review}>
+                Review this game
+              </a>
+            )}
+            {over && (
+              <button className={review ? undefined : 'primary'} onClick={() => onChange(null)}>
+                New game
+              </button>
+            )}
+            {over && game.start && (
+              <button onClick={() => onChange({ ...game, moves: [], resigned: false, kept: undefined })}>
+                Same position again
+              </button>
+            )}
             {!over && !warning && moves.length >= back && <button onClick={undo}>Take back</button>}
-            {!over && (moves.length ? <button onClick={() => onChange({ ...game, resigned: true })}>Resign</button> : <button onClick={() => { if (game.start) location.hash = playRoute(game.start); else onChange(null); }}>Change opponent</button>)}
+            {!over &&
+              (moves.length ? (
+                <button onClick={() => onChange({ ...game, resigned: true })}>Resign</button>
+              ) : (
+                <button
+                  onClick={() => {
+                    if (game.start) location.hash = playRoute(game.start);
+                    else onChange(null);
+                  }}
+                >
+                  Change opponent
+                </button>
+              ))}
           </div>
         </div>
-        {last && <div className="card"><p className="odds">Moves so far: {history.map((m, i) => (m.color === 'w' ? `${m.before.split(' ')[5]}. ${m.san}` : i ? m.san : `${m.before.split(' ')[5]}… ${m.san}`)).join(' ')}</p></div>}
+        {last && (
+          <div className="card">
+            <p className="odds">
+              Moves so far:{' '}
+              {history
+                .map((m, i) =>
+                  m.color === 'w'
+                    ? `${m.before.split(' ')[5]}. ${m.san}`
+                    : i
+                      ? m.san
+                      : `${m.before.split(' ')[5]}… ${m.san}`,
+                )
+                .join(' ')}
+            </p>
+          </div>
+        )}
       </section>
     </>
   );

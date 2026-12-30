@@ -27,13 +27,30 @@ export function useAnalysis(chess, id, count, startDeep) {
     return () => ctl.abort();
   }, [chess, id, evals, deep, tries]);
 
-  const restart = () => { setError(''); setProgress(0); };
+  const restart = () => {
+    setError('');
+    setProgress(0);
+  };
   return {
-    evals, deep, progress, error,
-    again: () => { restart(); setTries(tries + 1); },
-    deepen: () => { restart(); setDeep(true); setEvals(null); },
+    evals,
+    deep,
+    progress,
+    error,
+    again: () => {
+      restart();
+      setTries(tries + 1);
+    },
+    deepen: () => {
+      restart();
+      setDeep(true);
+      setEvals(null);
+    },
     // The normal review is still saved while a deep one runs, so stopping brings it straight back.
-    stopDeep: () => { restart(); setDeep(false); setEvals(loadReview(id, count)); },
+    stopDeep: () => {
+      restart();
+      setDeep(false);
+      setEvals(loadReview(id, count));
+    },
   };
 }
 
@@ -94,7 +111,13 @@ export function useTrail(moves, evals, ply) {
   }, [trail, extra, evals, ply]);
 
   return {
-    trail, last, here, verdict, error, result: known(here), over: isOver(here, known(here)),
+    trail,
+    last,
+    here,
+    verdict,
+    error,
+    result: known(here),
+    over: isOver(here, known(here)),
     open: () => setTrail([]),
     add: (m) => setTrail([...(trail ?? []), m]),
     undo: () => setTrail(trail.slice(0, -1)),

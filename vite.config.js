@@ -11,8 +11,16 @@ const serviceWorker = {
   generateBundle: {
     order: 'post',
     handler(_, bundle) {
-      const files = ['manifest.webmanifest', 'icon-192.png', ...Object.keys(bundle).filter((f) => f.startsWith('assets/') && !f.endsWith('.png'))];
-      this.emitFile({ type: 'asset', fileName: 'sw.js', source: `const FILES = ${JSON.stringify(files)};\n${readFileSync(new URL('src/sw.js', import.meta.url), 'utf8')}` });
+      const files = [
+        'manifest.webmanifest',
+        'icon-192.png',
+        ...Object.keys(bundle).filter((f) => f.startsWith('assets/') && !f.endsWith('.png')),
+      ];
+      this.emitFile({
+        type: 'asset',
+        fileName: 'sw.js',
+        source: `const FILES = ${JSON.stringify(files)};\n${readFileSync(new URL('src/sw.js', import.meta.url), 'utf8')}`,
+      });
     },
   },
 };
@@ -23,12 +31,21 @@ const guide = {
   transform(md, id) {
     if (!id.endsWith('.md')) return;
     const pictures = [];
-    const html = marked.parse(md)
+    const html = marked
+      .parse(md)
       // The same section names as on GitHub. The g- keeps them apart from the app's own ids.
-      .replace(/<h2>(.*?)<\/h2>/g, (_, title) => `<h2 id="g-${title.toLowerCase().replace(/&#?\w+;|[^\w\s-]/g, '').replace(/\s/g, '-')}">${title}</h2>`)
+      .replace(
+        /<h2>(.*?)<\/h2>/g,
+        (_, title) =>
+          `<h2 id="g-${title
+            .toLowerCase()
+            .replace(/&#?\w+;|[^\w\s-]/g, '')
+            .replace(/\s/g, '-')}">${title}</h2>`,
+      )
       .replaceAll('href="#', 'href="#/guide/')
       .replaceAll('href="README.md"', 'href="https://github.com/Kolosidis/postgame#readme"')
-      .replaceAll('<table>', '<div class="wide-table"><table>').replaceAll('</table>', '</table></div>')
+      .replaceAll('<table>', '<div class="wide-table"><table>')
+      .replaceAll('</table>', '</table></div>')
       // The size is in the file, so the page does not jump while pictures load.
       .replace(/<img src="(docs\/[\w-]+\.png)"/g, (_, src) => {
         const png = readFileSync(new URL(src, import.meta.url));

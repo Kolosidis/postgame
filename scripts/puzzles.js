@@ -14,7 +14,17 @@ import { parseInfo } from '../src/analysis.js';
 
 const here = (path) => fileURLToPath(new URL(path, import.meta.url));
 // Our topic: Lichess's themes. The first topic that fits gets the puzzle, so rare ones come first.
-const TOPICS = { 'back-rank': ['backRankMate'], skewer: ['skewer'], trapped: ['trappedPiece'], discovery: ['discoveredAttack', 'discoveredCheck'], pin: ['pin'], mate: ['mateIn1'], mate2: ['mateIn2'], hanging: ['hangingPiece'], fork: ['fork'] };
+const TOPICS = {
+  'back-rank': ['backRankMate'],
+  skewer: ['skewer'],
+  trapped: ['trappedPiece'],
+  discovery: ['discoveredAttack', 'discoveredCheck'],
+  pin: ['pin'],
+  mate: ['mateIn1'],
+  mate2: ['mateIn2'],
+  hanging: ['hangingPiece'],
+  fork: ['fork'],
+};
 const PER_TOPIC = 300;
 const [LOW, HIGH] = [500, 1700];
 const PER_STEP = Math.ceil(PER_TOPIC / ((HIGH - LOW) / 100)); // the same number for every 100 rating points
@@ -34,9 +44,30 @@ function swing(fen, line) {
   return sum;
 }
 
-const rows = readFileSync(process.argv[2], 'utf8').split('\n').slice(1).map((l) => l.split(',')).filter((r) => r.length > 8)
-  .map(([id, fen, moves, rating, deviation, popularity, plays, themes]) => ({ id, fen, moves: moves.split(' '), rating: +rating, deviation: +deviation, popularity: +popularity, plays: +plays, themes: themes.split(' ') }))
-  .filter((p) => p.rating >= LOW && p.rating < HIGH && p.deviation <= 90 && p.popularity >= 85 && p.plays >= 500 && p.moves.length <= 6);
+const rows = readFileSync(process.argv[2], 'utf8')
+  .split('\n')
+  .slice(1)
+  .map((l) => l.split(','))
+  .filter((r) => r.length > 8)
+  .map(([id, fen, moves, rating, deviation, popularity, plays, themes]) => ({
+    id,
+    fen,
+    moves: moves.split(' '),
+    rating: +rating,
+    deviation: +deviation,
+    popularity: +popularity,
+    plays: +plays,
+    themes: themes.split(' '),
+  }))
+  .filter(
+    (p) =>
+      p.rating >= LOW &&
+      p.rating < HIGH &&
+      p.deviation <= 90 &&
+      p.popularity >= 85 &&
+      p.plays >= 500 &&
+      p.moves.length <= 6,
+  );
 
 const topics = Object.fromEntries(Object.keys(TOPICS).map((t) => [t, []]));
 const filled = {};
@@ -51,23 +82,40 @@ for (const p of rows) {
 }
 for (const list of Object.values(topics)) list.sort((a, b) => a[1] - b[1]);
 const lines = (list) => `[\n${list.map((x) => JSON.stringify(x)).join(',\n')}\n]`;
-writeFileSync(here('../src/puzzles.json'), `{\n${Object.entries(topics).map(([t, list]) => `"${t}": ${lines(list)}`).join(',\n')}\n}\n`);
-console.log(Object.entries(topics).map(([t, l]) => `${t} ${l.length}`).join(', '));
+writeFileSync(
+  here('../src/puzzles.json'),
+  `{\n${Object.entries(topics)
+    .map(([t, list]) => `"${t}": ${lines(list)}`)
+    .join(',\n')}\n}\n`,
+);
+console.log(
+  Object.entries(topics)
+    .map(([t, l]) => `${t} ${l.length}`)
+    .join(', '),
+);
 
 // ---------- "Is this move safe?": [fen, move, what follows, 1 if safe] ----------
 
 // Node only runs the engine as a .cjs file, with its .wasm beside it.
 const dir = mkdtempSync(join(tmpdir(), 'postgame-'));
-for (const [from, to] of [['js', 'cjs'], ['wasm', 'wasm']]) copyFileSync(here(`../public/engine/stockfish-19-lite-single.${from}`), join(dir, `sf.${to}`));
+for (const [from, to] of [
+  ['js', 'cjs'],
+  ['wasm', 'wasm'],
+])
+  copyFileSync(here(`../public/engine/stockfish-19-lite-single.${from}`), join(dir, `sf.${to}`));
 function startEngine() {
   const engine = spawn(process.execPath, [join(dir, 'sf.cjs')]);
   let onLine = () => {};
   createInterface({ input: engine.stdout }).on('line', (l) => onLine(l));
-  const ask = (commands, end) => new Promise((done) => {
-    const out = [];
-    onLine = (l) => { out.push(l); if (l.startsWith(end)) done(out); };
-    engine.stdin.write(`${commands.join('\n')}\n`);
-  });
+  const ask = (commands, end) =>
+    new Promise((done) => {
+      const out = [];
+      onLine = (l) => {
+        out.push(l);
+        if (l.startsWith(end)) done(out);
+      };
+      engine.stdin.write(`${commands.join('\n')}\n`);
+    });
   return {
     stop: () => engine.kill(),
     // The best three moves, in centipawns for the side to move. Null if a mate can be forced.
@@ -91,9 +139,14 @@ async function work(engine) {
     if (!safe && !isBlunder(p)) continue;
     const found = await engine.best(p.fen);
     if (!found || Math.abs(found[0].cp) > 300) continue; // a normal position, not already decided
-    if (!safe) { drill.push([p.fen, p.moves[0], p.moves.slice(1).join(' '), 0]); continue; } // the blunder that the puzzle punishes
+    if (!safe) {
+      drill.push([p.fen, p.moves[0], p.moves.slice(1).join(' '), 0]);
+      continue;
+    } // the blunder that the puzzle punishes
     // Any of the engine's choices that is about as good as the first and loses nothing.
-    const fine = found.filter((i) => found[0].cp - i.cp <= 40 && i.pv.length > 3 && [2, 4].every((n) => swing(p.fen, i.pv.slice(0, n)) >= 0));
+    const fine = found.filter(
+      (i) => found[0].cp - i.cp <= 40 && i.pv.length > 3 && [2, 4].every((n) => swing(p.fen, i.pv.slice(0, n)) >= 0),
+    );
     if (fine.length) drill.push([p.fen, fine.at(-1).pv[0], fine.at(-1).pv.slice(1, 4).join(' '), 1]);
   }
   engine.stop();

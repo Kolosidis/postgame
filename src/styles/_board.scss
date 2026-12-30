@@ -1,38 +1,154 @@
 // The board and everything around it.
 @use 'mixins' as *;
 
-.boardrow { display: flex; gap: .5rem; }
-.board {
-  position: relative; flex: 1; min-width: 0;
-  [role=button] { all: unset; display: block; } // pieces are named as buttons, but must not look like them
-  > .badge { position: absolute; z-index: 5; width: 1.9rem; height: 1.9rem; font-size: 1rem; transform: translate(-50%, -50%); box-shadow: 0 1px 4px #0008; pointer-events: none; }
+.boardrow {
+  display: flex;
+  gap: 0.5rem;
 }
-.piece { display: block; width: 100%; height: 100%; }
-.evalbar { display: flex; align-items: flex-end; width: 18px; overflow: hidden; outline: 1px solid var(--line); border-radius: 3px; background: var(--ink); div { width: 100%; background: var(--chalk); transition: height .3s; } }
-.chip { display: inline-block; flex: none; width: .85em; height: .85em; border: 1px solid var(--muted); border-radius: 3px; &.white { background: var(--chalk); } &.black { background: var(--ink); } }
-.player { display: flex; align-items: center; gap: .5rem; }
-.accuracy { margin-left: auto; font-weight: 700; font-variant-numeric: tabular-nums; }
+.board {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  [role='button'] {
+    all: unset;
+    display: block;
+  } // pieces are named as buttons, but must not look like them
+  > .badge {
+    position: absolute;
+    z-index: 5;
+    width: 1.9rem;
+    height: 1.9rem;
+    font-size: 1rem;
+    transform: translate(-50%, -50%);
+    box-shadow: 0 1px 4px #0008;
+    pointer-events: none;
+  }
+}
+.piece {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.evalbar {
+  display: flex;
+  align-items: flex-end;
+  width: 18px;
+  overflow: hidden;
+  outline: 1px solid var(--line);
+  border-radius: 3px;
+  background: var(--ink);
+  div {
+    width: 100%;
+    background: var(--chalk);
+    transition: height 0.3s;
+  }
+}
+.chip {
+  display: inline-block;
+  flex: none;
+  width: 0.85em;
+  height: 0.85em;
+  border: 1px solid var(--muted);
+  border-radius: 3px;
+  &.white {
+    background: var(--chalk);
+  }
+  &.black {
+    background: var(--ink);
+  }
+}
+.player {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.accuracy {
+  margin-left: auto;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
 
 .controls {
-  display: flex; gap: .4rem;
-  button { flex: 1; padding: .5rem .3rem; }
-  svg { display: block; margin: 0 auto; }
+  display: flex;
+  gap: 0.4rem;
+  button {
+    flex: 1;
+    padding: 0.5rem 0.3rem;
+  }
+  svg {
+    display: block;
+    margin: 0 auto;
+  }
   // On phones the move buttons stay under the thumb.
-  @include up-to(860px) { position: fixed; inset: auto 0 0; z-index: 10; padding: .5rem .6rem max(.5rem, env(safe-area-inset-bottom)); border-top: 1px solid var(--line); background: var(--bg); button { min-height: 44px; } }
+  @include up-to(860px) {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 10;
+    padding: 0.5rem 0.6rem max(0.5rem, env(safe-area-inset-bottom));
+    border-top: 1px solid var(--line);
+    background: var(--bg);
+    button {
+      min-height: 44px;
+    }
+  }
 }
-.controls, .line, .brushes { [aria-pressed=true] { --pico-background-color: var(--accent); --pico-border-color: var(--accent); --pico-color: var(--on-accent); } }
-.previewing { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; padding: .4rem .4rem .4rem .8rem; border-radius: 6px; background: light-dark(#f7e6b8, #4a3d1c); }
+.controls,
+.line,
+.brushes {
+  [aria-pressed='true'] {
+    --pico-background-color: var(--accent);
+    --pico-border-color: var(--accent);
+    --pico-color: var(--on-accent);
+  }
+}
+.previewing {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.4rem 0.4rem 0.4rem 0.8rem;
+  border-radius: 6px;
+  background: light-dark(#f7e6b8, #4a3d1c);
+}
 
 // Pieces to pick from: setting up a position, and promotion.
 .brushes {
-  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .3rem;
-  button { display: grid; place-items: center; padding: .15rem; --pico-background-color: var(--sq-dark); }
-  :is(svg, img) { width: 100%; max-width: 44px; height: auto; }
-  [aria-pressed=true] { outline: 3px solid var(--link); outline-offset: 1px; }
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.3rem;
+  button {
+    display: grid;
+    place-items: center;
+    padding: 0.15rem;
+    --pico-background-color: var(--sq-dark);
+  }
+  :is(svg, img) {
+    width: 100%;
+    max-width: 44px;
+    height: auto;
+  }
+  [aria-pressed='true'] {
+    outline: 3px solid var(--link);
+    outline-offset: 1px;
+  }
 }
 .promotion {
-  padding: .6rem; @include surface;
-  &::backdrop { background: #0006; }
-  .brushes { grid-template-columns: repeat(4, 4rem); :is(svg, img) { max-width: none; } }
+  padding: 0.6rem;
+  @include surface;
+  &::backdrop {
+    background: #0006;
+  }
+  .brushes {
+    grid-template-columns: repeat(4, 4rem);
+    :is(svg, img) {
+      max-width: none;
+    }
+  }
 }
-.fen { display: grid; grid-template-columns: minmax(0, 1fr); gap: .3rem; width: 100%; }
+.fen {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.3rem;
+  width: 100%;
+}

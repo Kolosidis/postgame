@@ -6,13 +6,35 @@
   $enable-responsive-typography: false,
   $modules: (
     'themes/default': false,
-    'layout/document': false, 'layout/landmarks': false, 'layout/container': false, 'layout/section': false, 'layout/grid': false, 'layout/overflow-auto': false,
-    'content/link': false, 'content/typography': false, 'content/embedded': false, 'content/code': false, 'content/figure': false, 'content/misc': false,
-    'forms/input-color': false, 'forms/input-date': false, 'forms/input-file': false, 'forms/input-range': false, 'forms/input-search': false,
-    'components/accordion': false, 'components/card': false, 'components/dropdown': false, 'components/group': false, 'components/loading': false,
-    'components/modal': false, 'components/nav': false, 'components/tooltip': false
+    'layout/document': false,
+    'layout/landmarks': false,
+    'layout/container': false,
+    'layout/section': false,
+    'layout/grid': false,
+    'layout/overflow-auto': false,
+    'content/link': false,
+    'content/typography': false,
+    'content/embedded': false,
+    'content/code': false,
+    'content/figure': false,
+    'content/misc': false,
+    'forms/input-color': false,
+    'forms/input-date': false,
+    'forms/input-file': false,
+    'forms/input-range': false,
+    'forms/input-search': false,
+    'components/accordion': false,
+    'components/card': false,
+    'components/dropdown': false,
+    'components/group': false,
+    'components/loading': false,
+    'components/modal': false,
+    'components/nav': false,
+    'components/tooltip': false,
   )
 );
 
 // Links that look like buttons.
-.button { @extend button; }
+.button {
+  @extend button;
+}

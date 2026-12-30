@@ -7,7 +7,20 @@ import { MoveInput } from './Retry.jsx';
 import { CLASSES, isBad } from './analysis.js';
 
 // Free play from any position. `verdict` is null until the engine has judged the last move.
-export default function Explore({ fen, over, trail, score, verdict, error, best, active, onMove, onUndo, onClose, onPick }) {
+export default function Explore({
+  fen,
+  over,
+  trail,
+  score,
+  verdict,
+  error,
+  best,
+  active,
+  onMove,
+  onUndo,
+  onClose,
+  onPick,
+}) {
   const { simple } = useSettings();
   const say = (san) => (simple ? moveInWords(san) : san);
   const last = trail.at(-1);
@@ -16,7 +29,15 @@ export default function Explore({ fen, over, trail, score, verdict, error, best,
   return (
     <div className="card coach" aria-live="polite" style={item && { '--tone': COLORS[item.cls] }}>
       <h2>
-        {item ? <><Badge cls={item.cls} /> {simple ? capital(say(last.san)) : last.san} {CLASSES[item.cls].phrase}</> : last ? `You played ${say(last.san)}` : 'Try your own moves'}
+        {item ? (
+          <>
+            <Badge cls={item.cls} /> {simple ? capital(say(last.san)) : last.san} {CLASSES[item.cls].phrase}
+          </>
+        ) : last ? (
+          `You played ${say(last.san)}`
+        ) : (
+          'Try your own moves'
+        )}
         {score && !simple && <span className="score">{score.text}</span>}
       </h2>
       {!last && <p>Move any piece on the board, for either side, and the engine will tell you what it thinks.</p>}
@@ -24,10 +45,24 @@ export default function Explore({ fen, over, trail, score, verdict, error, best,
       {error ? <p>{error}</p> : !score ? <p>Checking this position…</p> : null}
       {verdict && (
         <>
-          {!simple && isBad(item.cls) && <p className="odds">{last.color === 'w' ? 'White' : 'Black'}’s winning chances: {Math.round(item.winBefore)}% → {Math.round(item.winAfter)}%</p>}
-          {verdict.notes.played.map((t) => <Text key={t}>{t}</Text>)}
-          {verdict.notes.continuation && <Line title="The engine’s reply" steps={verdict.notes.continuation} active={active} onPick={onPick} />}
-          {verdict.notes.best && item.cls !== 'book' && <p>The engine’s first choice was <strong>{say(verdict.notes.best.san)}</strong>. {simple ? inWords(verdict.notes.best.reasons[0]) : verdict.notes.best.reasons[0]}</p>}
+          {!simple && isBad(item.cls) && (
+            <p className="odds">
+              {last.color === 'w' ? 'White' : 'Black'}’s winning chances: {Math.round(item.winBefore)}% →{' '}
+              {Math.round(item.winAfter)}%
+            </p>
+          )}
+          {verdict.notes.played.map((t) => (
+            <Text key={t}>{t}</Text>
+          ))}
+          {verdict.notes.continuation && (
+            <Line title="The engine’s reply" steps={verdict.notes.continuation} active={active} onPick={onPick} />
+          )}
+          {verdict.notes.best && item.cls !== 'book' && (
+            <p>
+              The engine’s first choice was <strong>{say(verdict.notes.best.san)}</strong>.{' '}
+              {simple ? inWords(verdict.notes.best.reasons[0]) : verdict.notes.best.reasons[0]}
+            </p>
+          )}
         </>
       )}
       {over ? <p>The game is over here.</p> : <MoveInput fen={fen} label={`Type a move for ${side}`} onMove={onMove} />}

@@ -14,7 +14,11 @@ export function castlingFor(fen) {
 }
 
 // Changes one field of a FEN: 1 the side to move, 2 castling, 3 en passant.
-export const withField = (fen, n, value) => fen.split(' ').map((f, i) => (i === n ? value : i === 3 ? '-' : f)).join(' ');
+export const withField = (fen, n, value) =>
+  fen
+    .split(' ')
+    .map((f, i) => (i === n ? value : i === 3 ? '-' : f))
+    .join(' ');
 
 // Puts a piece ({ type, color }, or null to clear) on a square. A second king replaces the first.
 export function place(fen, square, piece) {
@@ -29,16 +33,28 @@ export function place(fen, square, piece) {
 export function readFen(text) {
   const [board, turn = 'w', castling = '-', passant = '-', half = '0', full = '1'] = text.trim().split(/\s+/);
   const count = (re) => (board.match(re) ?? []).length;
-  if (!/^[1-8kqrbnp/]+$/i.test(board) || board.split('/').length !== 8) throw new Error('That is not a position. A FEN looks like this: 8/8/8/4k3/8/8/4P3/4K3 w - - 0 1');
+  if (!/^[1-8kqrbnp/]+$/i.test(board) || board.split('/').length !== 8)
+    throw new Error('That is not a position. A FEN looks like this: 8/8/8/4k3/8/8/4P3/4K3 w - - 0 1');
   if (count(/K/g) !== 1 || count(/k/g) !== 1) throw new Error('Each side needs one king.');
   if (/^[^/]*p|p[^/]*$/i.test(board)) throw new Error('Pawns can’t stand on the first or last row.');
-  if (count(/[A-Z]/g) > 16 || count(/[a-z]/g) > 16 || count(/P/g) > 8 || count(/p/g) > 8) throw new Error('One side has too many pieces: at most 16, with 8 pawns.');
+  if (count(/[A-Z]/g) > 16 || count(/[a-z]/g) > 16 || count(/P/g) > 8 || count(/p/g) > 8)
+    throw new Error('One side has too many pieces: at most 16, with 8 pawns.');
   let fen = [board, turn, '-', passant, half, full].join(' ');
   if (!validateFen(fen).ok) fen = [board, turn, '-', '-', '0', '1'].join(' ');
   if (!validateFen(fen).ok) throw new Error('That position is not complete. Check that you copied all of it.');
-  fen = fen.replace(' - ', ` ${castlingFor(fen).filter((f) => castling.includes(f)).join('') || '-'} `);
+  fen = fen.replace(
+    ' - ',
+    ` ${
+      castlingFor(fen)
+        .filter((f) => castling.includes(f))
+        .join('') || '-'
+    } `,
+  );
   const other = turn === 'w' ? 'b' : 'w';
-  if (loose(withField(fen, 1, other)).inCheck()) throw new Error(`${other === 'w' ? 'White' : 'Black'} is in check, so it must be ${other === 'w' ? 'White' : 'Black'}’s move.`);
+  if (loose(withField(fen, 1, other)).inCheck())
+    throw new Error(
+      `${other === 'w' ? 'White' : 'Black'} is in check, so it must be ${other === 'w' ? 'White' : 'Black'}’s move.`,
+    );
   return fen;
 }
 
@@ -48,11 +64,15 @@ export function standing({ mate, win, cp }) {
   const lead = Math.max(win, 100 - win);
   if (mate) return `${side} can force checkmate in ${Math.abs(mate)}.`;
   if (cp === null) return '';
-  return lead < 55 ? 'The position is about equal.' : `${side} is ${lead < 65 ? 'slightly better' : lead < 85 ? 'clearly better' : 'winning'}.`;
+  return lead < 55
+    ? 'The position is about equal.'
+    : `${side} is ${lead < 65 ? 'slightly better' : lead < 85 ? 'clearly better' : 'winning'}.`;
 }
 // How a finished game ended.
 export function ending(chess) {
   if (chess.isCheckmate()) return `Checkmate. ${chess.turn() === 'w' ? 'Black' : 'White'} wins.`;
   if (chess.isStalemate()) return 'Stalemate: no legal move, and no check. The game is a draw.';
-  return chess.isInsufficientMaterial() ? 'A draw: neither side has enough pieces left to give checkmate.' : 'The game is a draw.';
+  return chess.isInsufficientMaterial()
+    ? 'A draw: neither side has enough pieces left to give checkmate.'
+    : 'The game is a draw.';
 }

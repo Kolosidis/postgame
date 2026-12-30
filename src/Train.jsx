@@ -25,8 +25,18 @@ export default function Train({ id }) {
   const endgame = ENDGAMES.find((e) => e.id === id);
   if (id === 'practice') return <Practice />;
   if (id === 'done') return <Done />;
-  if (id === 'rush' || id === 'squares') return <Suspense fallback={<Loading />}><Timed key={id} id={id} /></Suspense>;
-  if (id === 'safe' || /^puzzles(-|$)/.test(id)) return <Suspense fallback={<Loading />}><Puzzles topic={id.replace(/^puzzles-?/, '')} /></Suspense>;
+  if (id === 'rush' || id === 'squares')
+    return (
+      <Suspense fallback={<Loading />}>
+        <Timed key={id} id={id} />
+      </Suspense>
+    );
+  if (id === 'safe' || /^puzzles(-|$)/.test(id))
+    return (
+      <Suspense fallback={<Loading />}>
+        <Puzzles topic={id.replace(/^puzzles-?/, '')} />
+      </Suspense>
+    );
   if (basic) return <Basic key={id} lesson={basic} />;
   if (endgame) return <Endgame key={id} game={endgame} />;
   return <Index />;
@@ -43,7 +53,10 @@ function Index() {
       {items.map((x) => (
         <li key={x.id}>
           <a href={`#/train/${x.id}`}>
-            <span className="foe"><strong>{x.name}</strong><span>{x.about}</span></span>
+            <span className="foe">
+              <strong>{x.name}</strong>
+              <span>{x.about}</span>
+            </span>
             <span className="meta">{done[x.id] && <b>Done</b>}</span>
           </a>
         </li>
@@ -54,8 +67,20 @@ function Index() {
     <main className="home openings">
       <div className="start">
         <h1>Train</h1>
-        <p className="lead">Practise your own mistakes, learn the ideas behind them, and finish the games you are winning.</p>
-        <label className="toggle"><input type="checkbox" checked={settings.simple} onChange={(e) => saveSettings({ ...settings, simple: e.target.checked })} /> <span><strong>Beginner mode</strong> Moves in words, no engine numbers, and only the three moments that matter most in each game.</span></label>
+        <p className="lead">
+          Practise your own mistakes, learn the ideas behind them, and finish the games you are winning.
+        </p>
+        <label className="toggle">
+          <input
+            type="checkbox"
+            checked={settings.simple}
+            onChange={(e) => saveSettings({ ...settings, simple: e.target.checked })}
+          />{' '}
+          <span>
+            <strong>Beginner mode</strong> Moves in words, no engine numbers, and only the three moments that matter
+            most in each game.
+          </span>
+        </label>
       </div>
       <section>
         <h2>Today’s plan</h2>
@@ -64,12 +89,25 @@ function Index() {
       <section>
         <h2>Practise and play</h2>
         <ul className="lessons">
-          {[['#/train/puzzles', 'Puzzles', 'Thousands of positions from real games, by topic or mixed.'],
+          {[
+            ['#/train/puzzles', 'Puzzles', 'Thousands of positions from real games, by topic or mixed.'],
             ['#/train/safe', 'Is this move safe?', 'Spot the move that loses a piece, before you play it.'],
             ['#/train/rush', 'Puzzle rush', 'As many puzzles as you can in three minutes.'],
             ['#/train/squares', 'Find the square', 'Learn names like e4 and f7, one minute at a time.'],
-            ['#/play', 'Play the computer', 'Five levels, from first steps to full strength. Review the game afterwards.']].map(([to, name, about]) => (
-            <li key={to}><a href={to}><span className="foe"><strong>{name}</strong><span>{about}</span></span></a></li>
+            [
+              '#/play',
+              'Play the computer',
+              'Five levels, from first steps to full strength. Review the game afterwards.',
+            ],
+          ].map(([to, name, about]) => (
+            <li key={to}>
+              <a href={to}>
+                <span className="foe">
+                  <strong>{name}</strong>
+                  <span>{about}</span>
+                </span>
+              </a>
+            </li>
           ))}
         </ul>
       </section>
@@ -78,32 +116,58 @@ function Index() {
         <div className="card">
           {due > 0 ? (
             <>
-              <p><strong>{plural(due, 'position')} ready.</strong> Find the move you missed in the game.</p>
-              <a className="button primary" href="#/train/practice">Practise {Math.min(DAILY, due)} now</a>
+              <p>
+                <strong>{plural(due, 'position')} ready.</strong> Find the move you missed in the game.
+              </p>
+              <a className="button primary" href="#/train/practice">
+                Practise {Math.min(DAILY, due)} now
+              </a>
             </>
           ) : stats.total ? (
             <>
-              <p><strong>Nothing left for today.</strong> {stats.next === null ? 'You have learned every position. Review more games to add new ones.' : `The next one comes back ${stats.next === 1 ? 'tomorrow' : `in ${stats.next} days`}. Reviewing more games adds new ones.`}</p>
-              <a className="button" href="#/">Review a game</a>
+              <p>
+                <strong>Nothing left for today.</strong>{' '}
+                {stats.next === null
+                  ? 'You have learned every position. Review more games to add new ones.'
+                  : `The next one comes back ${stats.next === 1 ? 'tomorrow' : `in ${stats.next} days`}. Reviewing more games adds new ones.`}
+              </p>
+              <a className="button" href="#/">
+                Review a game
+              </a>
             </>
           ) : (
             <>
               <p>Review one of your games, and the positions where you went wrong will wait for you here.</p>
-              <a className="button primary" href="#/">Pick a game</a>
+              <a className="button primary" href="#/">
+                Pick a game
+              </a>
             </>
           )}
-          {stats.total > 0 && <p className="odds">{plural(stats.total, 'position')} saved, {stats.learned} learned. Solve one six times in a row and it counts as learned.</p>}
+          {stats.total > 0 && (
+            <p className="odds">
+              {plural(stats.total, 'position')} saved, {stats.learned} learned. Solve one six times in a row and it
+              counts as learned.
+            </p>
+          )}
         </div>
       </section>
       <section>
         <h2>Lessons</h2>
-        {[['How the pieces move', 'The rules, one piece at a time.', MOVES], ['The basics', 'The ideas behind most mistakes.', BASICS], ['Endgames against the engine', 'Finish the games you are winning.', ENDGAMES]].map(([name, about, items]) => {
+        {[
+          ['How the pieces move', 'The rules, one piece at a time.', MOVES],
+          ['The basics', 'The ideas behind most mistakes.', BASICS],
+          ['Endgames against the engine', 'Finish the games you are winning.', ENDGAMES],
+        ].map(([name, about, items]) => {
           const n = items.filter((x) => done[x.id]).length;
           // Open while under way. A new player in beginner mode starts with the rules.
           const open = (n > 0 && n < items.length) || (items === MOVES && settings.simple && !n);
           return (
             <details key={name} className="course" open={open}>
-              <summary><strong>{name}</strong> <small>{n === items.length ? 'All done' : `${n} of ${items.length} done`}</small><span>{about}</span></summary>
+              <summary>
+                <strong>{name}</strong>{' '}
+                <small>{n === items.length ? 'All done' : `${n} of ${items.length} done`}</small>
+                <span>{about}</span>
+              </summary>
               {list(items)}
             </details>
           );
@@ -125,18 +189,44 @@ function Practice() {
   const [at, setAt] = useState(0);
   const [right, setRight] = useState(0);
   const card = cards[at];
-  const next = (solved) => { answerCard(card.id, solved); if (solved) setRight(right + 1); };
+  const next = (solved) => {
+    answerCard(card.id, solved);
+    if (solved) setRight(right + 1);
+  };
   if (!card) {
     const more = dueCards().length;
     const again = `Practise ${Math.min(DAILY, more)} more`;
     return (
       <main className="home">
         <div className="start">
-          <p className="back"><Back /></p>
+          <p className="back">
+            <Back />
+          </p>
           <h1>{cards.length ? 'Done for now' : 'Nothing to practise today'}</h1>
-          <p>{cards.length ? `You solved ${right} of ${cards.length} at the first try. The ones you missed come back tomorrow.` : 'Review a game to add new positions.'}</p>
-          <PlanNext kind="mistakes" more={again} next={more > 0 ? { label: again, onClick: () => { setCards(dueCards().slice(0, DAILY)); setAt(0); setRight(0); } } : undefined}>
-            <a className="button" href="#/">Review a game</a>
+          <p>
+            {cards.length
+              ? `You solved ${right} of ${cards.length} at the first try. The ones you missed come back tomorrow.`
+              : 'Review a game to add new positions.'}
+          </p>
+          <PlanNext
+            kind="mistakes"
+            more={again}
+            next={
+              more > 0
+                ? {
+                    label: again,
+                    onClick: () => {
+                      setCards(dueCards().slice(0, DAILY));
+                      setAt(0);
+                      setRight(0);
+                    },
+                  }
+                : undefined
+            }
+          >
+            <a className="button" href="#/">
+              Review a game
+            </a>
           </PlanNext>
         </div>
       </main>
@@ -144,7 +234,12 @@ function Practice() {
   }
   return (
     <main className="review lesson">
-      <LessonHead>Your own mistakes <small>{at + 1} of {cards.length}</small></LessonHead>
+      <LessonHead>
+        Your own mistakes{' '}
+        <small>
+          {at + 1} of {cards.length}
+        </small>
+      </LessonHead>
       <Card key={card.id} card={card} onAnswer={next} onNext={() => setAt(at + 1)} isLast={at + 1 === cards.length} />
     </main>
   );
@@ -154,7 +249,12 @@ function Card({ card, onAnswer, onNext, isLast }) {
   const [state, setState] = useState({ status: 'ask' });
   const answered = useRef(false);
   // Only the first answer counts.
-  const settle = (solved) => { if (!answered.current) { answered.current = true; onAnswer(solved); } };
+  const settle = (solved) => {
+    if (!answered.current) {
+      answered.current = true;
+      onAnswer(solved);
+    }
+  };
   const { move, before, best } = card;
   function attempt(uci) {
     const m = legalMove(move.before, uci);
@@ -163,7 +263,14 @@ function Card({ card, onAnswer, onNext, isLast }) {
     const pending = { status: 'checking', san: m.san, fen: m.after };
     setState(pending);
     const show = (r) => setState((s) => (s === pending ? r : s));
-    judge(move, before, uci).then((r) => { const good = r.status === 'best' || r.status === 'good'; settle(good); show({ ...r, flash: { to: uci.slice(2, 4), good } }); }, (e) => show({ status: 'error', message: e.message }));
+    judge(move, before, uci).then(
+      (r) => {
+        const good = r.status === 'best' || r.status === 'good';
+        settle(good);
+        show({ ...r, flash: { to: uci.slice(2, 4), good } });
+      },
+      (e) => show({ status: 'error', message: e.message }),
+    );
     return true;
   }
   const shown = state.status === 'shown';
@@ -171,16 +278,47 @@ function Card({ card, onAnswer, onNext, isLast }) {
   return (
     <>
       <section className="boardcol">
-        <Board id="practice" fen={state.fen ?? move.before} orientation={move.color === 'w' ? 'white' : 'black'} playable={state.status === 'ask' ? move.before : null} onMove={attempt} flash={state.flash}
-          arrows={shown ? [before.lines[0].pv[0]] : []} />
+        <Board
+          id="practice"
+          fen={state.fen ?? move.before}
+          orientation={move.color === 'w' ? 'white' : 'black'}
+          playable={state.status === 'ask' ? move.before : null}
+          onMove={attempt}
+          flash={state.flash}
+          arrows={shown ? [before.lines[0].pv[0]] : []}
+        />
       </section>
       <section className="panel">
-        <Retry move={move} retry={state} best={best} onTry={attempt} onReset={() => setState({ status: 'ask' })} onHint={() => settle(false)}
-          onShow={over ? undefined : () => { settle(false); setState({ status: 'shown' }); }} />
+        <Retry
+          move={move}
+          retry={state}
+          best={best}
+          onTry={attempt}
+          onReset={() => setState({ status: 'ask' })}
+          onHint={() => settle(false)}
+          onShow={
+            over
+              ? undefined
+              : () => {
+                  settle(false);
+                  setState({ status: 'shown' });
+                }
+          }
+        />
         {over && (
-          <PlanNext kind="mistakes" next={{ label: isLast ? 'See the result' : 'Next position', onClick: onNext }} more={isLast ? 'See the result' : 'More of my mistakes'}>
-            <a className="button" href={card.route}>See it in the game</a>
-            {card.idea && <a className="button" href={`#/train/${card.idea}`}>Learn the idea: {BASICS.find((b) => b.id === card.idea).name.toLowerCase()}</a>}
+          <PlanNext
+            kind="mistakes"
+            next={{ label: isLast ? 'See the result' : 'Next position', onClick: onNext }}
+            more={isLast ? 'See the result' : 'More of my mistakes'}
+          >
+            <a className="button" href={card.route}>
+              See it in the game
+            </a>
+            {card.idea && (
+              <a className="button" href={`#/train/${card.idea}`}>
+                Learn the idea: {BASICS.find((b) => b.id === card.idea).name.toLowerCase()}
+              </a>
+            )}
           </PlanNext>
         )}
       </section>
@@ -199,36 +337,63 @@ function Basic({ lesson }) {
   const puzzle = puzzles[at - steps.length];
   const course = MOVES.includes(lesson) ? MOVES : BASICS;
   const following = course[course.indexOf(lesson) + 1] ?? (course === MOVES ? BASICS[0] : undefined);
-  useEffect(() => { if (at === total) finish(lesson.id); }, [at]);
+  useEffect(() => {
+    if (at === total) finish(lesson.id);
+  }, [at]);
   const fen = useMemo(() => step && openPosition(step.fen).fen(), [step]);
   return (
     <main className="review lesson">
       <LessonHead>{lesson.name}</LessonHead>
       {puzzle ? (
         <Puzzle key={at} puzzle={puzzle} title={`Puzzle ${at - steps.length + 1} of ${puzzles.length}`}>
-          <div className="actions"><button className="primary" onClick={() => setAt(at + 1)}>{at + 1 < total ? 'Next puzzle' : 'Finish'}</button></div>
+          <div className="actions">
+            <button className="primary" onClick={() => setAt(at + 1)}>
+              {at + 1 < total ? 'Next puzzle' : 'Finish'}
+            </button>
+          </div>
         </Puzzle>
       ) : (
         <>
-          <section className="boardcol"><Board id="basic" fen={fen ?? openPosition(steps[0].fen).fen()} arrows={step?.arrows} /></section>
+          <section className="boardcol">
+            <Board id="basic" fen={fen ?? openPosition(steps[0].fen).fen()} arrows={step?.arrows} />
+          </section>
           <section className="panel">
             <div className="card coach" aria-live="polite">
               {step ? (
                 <>
-                  <h2>The idea <small>{at + 1} of {steps.length}</small></h2>
+                  <h2>
+                    The idea{' '}
+                    <small>
+                      {at + 1} of {steps.length}
+                    </small>
+                  </h2>
                   <p>{step.text}</p>
                   <div className="actions">
-                    <button className="primary" onClick={() => setAt(at + 1)}>{at + 1 < steps.length ? 'Next' : 'Try it yourself'}</button>
+                    <button className="primary" onClick={() => setAt(at + 1)}>
+                      {at + 1 < steps.length ? 'Next' : 'Try it yourself'}
+                    </button>
                     {at > 0 && <button onClick={() => setAt(at - 1)}>Back</button>}
                   </div>
                 </>
               ) : (
                 <>
                   <h2>Lesson finished</h2>
-                  <p>{course === MOVES ? 'One more thing you know about the game.' : `Now look for ${lesson.name.toLowerCase()} in your own games.`}</p>
+                  <p>
+                    {course === MOVES
+                      ? 'One more thing you know about the game.'
+                      : `Now look for ${lesson.name.toLowerCase()} in your own games.`}
+                  </p>
                   <div className="actions">
-                    {following && <a className="button primary" href={`#/train/${following.id}`}>Next: {following.name}</a>}
-                    {TOPICS[lesson.id] && <a className="button" href={`#/train/puzzles-${lesson.id}`}>More puzzles like these</a>}
+                    {following && (
+                      <a className="button primary" href={`#/train/${following.id}`}>
+                        Next: {following.name}
+                      </a>
+                    )}
+                    {TOPICS[lesson.id] && (
+                      <a className="button" href={`#/train/puzzles-${lesson.id}`}>
+                        More puzzles like these
+                      </a>
+                    )}
                     <button onClick={() => setAt(0)}>Start again</button>
                   </div>
                 </>

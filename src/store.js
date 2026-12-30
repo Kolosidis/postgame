@@ -13,7 +13,10 @@ const saved = () =>
     .map((k) => ({ k, t: +storage.getItem(k).slice(0, 13) }))
     .sort((a, b) => a.t - b.t);
 
-const drop = (k) => { storage.removeItem(k); storage.removeItem(GAME + k.slice(PREFIX.length)); };
+const drop = (k) => {
+  storage.removeItem(k);
+  storage.removeItem(GAME + k.slice(PREFIX.length));
+};
 
 export const hasReview = (id) => storage.getItem(PREFIX + id) !== null;
 
@@ -53,21 +56,36 @@ export function saveReview(id, evals) {
 export function playedHere(moves, side) {
   try {
     const g = JSON.parse(storage.getItem('play'));
-    return g.side === side && (g.start ?? START) === moves[0].before && g.moves.join() === moves.map((m) => m.lan).join();
-  } catch { return false; }
+    return (
+      g.side === side && (g.start ?? START) === moves[0].before && g.moves.join() === moves.map((m) => m.lan).join()
+    );
+  } catch {
+    return false;
+  }
 }
 
 // Keeps a reviewed Chess.com or Lichess game, with only what the app shows.
 export function saveGame({ url, month, pgn, time_class, end_time, accuracies, white, black }) {
   if (!hasReview(url) || storage.getItem(GAME + url) !== null) return;
   const player = ({ username, rating, result }) => ({ username, rating, result });
-  save(GAME + url, JSON.stringify({ url, month, pgn, time_class, end_time, accuracies, white: player(white), black: player(black) }));
+  save(
+    GAME + url,
+    JSON.stringify({ url, month, pgn, time_class, end_time, accuracies, white: player(white), black: player(black) }),
+  );
 }
-const readGame = (key) => { try { return JSON.parse(storage.getItem(key)); } catch { return null; } };
+const readGame = (key) => {
+  try {
+    return JSON.parse(storage.getItem(key));
+  } catch {
+    return null;
+  }
+};
 const gameKeys = () => Object.keys(storage).filter((k) => k.startsWith(GAME));
 // By the number at the end of its address.
 export const savedGame = (id) => readGame(gameKeys().find((k) => k.endsWith(`/${id}`)));
 // All of one player's, newest first.
-export const savedGames = (user) => gameKeys().map(readGame)
-  .filter((g) => g && [g.white, g.black].some((p) => p.username.toLowerCase() === user.toLowerCase()))
-  .sort((a, b) => b.end_time - a.end_time);
+export const savedGames = (user) =>
+  gameKeys()
+    .map(readGame)
+    .filter((g) => g && [g.white, g.black].some((p) => p.username.toLowerCase() === user.toLowerCase()))
+    .sort((a, b) => b.end_time - a.end_time);

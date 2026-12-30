@@ -30,5 +30,8 @@ export function saveSettings(s) {
 
 let current = settings();
 const listeners = new Set();
-const listen = (l) => { listeners.add(l); return () => listeners.delete(l); };
+const listen = (l) => {
+  listeners.add(l);
+  return () => listeners.delete(l);
+};
 export const useSettings = () => useSyncExternalStore(listen, () => current);
