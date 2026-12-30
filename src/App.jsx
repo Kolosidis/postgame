@@ -159,7 +159,13 @@ export default function App() {
         {loading && <Loading>Opening the shared game…</Loading>}
         {game && <Review key={game.share + game.start} {...game} />}
       </Suspense>
-      <Games hidden={away || loading} badLink={badLink} onOpen={openGame} onPgn={(pgn, side) => show(pgn, { side })} />
+      <Games
+        hidden={away || loading}
+        badLink={badLink}
+        onBadLinkSeen={() => setBadLink('')}
+        onOpen={openGame}
+        onPgn={(pgn, side) => show(pgn, { side })}
+      />
 
       <footer>
         Not affiliated with Chess.com or Lichess. Analysis runs on your device with{' '}

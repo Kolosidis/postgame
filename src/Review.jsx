@@ -70,6 +70,7 @@ export default function Review({ chess, pgn, side, url, source, share, start = 0
   // Reviewed games feed the training pages, and so do games against bots. Pasted games only when
   // asked: we can't tell who the player is.
   const [saved, setSaved] = useState(false);
+  const [hint, setHint] = useState(null); // { i, square } of the piece to move, for the mistake being practised
   const record = { id, side, moves, evals, headers, route: share, ...review };
   const keepMistakes = () => {
     saveMistakes({ ...record, user: '' });
@@ -112,6 +113,7 @@ export default function Review({ chess, pgn, side, url, source, share, start = 0
   );
   const key = !review ? null : simple ? (practice.find((i) => i >= ply) ?? -1) + 1 || null : nextKey(review.items, ply);
   const practise = (i) => {
+    setHint(null);
     go(i);
     again.ask(i);
   };
@@ -138,6 +140,7 @@ export default function Review({ chess, pgn, side, url, source, share, start = 0
   const mark = preview ? null : own.last ? own.verdict?.item : item; // rating shown on the board
   const position = retry ? (retry.fen ?? again.target.before) : shown ? (shown.fen ?? shown.after) : moves[0].before;
   const asking = retry?.status === 'ask';
+  const hinted = asking && hint?.i === retry.i ? hint.square : null;
   const free = !!review && !retry && !preview;
   const playable = asking ? again.target.before : free && !over ? here : null; // the position a move can be made in
   const arrows = !retry && !preview && !trail && item && !item.isBest && item.cls !== 'book' ? [item.best] : [];
@@ -169,6 +172,7 @@ export default function Review({ chess, pgn, side, url, source, share, start = 0
             onMove={retry ? again.attempt : tryMove}
             arrows={arrows}
             flash={retry?.flash}
+            mark={hinted}
             last={retry ? null : shown}
             tint={mark ? COLORS[mark.cls] : undefined}
             badge={retry ? null : mark?.cls}
@@ -208,6 +212,7 @@ export default function Review({ chess, pgn, side, url, source, share, start = 0
             best={again.best}
             onTry={again.attempt}
             onReset={() => again.ask(retry.i)}
+            onHint={(square) => setHint({ i: retry.i, square })}
             onShow={() => go(retry.i + 1)}
             onNext={nextPractice(retry.i)}
           />

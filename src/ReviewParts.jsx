@@ -199,6 +199,7 @@ function Learn({ lesson: { lesson, ply, played, instead } }) {
 
 export function Share({ link }) {
   const [said, setSaid] = useState('');
+  const [copied, setCopied] = useState(false);
   async function send() {
     const url = location.href.split('#')[0] + link;
     try {
@@ -207,16 +208,31 @@ export function Share({ link }) {
         await navigator.share({ title: 'Chess game review', url });
       else {
         await navigator.clipboard.writeText(url);
-        setSaid('Link copied. It opens at this move.');
+        setSaid('');
+        setCopied(true);
       }
     } catch (e) {
       if (e.name !== 'AbortError') setSaid(`Copy this link: ${url}`);
     }
   }
-  useEffect(() => setSaid(''), [link]);
+  useEffect(() => {
+    if (!copied) return;
+    const timer = setTimeout(() => setCopied(false), 10000);
+    return () => clearTimeout(timer);
+  }, [copied]);
+  // Another position is another link, which can be copied at once.
+  useEffect(() => {
+    setSaid('');
+    setCopied(false);
+  }, [link]);
   return (
     <>
-      <button onClick={send}>Share this position</button>
+      <button onClick={send} disabled={copied}>
+        {copied ? 'Copied' : 'Share this position'}
+      </button>
+      <span className="unseen" role="status">
+        {copied && 'Link copied'}
+      </span>
       <span className="said" role="status">
         {said}
       </span>

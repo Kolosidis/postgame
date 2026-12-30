@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import Board from './Board.jsx';
 import { openingName, viewFrom } from './chesscom.js';
+import Flash from './Flash.jsx';
 import { saveSettings, useSettings } from './settings.js';
 import { SITES } from './sites.js';
 import { storage } from './storage.js';
@@ -23,8 +24,9 @@ const EXAMPLE = `[White "Paul Morphy"]
 
 // The first page: finding a player, and their games. It stays in place, `hidden`, while something else is open,
 // so lists and patterns are still there afterwards. `onOpen(game, user, start?)` and `onPgn(pgn, side)` open a
-// review and return whether the game could be read. `badLink` is what was wrong with the address, if anything.
-export default function Games({ hidden, badLink, onOpen, onPgn }) {
+// review and return whether the game could be read. `badLink` is what was wrong with the address, if
+// anything, until `onBadLinkSeen()`.
+export default function Games({ hidden, badLink, onBadLinkSeen, onOpen, onPgn }) {
   const settings = useSettings();
   // The player practice and progress belong to. Looking up someone else does not change it.
   const [mine, setMine] = useState(() => storage.getItem('username') ?? '');
@@ -48,16 +50,18 @@ export default function Games({ hidden, badLink, onOpen, onPgn }) {
     setMySite(on);
   };
   async function findPlayer(user, on) {
+    const before = player;
     setError('');
     setPlayer(null);
     setBusy(true);
     try {
       const months = await SITES[on].fetchMonths(user);
       if (!mine) claim(user, on);
-      if (!months.length) setError(`${user} has not finished any games on ${SITES[on].name} yet.`);
-      else setPlayer({ site: on, user, months });
+      if (!months.length) throw new Error(`${user} has not finished any games on ${SITES[on].name} yet.`);
+      setPlayer({ site: on, user, months });
     } catch (err) {
       setError(err.message);
+      setPlayer(before); // a mistyped name does not take the games on screen away
     }
     setBusy(false);
   }
@@ -128,15 +132,20 @@ export default function Games({ hidden, badLink, onOpen, onPgn }) {
 
   return (
     <main className={known || offline.length ? 'home' : 'home intro'} hidden={hidden}>
+      {problem && !hidden && (
+        <Flash
+          onDone={() => {
+            onBadLinkSeen();
+            setError('');
+          }}
+        >
+          {problem}
+        </Flash>
+      )}
       <div className="start">
         {known ? (
           <>
             <h1>{player ? `${player.user}’s games` : 'Finding games…'}</h1>
-            {problem && (
-              <p className="error" role="alert">
-                {problem}
-              </p>
-            )}
             {player && (player.user.toLowerCase() !== mine.toLowerCase() || player.site !== mySite) && (
               <div className="learn other">
                 <p>
@@ -180,11 +189,6 @@ export default function Games({ hidden, badLink, onOpen, onPgn }) {
               and why.
             </p>
             {search}
-            {problem && (
-              <p className="error" role="alert">
-                {problem}
-              </p>
-            )}
             <details>
               <summary>Or paste a PGN</summary>
               {paste}
@@ -255,7 +259,6 @@ export default function Games({ hidden, badLink, onOpen, onPgn }) {
           syncing={syncing}
           setSyncing={setSyncing}
           onMonths={(months) => setPlayer({ ...player, months })}
-          error={error}
           setError={setError}
           onOpen={onOpen}
         />
@@ -265,9 +268,10 @@ export default function Games({ hidden, badLink, onOpen, onPgn }) {
 }
 
 // One player's games, a month at a time, and the patterns across them.
-function GameList({ player, syncing, setSyncing, onMonths, error, setError, onOpen }) {
+function GameList({ player, syncing, setSyncing, onMonths, setError, onOpen }) {
   const [month, setMonth] = useState(player.months[0]);
   const [games, setGames] = useState(null);
+  const [failed, setFailed] = useState(false); // this month could not be loaded
   const [view, setView] = useState('games');
   const [synced, setSynced] = useState(''); // result of the last sync
   const [shown, setShown] = useState(PAGE);
@@ -277,13 +281,17 @@ function GameList({ player, syncing, setSyncing, onMonths, error, setError, onOp
   useEffect(() => {
     const ctl = new AbortController();
     setGames(null);
+    setFailed(false);
     setShown(PAGE);
     setSynced('');
-    setError('');
     SITES[player.site]
       .fetchGames(player.user, month, ctl.signal)
       .then((g) => !ctl.signal.aborted && setGames(g))
-      .catch((err) => !ctl.signal.aborted && setError(err.message));
+      .catch((err) => {
+        if (ctl.signal.aborted) return;
+        setFailed(true);
+        setError(err.message);
+      });
     return () => ctl.abort();
   }, [player, month]);
 
@@ -302,6 +310,7 @@ function GameList({ player, syncing, setSyncing, onMonths, error, setError, onOp
         const known = new Set(games.map((g) => g.url));
         const added = latest.filter((g) => !known.has(g.url)).length;
         setGames(latest);
+        setFailed(false);
         setSynced(
           added
             ? `${added} new ${added === 1 ? 'game' : 'games'} added.`
@@ -339,7 +348,15 @@ function GameList({ player, syncing, setSyncing, onMonths, error, setError, onOp
         <div className="listhead">
           <h2 className="unseen">Game list</h2>
           <div className="actions">
-            <select aria-label="Month" disabled={syncing} value={month} onChange={(e) => setMonth(e.target.value)}>
+            <select
+              aria-label="Month"
+              disabled={syncing}
+              value={month}
+              onChange={(e) => {
+                setError('');
+                setMonth(e.target.value);
+              }}
+            >
               {player.months.map((m) => (
                 <option key={m} value={m}>
                   {monthName(m)}
@@ -367,7 +384,8 @@ function GameList({ player, syncing, setSyncing, onMonths, error, setError, onOp
         <p className="synced" role="status">
           {synced}
         </p>
-        {!games && !error && <Ghosts />}
+        {!games && !failed && <Ghosts />}
+        {!games && failed && !syncing && <p>These games could not be loaded. Press Sync games to try again.</p>}
         {games?.length === 0 && <p>No standard chess games this month. Try another month.</p>}
         {games?.length > 0 && !list.length && (
           <p>No {only === 'Drew' ? 'drawn' : only.toLowerCase()} games this month.</p>

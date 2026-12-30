@@ -169,7 +169,8 @@ function Game({ game, onChange }) {
   const over = ended(chess, game);
   const mine = !over && chess.turn() === side[0];
   const bot = botOf(level);
-  const [warning, setWarning] = useState(null); // what is wrong with the move just played
+  const [warned, setWarned] = useState(null); // { game, text }: what the coach said about the last move
+  const warning = warned?.game === game ? warned.text : null; // gone as soon as that move is taken back
   const evals = useRef({}); // the coach's results, by FEN
   const add = (m) => {
     playMove(m.san);
@@ -185,17 +186,14 @@ function Game({ game, onChange }) {
         game.coach && history.length && game.kept !== moves.length ? await check(history.at(-1), ctl.signal) : null;
       if (ctl.signal.aborted) return;
       if (wrong) {
-        setWarning(wrong);
+        setWarned({ game, text: wrong });
         return;
       }
       // A short pause, so the player sees their own move land first.
       const [uci] = await Promise.all([botMove(chess, level, ctl.signal), new Promise((r) => setTimeout(r, 500))]);
       if (!ctl.signal.aborted) add(new Chess(chess.fen()).move(toMove(uci)));
     })().catch((e) => !ctl.signal.aborted && setError(e.message));
-    return () => {
-      ctl.abort();
-      setWarning(null);
-    };
+    return () => ctl.abort();
   }, [game, tries]);
 
   async function look(fen, signal) {

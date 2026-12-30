@@ -28,6 +28,27 @@
   border-radius: 6px;
   background: light-dark(#fbdedb, #4a2523);
 }
+.flash {
+  position: fixed;
+  z-index: 20;
+  bottom: 1.5rem;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  width: max-content;
+  max-width: min(38rem, 100vw - 2rem);
+  box-shadow: 0 6px 24px #0006;
+  translate: -50%;
+  button {
+    display: flex;
+    margin: 0;
+    padding: 0.4rem;
+    border: 0;
+    background: none;
+    color: inherit;
+  }
+}
 
 .card {
   display: grid;

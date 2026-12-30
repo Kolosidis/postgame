@@ -9,6 +9,7 @@ import { useSettings } from './settings.js';
 // Where a piece can go: a dot on empty squares, a ring around a piece it can take.
 const DOT = { background: 'radial-gradient(circle, #1b5e20b0 21%, transparent 23%)' };
 const RING = { background: 'radial-gradient(circle, transparent 62%, #1b5e20b0 64%)' };
+const HINT = '#e8b84ab0';
 
 const LOOK = {
   darkSquareStyle: { backgroundColor: 'var(--sq-dark)' },
@@ -20,6 +21,7 @@ const LOOK = {
 // The one chessboard of the app. `playable` is the position a move can be made in (null: look only)
 // and `onMove` gets the move as UCI ("e2e4"). `last` highlights a move, `badge` rates it.
 // `flash` ({ to, good }, a new object each time) lights a square up green or red for a moment.
+// `mark` is a square to point out: the piece a hint is about.
 // With `onEdit(from, to)` pieces go anywhere instead: `from` is null for a tap, `to` null beside the board.
 export default function Board({
   id,
@@ -32,6 +34,7 @@ export default function Board({
   tint = '#e8b84a',
   badge,
   flash,
+  mark,
   onEdit,
 }) {
   const [picked, setPicked] = useState(null); // square tapped, or dragged from, while choosing a move
@@ -121,9 +124,11 @@ export default function Board({
                 [picked, { boxShadow: `inset 0 0 0 100px ${COLORS.best}80` }],
                 ...hints.map((m) => [m.to, m.captured ? RING : DOT]),
               ])
-            : last
-              ? Object.fromEntries([last.from, last.to].map((s) => [s, { boxShadow: `inset 0 0 0 100px ${tint}80` }]))
-              : {},
+            : mark
+              ? { [mark]: { boxShadow: `inset 0 0 0 100px ${HINT}` } }
+              : last
+                ? Object.fromEntries([last.from, last.to].map((s) => [s, { boxShadow: `inset 0 0 0 100px ${tint}80` }]))
+                : {},
         }}
       />
       {promoting && playable && (

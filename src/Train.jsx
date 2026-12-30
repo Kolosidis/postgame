@@ -265,6 +265,7 @@ function Practice() {
 
 function Card({ card, onAnswer, onNext, isLast }) {
   const [state, setState] = useState({ status: 'ask' });
+  const [hint, setHint] = useState(null); // the square of the piece to move
   const answered = useRef(false);
   // Only the first answer counts.
   const settle = (solved) => {
@@ -303,6 +304,7 @@ function Card({ card, onAnswer, onNext, isLast }) {
           playable={state.status === 'ask' ? move.before : null}
           onMove={attempt}
           flash={state.flash}
+          mark={state.status === 'ask' ? hint : null}
           arrows={shown ? [before.lines[0].pv[0]] : []}
         />
       </section>
@@ -313,7 +315,10 @@ function Card({ card, onAnswer, onNext, isLast }) {
           best={best}
           onTry={attempt}
           onReset={() => setState({ status: 'ask' })}
-          onHint={() => settle(false)}
+          onHint={(square) => {
+            settle(false);
+            setHint(square);
+          }}
           onShow={
             over
               ? undefined

@@ -566,6 +566,50 @@ test('patterns can look at the last games played as one colour', async ({ page, 
   await expect(page.getByText('Those games were too short')).toBeVisible();
 });
 
+test('stopping the search for patterns stops it, and says when there is nothing to show', async ({ page, context }) => {
+  const pgn = '1. e4 e5 2. Nf3 d6 3. Bc4 Bg4 4. Nc3 g6 5. Nxe5 Bxd1 6. Bxf7+ Ke7 7. Nd5# 1-0'; // long enough to be analysed
+  await context.route('https://api.chess.com/**', (route) =>
+    route.fulfill({
+      json: route.request().url().endsWith('/archives') ? { archives: ['x/2024/01'] } : { games: [{ ...GAME, pgn }] },
+    }),
+  );
+  await page.goto('/');
+  await page.getByLabel('Chess.com username').fill('Ann');
+  await page.getByRole('button', { name: 'Find games' }).click();
+  await page.getByRole('button', { name: 'Patterns' }).click();
+  await page.getByRole('button', { name: 'Find my patterns' }).click();
+  await page.getByRole('button', { name: 'Stop and show results' }).click();
+  // The Stop button once became the submit button during the click, and the search started again.
+  await expect(page.getByRole('button', { name: 'Find my patterns' })).toBeVisible();
+  const message = page.getByRole('alert');
+  await expect(message).toContainText('Stopped before the first game');
+  await message.getByRole('button', { name: 'Close this message' }).click();
+  await expect(message).toHaveCount(0);
+});
+
+test('a first move the coach warns about can be taken back', async ({ page }) => {
+  await page.goto('/#/play/rnbqkbnr/ppp1pppp/3p4/8/4P3/8/PPPP1PPP/RNBQKBNR_w_KQkq_-_0_2_white');
+  await page.getByRole('button', { name: 'Start the game' }).click();
+  await page.getByLabel('Type a move').fill('Qg4');
+  await page.getByRole('button', { name: 'Try', exact: true }).click();
+  await expect(page.getByText('Careful with Qg4')).toBeVisible({ timeout: 20000 });
+  await page.getByRole('button', { name: 'Take it back' }).click(); // this once broke the page
+  await expect(page.getByText('Your move')).toBeVisible();
+  await expect(page.getByText('Careful with Qg4')).toHaveCount(0);
+});
+
+test('a mistyped name keeps the games on screen', async ({ page, context }) => {
+  await remember(page, { username: 'Ann' });
+  await page.goto('/');
+  await expect(page.getByRole('button', { name: /vs Bob/ })).toBeVisible();
+  await context.route('https://api.chess.com/**', (route) => route.fulfill({ status: 404, json: {} }));
+  await page.getByText('Another player, or paste a PGN').click();
+  await page.getByLabel('Chess.com username').fill('Nobody');
+  await page.getByRole('button', { name: 'Find games' }).click();
+  await expect(page.getByRole('alert')).toContainText('no player with that username');
+  await expect(page.getByRole('heading', { name: 'Ann’s games' })).toBeVisible();
+});
+
 test('the lessons on beginner mistakes can be finished', async ({ page }) => {
   await page.goto('/#/train');
   await page.getByText('Beginner mistakes to avoid').click();

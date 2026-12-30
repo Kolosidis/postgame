@@ -3,6 +3,7 @@ import { Chess } from 'chess.js';
 import { reviewGame, THEMES } from './analysis.js';
 import { viewFrom } from './chesscom.js';
 import { analyseGame } from './engine.js';
+import Flash from './Flash.jsx';
 import { gameReport, summarise } from './patterns.js';
 import { gameRoute } from './route.js';
 import { fetchRecent } from './sites.js';
@@ -72,8 +73,9 @@ export default function Patterns({ site, user, months, onOpen }) {
         reports.push(gameReport({ game, pgn: game.pgn, headers: chess.getHeaders(), moves, evals, side, result }));
         await new Promise((r) => setTimeout(r)); // let the page repaint
       }
-      if (!reports.length && !signal.aborted)
-        throw new Error('Those games were too short to learn from. Try including more games.');
+      if (!reports.length && signal.aborted)
+        setError('Stopped before the first game was finished, so there are no results yet.');
+      else if (!reports.length) throw new Error('Those games were too short to learn from. Try including more games.');
     } catch (err) {
       if (!signal.aborted) setError(err.message);
     }
@@ -106,19 +108,18 @@ export default function Patterns({ site, user, months, onOpen }) {
           <option value="white">White</option>
           <option value="black">Black</option>
         </select>
+        {/* The keys matter: without them React turns the pressed Stop button into the submit button, which starts again. */}
         {run ? (
-          <button type="button" onClick={() => ctl.current.abort()}>
+          <button key="stop" type="button" onClick={() => ctl.current.abort()}>
             Stop and show results
           </button>
         ) : (
-          <button className="primary">Find my patterns</button>
+          <button key="find" className="primary">
+            Find my patterns
+          </button>
         )}
       </form>
-      {error && (
-        <p className="error" role="alert">
-          {error}
-        </p>
-      )}
+      {error && <Flash onDone={() => setError('')}>{error}</Flash>}
       {run && (
         <div className="card">
           <label htmlFor="batch">

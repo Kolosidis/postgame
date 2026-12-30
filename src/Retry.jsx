@@ -49,6 +49,7 @@ export function MoveInput({ fen, label, onMove }) {
   );
 }
 
+// `onHint(square)` is told where the piece to move stands, so the board can show it.
 export default function Retry({ move, retry, best, onTry, onReset, onHint, onShow, onNext }) {
   const side = move.color === 'w' ? 'White' : 'Black';
   const { simple } = useSettings();
@@ -59,7 +60,7 @@ export default function Retry({ move, retry, best, onTry, onReset, onHint, onSho
   const solved = retry.status === 'best' || retry.status === 'good';
 
   const canHint = !solved && !shown && retry.status !== 'checking';
-  const from = hinted && new Chess(move.before).move(best.san);
+  const from = new Chess(move.before).move(best.san);
 
   return (
     <div className="card coach" aria-live="polite">
@@ -109,7 +110,8 @@ export default function Retry({ move, retry, best, onTry, onReset, onHint, onSho
           <button
             onClick={() => {
               setHinted(true);
-              onHint?.();
+              onHint(from.from);
+              if (retry.status !== 'ask') onReset(); // back to the position the hint is about
             }}
           >
             Give me a hint

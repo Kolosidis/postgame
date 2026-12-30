@@ -127,7 +127,7 @@ Most ratings depend on how much a move lowers your chance of winning.
 
 Press **Practise White's mistakes** (or Black's, if you played Black) on the summary, or **Try it yourself** on any weak move.
 
-The board goes back to the position before the mistake, and you look for something better. Drag a piece, tap it and then its square, or type the move. Dots show where a piece can go, and a ring marks a piece it can take. The engine checks your answer, so any strong move counts, not only its first choice. If you're wrong, you see the reply that refutes your move. You can then try again. **Give me a hint** says which piece to look at, and **Show the answer** shows the move.
+The board goes back to the position before the mistake, and you look for something better. Drag a piece, tap it and then its square, or type the move. Dots show where a piece can go, and a ring marks a piece it can take. The engine checks your answer, so any strong move counts, not only its first choice. If you're wrong, you see the reply that refutes your move. You can then try again. **Give me a hint** says which piece to look at and lights up its square, and **Show the answer** shows the move.
 
 Practice covers mistakes, misses and blunders. It includes inaccuracies only if there is nothing worse.
 
@@ -291,7 +291,7 @@ Turn it on with **I'm new to chess** on the first page, in **Settings** or on th
 
 ## Sharing a position
 
-Press **Share this position** below the move list. On a computer the link is copied; on a phone the share menu opens. The link opens the same game at the same move.
+Press **Share this position** below the move list. On a computer the link is copied, and the button says **Copied** for ten seconds; on a phone the share menu opens. The link opens the same game at the same move.
 
 Whoever opens it waits for their own device to analyse the game. Links to Chess.com and Lichess games contain the username and game number. Links to pasted games contain the game itself, including the players' names.
 
