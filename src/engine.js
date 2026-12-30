@@ -19,7 +19,8 @@ const download = () => (ready ??= (async () => {
 })());
 // Search depth and most milliseconds per position, so slow phones still finish. Measured against a
 // 14-second search on 28 real positions: same best move 64% of the time for normal, 89% for deep.
-const LEVELS = { normal: [16, 3000], deep: [22, 8000] };
+// `quick` is for the coach during a game: enough to see a lost piece.
+const LEVELS = { quick: [12, 800], normal: [16, 3000], deep: [22, 8000] };
 
 function startEngine(level = 'normal', [depth, ms] = LEVELS[level], count = 2) {
   const worker = new Worker(WORKER);

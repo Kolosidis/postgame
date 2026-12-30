@@ -9,7 +9,7 @@ import { choose } from './opponent.js';
 const kept = {};
 globalThis.localStorage = { getItem: (k) => kept[k] ?? null, setItem: (k, v) => { kept[k] = v; }, removeItem: (k) => { delete kept[k]; } };
 const { finish, solution, tick, today, todaysPlan } = await import('./train.js');
-const { answerPuzzle, listOf, nextPuzzle, solvedOf, TOPICS } = await import('./puzzles.js');
+const { answerPuzzle, levels, listOf, nextPuzzle, solvedOf, TOPICS } = await import('./puzzles.js');
 const load = (name) => JSON.parse(readFileSync(new URL(name, import.meta.url)));
 const all = load('./puzzles.json');
 
@@ -31,6 +31,7 @@ test('puzzles follow the player, and a missed one comes back another day', () =>
   assert.equal(nextPuzzle(list, () => 0)[0], 'c'); // b waits for tomorrow
   const p = JSON.parse(kept.puzzles);
   assert.equal(p._level, 700);
+  assert.deepEqual(levels(), [[today(), 700]]); // one entry a day
   kept.puzzles = JSON.stringify({ ...p, b: today() - 1 });
   assert.equal(nextPuzzle(list)[0], 'b');
   kept.puzzles = JSON.stringify({ a: 0, b: 0, c: 0 });

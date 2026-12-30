@@ -51,8 +51,8 @@ footer { padding: 2rem 1rem; text-align: center; color: var(--muted); font-size:
 .example { display: grid; gap: .8rem; justify-items: start; } .example > div { width: 100%; }
 .lead { color: var(--muted); max-width: 55ch; }
 .search label { display: block; margin-bottom: .3rem; }
-.search div { display: flex; gap: .5rem; }
-.search input { flex: 1; min-width: 0; }
+.search div { display: flex; flex-wrap: wrap; gap: .5rem; }
+.search input { flex: 1 1 9rem; min-width: 0; }
 .listhead { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .5rem; margin-bottom: .7rem; }
 .listhead .actions { margin: 0; }
 .synced { color: var(--muted); } .synced:not(:empty) { margin-bottom: .7rem; }
@@ -203,3 +203,5 @@ fieldset { border: 1px solid var(--line); border-radius: 6px; margin: 0; padding
 @media (max-width: 540px) { .top nav { gap: .6rem; } .top nav a { font-size: .88rem; } }
 @media (max-width: 379px) { .top nav { gap: .4rem; } .top nav a { font-size: .8rem; } }
 @media (max-width: 350px) { .brand { display: none; } .top nav { flex: 1; justify-content: space-between; } }
+.course { margin-top: .5rem; border: 1px solid var(--line); border-radius: 8px; background: var(--card); padding: .8rem 1rem; } .course > summary span { display: block; color: var(--muted); padding-left: 1rem; } .course .lessons a { background: var(--bg); }
+.card.progress + .card.progress { margin-top: .7rem; }

@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Chess } from 'chess.js';
+import { explain, reviewGame } from './analysis.js';
 import Board from './Board.jsx';
-import { opponentMove } from './engine.js';
+import { evaluatePosition, opponentMove } from './engine.js';
 import { OPPONENTS } from './opponent.js';
 import { MoveInput } from './Retry.jsx';
 import { pgnRoute } from './route.js';
@@ -9,6 +10,7 @@ import { useSettings } from './settings.js';
 import { playMove } from './sound.js';
 import { storage } from './storage.js';
 import { save } from './store.js';
+import Text from './Text.jsx';
 import { useTitle } from './title.js';
 import { moveInWords } from './words.js';
 
@@ -18,7 +20,8 @@ function replay(moves) {
   moves.forEach((u) => chess.move(toMove(u)));
   return chess;
 }
-// The game goes on after a reload: { level, side, moves, resigned }.
+// The game goes on after a reload: { level, side, moves, resigned, coach, kept }. `kept` is the
+// number of moves when the player chose to keep a move the coach warned about.
 function saved() {
   try {
     const g = JSON.parse(storage.getItem('play'));
@@ -53,7 +56,7 @@ function Choose({ onStart }) {
     e.preventDefault();
     const form = new FormData(e.target);
     const side = form.get('side') === 'random' ? (Math.random() < 0.5 ? 'white' : 'black') : form.get('side');
-    onStart({ level: form.get('level'), side, moves: [], resigned: false });
+    onStart({ level: form.get('level'), side, moves: [], resigned: false, coach: form.has('coach') });
   }
   return (
     <div className="start">
@@ -67,6 +70,7 @@ function Choose({ onStart }) {
         <label className="turn">You play
           <select name="side"><option value="white">White</option><option value="black">Black</option><option value="random">Surprise me</option></select>
         </label>
+        <label className="toggle"><input type="checkbox" name="coach" defaultChecked /> <span><strong>Coach</strong> Warns you after a serious mistake, so you can take the move back.</span></label>
         <button className="primary">Start the game</button>
       </form>
     </div>
@@ -83,18 +87,41 @@ function Game({ game, onChange }) {
   const over = ended(chess, game);
   const mine = !over && chess.turn() === side[0];
   const opponent = OPPONENTS.find((o) => o.id === level);
+  const [warning, setWarning] = useState(null); // what is wrong with the move just played
+  const evals = useRef({}); // the coach's results, by FEN
   const add = (m) => { playMove(m.san); onChange({ ...game, moves: [...moves, m.lan] }); };
 
   useEffect(() => {
     if (over || mine) return;
     const ctl = new AbortController();
     setError('');
-    // A short pause, so the player sees their own move land first.
-    Promise.all([opponentMove(chess, level, ctl.signal), new Promise((r) => setTimeout(r, 500))])
-      .then(([uci]) => !ctl.signal.aborted && add(new Chess(chess.fen()).move(toMove(uci))))
-      .catch((e) => !ctl.signal.aborted && setError(e.message));
-    return () => ctl.abort();
+    (async () => {
+      const wrong = game.coach && history.length && game.kept !== moves.length ? await check(history.at(-1), ctl.signal) : null;
+      if (ctl.signal.aborted) return;
+      if (wrong) { setWarning(wrong); return; }
+      // A short pause, so the player sees their own move land first.
+      const [uci] = await Promise.all([opponentMove(chess, level, ctl.signal), new Promise((r) => setTimeout(r, 500))]);
+      if (!ctl.signal.aborted) add(new Chess(chess.fen()).move(toMove(uci)));
+    })().catch((e) => !ctl.signal.aborted && setError(e.message));
+    return () => { ctl.abort(); setWarning(null); };
   }, [game, tries]);
+
+  async function look(fen, signal) {
+    return (evals.current[fen] ??= await evaluatePosition(new Chess(fen), signal, 'quick'));
+  }
+  // The coach: the reason if the move is a serious mistake, else null.
+  async function check(m, signal) {
+    const both = await Promise.all([look(m.before, signal), look(m.after, signal)]);
+    const { items } = reviewGame([m], both);
+    return ['mistake', 'blunder'].includes(items[0].cls) ? explain([m], both, items, 0).played[0] : null;
+  }
+  // Looks at the position while the player thinks, so the coach answers sooner.
+  useEffect(() => {
+    if (!mine || !game.coach) return;
+    const ctl = new AbortController();
+    look(chess.fen(), ctl.signal).catch(() => {}); // the check after the move reports problems
+    return () => ctl.abort();
+  }, [game]);
 
   function onMove(uci) {
     if (!mine) return false;
@@ -123,14 +150,17 @@ function Game({ game, onChange }) {
       <section className="panel">
         {error && <div className="error" role="alert"><p>{error}</p><div className="actions"><button onClick={() => setTries(tries + 1)}>Try again</button></div></div>}
         <div className="card coach" aria-live="polite">
-          <h2>{over ? over.title : mine ? 'Your move' : 'The computer is thinking…'}</h2>
+          <h2>{warning ? `Careful with ${simple ? moveInWords(last.san) : last.san}` : over ? over.title : mine ? 'Your move' : 'The computer is thinking…'}</h2>
+          {warning && <Text>{warning}</Text>}
           {last && !over && mine && <p>The computer played {simple ? moveInWords(last.san) : last.san}.{chess.isCheck() && ' You are in check.'}</p>}
           {!last && mine && <p>You play {side === 'white' ? 'White' : 'Black'}. Drag a piece, or tap it and then its square.</p>}
           {mine && <MoveInput fen={chess.fen()} label="Type a move" onMove={onMove} />}
           <div className="actions">
+            {warning && <button className="primary" onClick={undo}>Take it back</button>}
+            {warning && <button onClick={() => onChange({ ...game, kept: moves.length })}>Play it anyway</button>}
             {review && <a className="button primary" href={review}>Review this game</a>}
             {over && <button className={review ? undefined : 'primary'} onClick={() => onChange(null)}>New game</button>}
-            {!over && moves.length >= back && <button onClick={undo}>Take back</button>}
+            {!over && !warning && moves.length >= back && <button onClick={undo}>Take back</button>}
             {!over && (moves.length ? <button onClick={() => onChange({ ...game, resigned: true })}>Resign</button> : <button onClick={() => onChange(null)}>Change opponent</button>)}
           </div>
         </div>

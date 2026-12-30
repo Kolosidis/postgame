@@ -2,7 +2,7 @@
 
 **Live site: https://kolosidis.github.io/postgame/**
 
-Free chess game review. Enter a Chess.com username, pick a game, and get move ratings, better moves and the reasons behind them. It is a static site: no server, no accounts, no API keys. Stockfish runs in the visitor's browser.
+Free chess game review. Enter a Chess.com or Lichess username, pick a game, and get move ratings, better moves and the reasons behind them. It is a static site: no server, no accounts, no API keys. Stockfish runs in the visitor's browser.
 
 Visitors can also solve puzzles, follow a daily plan, play the computer, practise their mistakes, explore any position, find patterns across recent games, and share a link to a position. Reviews and settings stay in their browser. The site can be installed as an app and opens offline.
 
@@ -26,6 +26,10 @@ If you replace the engine files or icons, change `CACHE` in `src/sw.js` so retur
 
 `src/puzzles.json` and `src/safe.json` are made by `scripts/puzzles.js` from the [Lichess puzzle database](https://database.lichess.org/#puzzles) (CC0). The script says how to run it.
 
+## Tests
+
+`.github/workflows/test.yml` runs all tests on pull requests, and every Monday in the newest Chrome. GitHub emails you if one fails. It pauses the weekly run after 60 days without a commit; you can switch it on again on the Actions tab.
+
 ## Licence
 
-GPL-3.0-or-later, because the site ships [Stockfish.js 19.0.2](https://github.com/nmrugg/stockfish.js/releases/tag/v19.0.2) (unmodified, in `public/engine`). If you publish the site, keep the source available and the footer link in place. Not affiliated with Chess.com.
+GPL-3.0-or-later, because the site ships [Stockfish.js 19.0.2](https://github.com/nmrugg/stockfish.js/releases/tag/v19.0.2) (unmodified, in `public/engine`). If you publish the site, keep the source available and the footer link in place. Not affiliated with Chess.com or Lichess.

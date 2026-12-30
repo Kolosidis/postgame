@@ -1,5 +1,8 @@
+import { siteOf } from './sites.js';
+
 // Shareable addresses. Everything sits after the #, so nothing about a game is sent to the host.
 //   #/game/<user>/<year>/<month>/<game id>/<move>     a Chess.com game, seen from that user's side
+//   #/lichess/<user>/<year>/<month>/<game id>/<move>  the same for a Lichess game
 //   #/openings  and  #/openings/<lesson>             opening lessons
 //   #/train  and  #/train/<lesson>                 practice, basics and endgames
 //   #/play                                          a game against the computer
@@ -15,6 +18,8 @@ export function parseRoute(hash) {
   if (hash === '#/play') return { play: true };
   const g = /^#\/game\/([\w-]{1,50})\/(\d{4}\/\d{2})\/(\d{1,20})(?:\/(\d{1,4}))?$/.exec(hash);
   if (g) return { user: g[1], month: g[2], id: g[3], ply: +(g[4] ?? 0) };
+  const l = /^#\/lichess\/([\w-]{1,50})\/(\d{4}\/\d{2})\/(\w{8})(?:\/(\d{1,4}))?$/.exec(hash);
+  if (l) return { site: 'lichess', user: l[1], month: l[2], id: l[3], ply: +(l[4] ?? 0) };
   const p = /^#\/pgn\/([^/]+)(\/black)?(?:\/(\d{1,4}))?$/.exec(hash);
   if (!p) return null;
   try {
@@ -24,6 +29,6 @@ export function parseRoute(hash) {
   }
 }
 
-export const gameRoute = (user, game) => `#/game/${user}/${game.month}/${game.url.split('/').pop()}`;
+export const gameRoute = (user, game) => `#/${siteOf(game.url) === 'lichess' ? 'lichess' : 'game'}/${user}/${game.month}/${game.url.split('/').pop()}`;
 export const positionRoute = (fen) => `#/analysis/${fen.replaceAll(' ', '_')}`;
 export const pgnRoute = (pgn, side) => `#/pgn/${encodeURIComponent(pgn)}${side === 'black' ? '/black' : ''}`;

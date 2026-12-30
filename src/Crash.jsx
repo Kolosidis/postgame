@@ -1,5 +1,8 @@
 import { Component } from 'react';
 
+// Opens a new issue on GitHub, with the questions worth answering.
+export const REPORT = `https://github.com/Kolosidis/postgame/issues/new?body=${encodeURIComponent('What did you do?\n\n\nWhat happened, and what did you expect?\n\n\nWhich device and browser do you use?\n')}`;
+
 // Shown instead of a blank page when something unexpected breaks. React only offers this as a class.
 export default class Crash extends Component {
   state = { broken: false };
@@ -14,6 +17,7 @@ export default class Crash extends Component {
           <div className="actions">
             <button className="primary" onClick={() => location.reload()}>Reload</button>
             <button onClick={() => { location.hash = '#/'; location.reload(); }}>Go to the first page</button>
+            <a className="button" href={REPORT}>Report this problem</a>
           </div>
         </div>
       </main>

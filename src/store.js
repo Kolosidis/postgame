@@ -48,7 +48,15 @@ export function saveReview(id, evals) {
   save(PREFIX + id, Date.now() + JSON.stringify(evals));
 }
 
-// Keeps a reviewed Chess.com game, with only what the app shows.
+// Is this the game last played against the computer in this browser? Shared links to other games are not.
+export function playedHere(moves, side) {
+  try {
+    const g = JSON.parse(storage.getItem('play'));
+    return g.side === side && g.moves.join() === moves.map((m) => m.lan).join();
+  } catch { return false; }
+}
+
+// Keeps a reviewed Chess.com or Lichess game, with only what the app shows.
 export function saveGame({ url, month, pgn, time_class, end_time, accuracies, white, black }) {
   if (!hasReview(url) || storage.getItem(GAME + url) !== null) return;
   const player = ({ username, rating, result }) => ({ username, rating, result });

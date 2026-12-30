@@ -29,13 +29,14 @@ const VALID = {
   trained: (x) => x === true,
   lessons: Number.isInteger,
   puzzles: Number.isInteger,
+  levels: Number.isInteger,
   plan: (x, id) => ['streak', 'last'].includes(id) && Number.isInteger(x),
 };
 // When both sides have an entry, the one with more practice behind it stays.
 const BETTER = { cards: (a, b) => (a.learned ? Infinity : a.due) >= (b.learned ? Infinity : b.due), lessons: (a, b) => a >= b, puzzles: (a, b) => a === 0 || b !== 0 };
 
 export const makeBackup = () => JSON.stringify({
-  app: 'postgame', username: storage.getItem('username') ?? '', settings: settings(),
+  app: 'postgame', username: storage.getItem('username') ?? '', site: storage.getItem('site') ?? '', settings: settings(),
   ...Object.fromEntries(Object.keys(VALID).map((key) => [key, read(key)])),
 });
 
@@ -53,7 +54,10 @@ export async function restoreBackup(text) {
     }
     ok = (await save(key, JSON.stringify(all))) && ok;
   }
-  if (/^[\w-]{1,50}$/.test(data.username)) ok = (await save('username', data.username)) && ok;
+  if (/^[\w-]{1,50}$/.test(data.username)) {
+    ok = (await save('username', data.username)) && ok;
+    ok = (await save('site', data.site === 'lichess' ? 'lichess' : 'chesscom')) && ok;
+  }
   const known = Object.entries(isObject(data.settings) ? data.settings : {}).filter(([k, v]) => Object.hasOwn(DEFAULTS, k) && typeof v === typeof DEFAULTS[k]);
   ok = (await save('settings', JSON.stringify({ ...settings(), ...Object.fromEntries(known) }))) && ok;
   if (!ok) throw new Error('This browser has no room to save the backup, or blocks saving.');

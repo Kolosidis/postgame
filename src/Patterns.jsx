@@ -1,17 +1,18 @@
 import { useEffect, useRef, useState } from 'react';
 import { Chess } from 'chess.js';
 import { THEMES } from './analysis.js';
-import { fetchRecent, viewFrom } from './chesscom.js';
+import { viewFrom } from './chesscom.js';
 import { analyseGame } from './engine.js';
 import { gameReport, summarise } from './patterns.js';
 import { reviewGame } from './analysis.js';
 import { gameRoute } from './route.js';
+import { fetchRecent } from './sites.js';
 import { recordGame } from './train.js';
 import { hasReview, loadReview, saveGame, saveReview } from './store.js';
 
 const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
-export default function Patterns({ user, months, onOpen }) {
+export default function Patterns({ site, user, months, onOpen }) {
   const [amount, setAmount] = useState(10);
   const [speed, setSpeed] = useState('');
   const [run, setRun] = useState(null); // { done, total, part } while working
@@ -28,7 +29,7 @@ export default function Patterns({ user, months, onOpen }) {
     setResult(null);
     setRun({ done: 0, total: amount, part: 0, note: 'Finding your games…' });
     try {
-      const games = await fetchRecent(user, months, amount, speed, signal);
+      const games = await fetchRecent(site, user, months, amount, speed, signal);
       if (!games.length) throw new Error('No games of that kind in the last 12 months you played.');
       const fresh = games.filter((g) => !hasReview(g.url)).length;
       for (const [k, game] of games.entries()) {

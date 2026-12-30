@@ -25,22 +25,13 @@ export async function fetchGames(user, month, signal) {
   return games.filter((g) => g.rules === 'chess' && g.pgn).reverse().map((g) => ({ ...g, month }));
 }
 
-// The newest `amount` games of one speed ('' for any), looking back at most a year of play.
-export async function fetchRecent(user, months, amount, speed, signal) {
-  const found = [];
-  for (const month of months.slice(0, 12)) {
-    found.push(...(await fetchGames(user, month, signal)).filter((g) => !speed || g.time_class === speed));
-    if (found.length >= amount) break;
-  }
-  return found.slice(0, amount);
-}
-
 export function viewFrom(game, user) {
   const side = game.black.username.toLowerCase() === user.toLowerCase() ? 'black' : 'white';
   const foe = game[side === 'white' ? 'black' : 'white'];
   return { side, foe, result: game[side].result === 'win' ? 'Won' : foe.result === 'win' ? 'Lost' : 'Drew' };
 }
 
-// From the link Chess.com puts in its PGNs.
+// From the link Chess.com puts in its PGNs, or the name Lichess puts there.
 export const openingName = (pgn) =>
-  (/\[ECOUrl ".*\/openings\/([^"]+)"/.exec(pgn)?.[1] ?? '').replace(/(-with)?-?(\d|\.\.\.).*$/, '').replaceAll('-', ' ');
+  (/\[ECOUrl ".*\/openings\/([^"]+)"/.exec(pgn)?.[1] ?? '').replace(/(-with)?-?(\d|\.\.\.).*$/, '').replaceAll('-', ' ')
+  || (/\[Opening "([^"?]+)"/.exec(pgn)?.[1] ?? '');

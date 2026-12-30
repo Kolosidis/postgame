@@ -236,3 +236,52 @@ test('a complete beginner can learn how the pieces move', async ({ page }) => {
   await expect(square(page, 'f1').locator('[data-piece="wR"]')).toHaveCount(1);
   await expect(page.getByRole('heading', { name: 'Solved' })).toBeVisible();
 });
+
+test('Lichess games can be found, reviewed and reopened', async ({ page, context }) => {
+  const line = { id: 'abcd1234', variant: 'standard', speed: 'rapid', lastMoveAt: 1.7e12, winner: 'white', moves: 'e4 e5 Nf3 Nc6', pgn: PGN.replace('[Result', '[Opening "King\'s Knight Opening"]\n[Result'),
+    players: { white: { user: { name: 'Ann' }, rating: 1500 }, black: { user: { name: 'Bob' }, rating: 1500 } } };
+  await context.route('https://lichess.org/api/**', (route) => route.request().url().includes('/api/user/')
+    ? route.fulfill({ json: { createdAt: 1.7e12, seenAt: 1.7e12, count: { all: 1 } } }) : route.fulfill({ body: JSON.stringify(line) }));
+  await page.goto('/');
+  await page.getByLabel('Chess site').selectOption('lichess');
+  await page.getByLabel('Lichess username').fill('Ann');
+  await page.getByRole('button', { name: 'Find games' }).click();
+  await page.getByRole('button', { name: /vs Bob/ }).click();
+  await reviewed(page);
+  await expect(page).toHaveURL(/#\/lichess\/Ann\/2023\/11\/abcd1234$/);
+  await expect(page.getByRole('link', { name: 'View this game on Lichess' })).toBeVisible();
+  await page.goto('/#/');
+  await page.reload();
+  await expect(page.getByRole('button', { name: /vs Bob.*Reviewed/ })).toBeVisible(); // still on Lichess
+});
+
+test('the coach warns, and mistakes against the computer are kept for practice', async ({ page }) => {
+  await page.addInitScript(() => { Math.random = () => 0; }); // the computer picks its best move
+  await page.goto('/#/play');
+  await expect(page.getByRole('button', { name: 'Start the game' })).toBeVisible();
+  await page.evaluate(() => new Promise((done) => {
+    indexedDB.open('postgame', 1).onsuccess = (e) => {
+      const tx = e.target.result.transaction('kept', 'readwrite');
+      tx.objectStore('kept').put(JSON.stringify({ level: 'new', side: 'white', moves: ['f2f3', 'e7e5'], resigned: false, coach: true }), 'play');
+      tx.oncomplete = done;
+    };
+  }));
+  await page.reload();
+  const blunder = async () => {
+    await expect(page.getByRole('heading', { name: 'Your move' })).toBeVisible();
+    await square(page, 'g2').click();
+    await square(page, 'g4').click();
+    await expect(page.getByRole('heading', { name: 'Careful with g4' })).toBeVisible({ timeout: 15000 });
+  };
+  await blunder();
+  await expect(page.getByText(/allows a forced checkmate/)).toBeVisible();
+  await page.getByRole('button', { name: 'Take it back' }).click();
+  await blunder();
+  await page.getByRole('button', { name: 'Play it anyway' }).click();
+  await expect(page.getByRole('heading', { name: 'Checkmate. The computer won' })).toBeVisible({ timeout: 15000 });
+  await page.getByRole('link', { name: 'Review this game' }).click();
+  await reviewed(page);
+  await expect(page.getByRole('button', { name: 'Saved in Train' })).toBeVisible();
+  await page.getByRole('link', { name: 'Train', exact: true }).click();
+  await expect(page.getByText(/positions? ready\./)).toBeVisible();
+});

@@ -6,7 +6,7 @@ import Board from './Board.jsx';
 import { evaluatePosition } from './engine.js';
 import Plan, { PlanNext } from './Plan.jsx';
 import Puzzle from './Puzzle.jsx';
-import { TOPICS } from './puzzles.js';
+import { levels, TOPICS } from './puzzles.js';
 import Retry, { judge, MoveInput } from './Retry.jsx';
 import { saveSettings, useSettings } from './settings.js';
 import { playMove } from './sound.js';
@@ -88,20 +88,23 @@ function Index() {
         </div>
       </section>
       <section>
-        <h2>How the pieces move</h2>
-        {list(MOVES)}
-      </section>
-      <section>
-        <h2>The basics</h2>
-        {list(BASICS)}
-      </section>
-      <section>
-        <h2>Endgames against the engine</h2>
-        {list(ENDGAMES)}
+        <h2>Lessons</h2>
+        {[['How the pieces move', 'The rules, one piece at a time.', MOVES], ['The basics', 'The ideas behind most mistakes.', BASICS], ['Endgames against the engine', 'Finish the games you are winning.', ENDGAMES]].map(([name, about, items]) => {
+          const n = items.filter((x) => done[x.id]).length;
+          // Open while under way. A new player in beginner mode starts with the rules.
+          const open = (n > 0 && n < items.length) || (items === MOVES && settings.simple && !n);
+          return (
+            <details key={name} className="course" open={open}>
+              <summary><strong>{name}</strong> <small>{n === items.length ? 'All done' : `${n} of ${items.length} done`}</small><span>{about}</span></summary>
+              {list(items)}
+            </details>
+          );
+        })}
       </section>
       <section>
         <h2>Your progress</h2>
         <Progress />
+        <PuzzleLevel />
       </section>
     </main>
   );
@@ -351,6 +354,30 @@ function Endgame({ game }) {
 }
 
 // ---------- Progress ----------
+
+// The level of the puzzle trainer, day by day.
+function PuzzleLevel() {
+  const days = levels().slice(-30);
+  if (!days.length) return null;
+  const now = days.at(-1)[1];
+  if (days.length < 2) return <div className="card progress"><h3>Puzzle level</h3><p>Your level is {now}. The chart starts on your second day of puzzles.</p></div>;
+  const all = days.map(([, level]) => level);
+  const [low, high] = [Math.floor(Math.min(...all) / 100) * 100, Math.ceil((Math.max(...all) + 1) / 100) * 100];
+  const x = (i) => ((i + 0.5) / days.length) * 100;
+  const y = (level) => 100 - ((level - low) / (high - low)) * 100;
+  const tip = ([day, level]) => `${new Date(day * 86400000).toLocaleDateString('en', { day: 'numeric', month: 'short', timeZone: 'UTC' })}: level ${level}`;
+  return (
+    <div className="card progress">
+      <h3>Puzzle level</h3>
+      <p>Now {now}. The highest was {Math.max(...all)}.</p>
+      <div className="chart">
+        <span className="top-label">{high}</span><span className="low-label">{low}</span>
+        <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline points={days.map(([, level], i) => `${x(i)},${y(level)}`).join(' ')} /></svg>
+        {days.map((d, i) => <a key={d[0]} href="#/train/puzzles" className={i < days.length / 3 ? 'left' : i > (days.length * 2) / 3 ? 'right' : 'mid'} aria-label={tip(d)} data-tip={tip(d)}><i style={{ top: `${y(d[1])}%` }} /></a>)}
+      </div>
+    </div>
+  );
+}
 
 const mean = (list) => list.reduce((t, x) => t + x, 0) / list.length;
 

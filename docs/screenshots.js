@@ -32,6 +32,7 @@ async function visitor() {
   await context.route('https://api.chess.com/**', (route) =>
     route.fulfill({ json: route.request().url().endsWith('/archives') ? { archives: ['x/2026/11'] } : { games: GAMES } }));
   const page = await context.newPage();
+  await page.addInitScript(() => { Math.random = () => 0; }); // the same pictures every time
   page.setDefaultTimeout(20000);
 
   const open = async (hash) => { await page.goto('about:blank'); await page.goto(`http://localhost:4198/${hash}`); };
@@ -124,6 +125,14 @@ async function lessonsAndAnalysis() {
   await open('#/play');
   await heading('Play the computer');
   await shot('play');
+  await button('Start the game').click();
+  await play('f2', 'f3');
+  await page.getByText(/The computer played|Careful with/).first().waitFor();
+  if (await button('Play it anyway').isVisible()) await button('Play it anyway').click();
+  await heading('Your move');
+  await play('g2', 'g4');
+  await heading(/Careful with g4/);
+  await shot('coach');
 
   await open('#/openings');
   await heading('Learn an opening');

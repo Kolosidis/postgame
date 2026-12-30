@@ -1,5 +1,9 @@
 name: Test
-on: pull_request
+on:
+  pull_request:
+  workflow_dispatch:
+  # Every Monday in the newest Chrome, so a browser change that breaks the site does not go unnoticed.
+  schedule: [{ cron: '0 6 * * 1' }]
 permissions:
   contents: read
 jobs:
@@ -11,4 +15,6 @@ jobs:
         with: { node-version: 24, cache: npm }
       - run: npm ci
       - run: npm test
+      - if: github.event_name != 'pull_request'
+        run: npx playwright install --force chrome
       - run: npm run test:ui # builds the site too

@@ -1,6 +1,6 @@
 # Postgame user guide
 
-Postgame reviews your chess games for free. It rates every move, shows what you should have played, and explains why. It works with games from Chess.com and with any standard game you paste in.
+Postgame reviews your chess games for free. It rates every move, shows what you should have played, and explains why. It works with games from Chess.com and Lichess, and with any standard game you paste in.
 
 ## What's in the app
 
@@ -43,19 +43,19 @@ The player in the pictures is invented, and the games are famous short ones and 
 
 The Postgame logo at the top always brings you back to the first page.
 
-1. Type your Chess.com username and press **Find games**. You don't need a password.
+1. Choose Chess.com or Lichess, type your username and press **Find games**. You don't need a password.
 2. New to chess? Tick **I'm new to chess** first, to get [beginner mode](#beginner-mode).
 3. Pick a game from the list.
 4. Wait for the analysis, usually under a minute.
 5. Press **Start review**, then step through the game with the arrow buttons.
 
-No Chess.com account? Press **See this example review** on the first page.
+No account on either site? Press **See this example review** on the first page.
 
 ![The first page, with the username box and an example](docs/home.png)
 
 ## Finding a game
 
-**From Chess.com.** The list shows your newest month first. Each game shows:
+**From Chess.com or Lichess.** Choose the site next to the username box. The list shows your newest month first. From Lichess you get the latest 100 games of each month. Each game shows:
 
 - whether you won, lost or drew
 - a small square with the colour you played
@@ -64,7 +64,7 @@ No Chess.com account? Press **See this example review** on the first page.
 - Chess.com's own accuracy score, if it has one
 - **Reviewed**, if you have already reviewed it here
 
-Use the month menu for older games and **Show more** for the rest of the month. The results menu shows only the games you won, lost or drew. **Sync games** checks for games you have just finished. Chess.com can take a while to list a new game, so try again later if it is missing.
+Use the month menu for older games and **Show more** for the rest of the month. The results menu shows only the games you won, lost or drew. **Sync games** checks for games you have just finished. The site can take a while to list a new game, so try again later if it is missing.
 
 ![The game list: results, opponents, openings and which games are reviewed](docs/games.png)
 
@@ -219,7 +219,7 @@ Press **Train** at the top of any page.
 
 ![The lesson about the knight](docs/moves.png)
 
-**From your own games.** Every Chess.com game you review adds up to three positions where you went wrong. Practise five at a time: find the move you missed. The engine checks your answer, so any strong move counts. Only your first answer decides when a position comes back:
+**From your own games.** Every Chess.com or Lichess game you review adds up to three positions where you went wrong. Practise five at a time: find the move you missed. The engine checks your answer, so any strong move counts. Only your first answer decides when a position comes back:
 
 - missed, or solved with a hint: tomorrow
 - solved: after 1, 3, 7, 16 and then 35 days
@@ -229,6 +229,8 @@ To add many positions at once, run **Patterns** next to your game list. You only
 
 ![Practising a position from your own game](docs/practice.png)
 
+**Lessons.** Three folded lists show how many lessons you have finished. The one you are working on stays open.
+
 **The basics.** Eight short lessons: free pieces, forks, pins, skewers, discovered attacks, back-rank checkmate, checkmate in one, and trades. Each shows the idea on the board, then gives you puzzles. When a mistake in a review fits one of them, the review links to it.
 
 ![The first step of the lesson about forks](docs/basics.png)
@@ -237,7 +239,7 @@ To add many positions at once, run **Patterns** next to your game list. You only
 
 ![An endgame against the engine: checkmate with a queen](docs/endgame.png)
 
-**Your progress.** After three reviewed games you see your accuracy and serious mistakes (mistakes, misses and blunders) for your last 30 reviewed games. Pick a game in the chart to open it.
+**Your progress.** After three reviewed games you see your accuracy and serious mistakes (mistakes, misses and blunders) for your last 30 reviewed games. Pick a game in the chart to open it. A second chart shows your puzzle level, from your second day of puzzles.
 
 ## Playing the computer
 
@@ -245,7 +247,11 @@ Press **Play** at the top of any page.
 
 Choose one of five opponents, from **First steps** to **Full strength**, and your colour. There is no clock. **Take back** undoes your last move, and **Resign** ends the game. You can close the page and continue later.
 
-When the game is over, press **Review this game** to see it analysed like any other. To practise its mistakes later, press **Save these mistakes for daily practice** there.
+**Coach** is on unless you untick it. After a serious mistake it says what is wrong, before the computer answers. Press **Take it back** to try again, or **Play it anyway**.
+
+![The coach warns that a move allows checkmate](docs/coach.png)
+
+When the game is over, press **Review this game** to see it analysed like any other. Its worst mistakes then join your daily practice by themselves.
 
 ![Choosing an opponent](docs/play.png)
 
@@ -265,7 +271,7 @@ Turn it on with **I'm new to chess** on the first page, in **Settings** or on th
 
 Press **Share this position** below the move list. On a computer the link is copied; on a phone the share menu opens. The link opens the same game at the same move.
 
-Whoever opens it waits for their own device to analyse the game. Links to Chess.com games contain the username and game number. Links to pasted games contain the game itself, including the players' names.
+Whoever opens it waits for their own device to analyse the game. Links to Chess.com and Lichess games contain the username and game number. Links to pasted games contain the game itself, including the players' names.
 
 ## Settings
 
@@ -289,7 +295,7 @@ This works once the site is online, or on your own computer.
 - **Android:** open the browser menu and choose **Install app** or **Add to Home screen**
 - **iPhone or iPad:** press Share, then **Add to Home Screen**
 
-After the first visit and first review, the app also opens without internet. You can analyse pasted games and open the Chess.com games you have reviewed, but loading new ones from Chess.com needs a connection.
+After the first visit and first review, the app also opens without internet. You can analyse pasted games and open the games you have reviewed, but loading new ones from Chess.com or Lichess needs a connection.
 
 <img src="docs/phone.png" alt="A review on a phone, in beginner mode" width="300">
 
@@ -307,7 +313,7 @@ When practising or exploring you can type moves, for example `Nf3`, `exd5`, `O-O
 ## Privacy and saved data
 
 - The analysis runs on your device. There is no account and no tracking.
-- The app contacts Chess.com only to read public games.
+- The app contacts Chess.com or Lichess only to read public games.
 - Your last username, settings, latest 300 reviews with their games, practice positions, solved puzzles, training progress and your game against the computer are saved in your browser. Clearing the browser's site data removes them.
 - To keep them safe or move them to another device, open **Settings** and press **Save a backup**. On the other device, press **Restore a backup** and pick that file. Restoring adds to what is already there. The file holds your username, settings, practice positions, solved puzzles, progress and learned lessons, but not full reviews.
 
@@ -323,12 +329,13 @@ When practising or exploring you can type moves, for example `Nf3`, `exd5`, `O-O
 | Problem | What to do |
 |---|---|
 | "No player with that username" | Check the spelling. Use the username, not the display name. |
-| Chess.com can't be reached | Wait a minute and try again, or paste the game's PGN. |
+| Chess.com or Lichess can't be reached | Wait a minute and try again, or paste the game's PGN. |
 | A new game is missing | Press **Sync games** again later, or paste its PGN. |
 | "That game could not be read" | Paste the whole PGN and check that it is a standard chess game. |
 | The analysis is slow | Close other heavy tabs, and on a laptop plug in the charger. |
 | The engine could not start | Reload the page, then try updating the browser or using another one. |
 | No sound | Check **Settings**, then your device's volume. |
+| Something else is broken | Press **Report a problem** at the bottom of any page. You need a free GitHub account. |
 | Reviews aren't remembered | The browser may be blocking site storage, or you may be in a private window. |
 
 ## Running it yourself

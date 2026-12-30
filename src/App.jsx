@@ -1,6 +1,8 @@
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Chess } from 'chess.js';
-import { fetchGames, fetchMonths, openingName, viewFrom } from './chesscom.js';
+import { openingName, viewFrom } from './chesscom.js';
+import { REPORT } from './Crash.jsx';
+import { SITES } from './sites.js';
 import Board from './Board.jsx';
 import Train from './Train.jsx';
 import { dueCards } from './train.js';
@@ -40,8 +42,10 @@ export default function App() {
   const settings = useSettings();
   // The player practice and progress belong to. Looking up someone else does not change it.
   const [mine, setMine] = useState(() => storage.getItem('username') ?? '');
+  const [mySite, setMySite] = useState(() => (storage.getItem('site') === 'lichess' ? 'lichess' : 'chesscom'));
   const [name, setName] = useState(mine);
-  const [player, setPlayer] = useState(null); // { user, months }
+  const [site, setSite] = useState(mySite); // chosen in the search form
+  const [player, setPlayer] = useState(null); // { site, user, months }
   const [month, setMonth] = useState('');
   const [games, setGames] = useState(null);
   const [error, setError] = useState('');
@@ -86,14 +90,14 @@ export default function App() {
       if (!show(route.pgn, { side: route.side, start: route.ply, linked: true })) setBadLink('The game in that link could not be read.');
       return;
     }
-    const kept = savedGame(route.id); // reviewed before: no need to ask Chess.com
+    const kept = savedGame(route.id); // reviewed before: no need to ask the site
     if (kept && openGame(kept, route.user, route.ply, true)) return;
     setLoading(true);
     try {
-      const found = (await fetchGames(route.user, route.month)).find((g) => g.url.endsWith(`/${route.id}`));
+      const found = (await SITES[route.site ?? 'chesscom'].fetchGames(route.user, route.month)).find((g) => g.url.endsWith(`/${route.id}`));
       if (turn !== visit.current) return;
       if (found) openGame(found, route.user, route.ply, true);
-      else setBadLink('The game in that link could not be found on Chess.com.');
+      else setBadLink('The game in that link could not be found.');
     } catch (err) {
       if (turn === visit.current) setBadLink(err.message);
     }
@@ -113,20 +117,20 @@ export default function App() {
   useLayoutEffect(() => { window.scrollTo(0, away ? 0 : scroll.current); }, [game, elsewhere]);
 
   // Returning visitors see their games straight away.
-  useEffect(() => { if (mine) findPlayer(mine); }, []);
+  useEffect(() => { if (mine) findPlayer(mine, mySite); }, []);
 
-  const claim = (user) => { save('username', user); setMine(user); };
-  async function findPlayer(user) {
+  const claim = (user, on) => { save('username', user); save('site', on); setMine(user); setMySite(on); };
+  async function findPlayer(user, on) {
     setError('');
     setPlayer(null);
     setGames(null);
     setBusy(true);
     try {
-      const months = await fetchMonths(user);
-      if (!mine) claim(user);
-      if (!months.length) setError(`${user} has not finished any games on Chess.com yet.`);
+      const months = await SITES[on].fetchMonths(user);
+      if (!mine) claim(user, on);
+      if (!months.length) setError(`${user} has not finished any games on ${SITES[on].name} yet.`);
       else {
-        setPlayer({ user, months });
+        setPlayer({ site: on, user, months });
         setMonth(months[0]);
       }
     } catch (err) {
@@ -142,7 +146,7 @@ export default function App() {
     setShown(PAGE);
     setSynced('');
     setError('');
-    fetchGames(player.user, month, ctl.signal)
+    SITES[player.site].fetchGames(player.user, month, ctl.signal)
       .then((g) => !ctl.signal.aborted && setGames(g))
       .catch((err) => !ctl.signal.aborted && setError(err.message));
     return () => ctl.abort();
@@ -154,16 +158,16 @@ export default function App() {
     setSynced('');
     setError('');
     try {
-      const months = await fetchMonths(player.user);
+      const months = await SITES[player.site].fetchMonths(player.user);
       if (months[0] !== month || !games) {
         setPlayer({ ...player, months });
         setMonth(months[0]);
       } else {
-        const latest = await fetchGames(player.user, month);
+        const latest = await SITES[player.site].fetchGames(player.user, month);
         const known = new Set(games.map((g) => g.url));
         const added = latest.filter((g) => !known.has(g.url)).length;
         setGames(latest);
-        setSynced(added ? `${added} new ${added === 1 ? 'game' : 'games'} added.` : 'No new games yet. Chess.com can take a while to list a game you just finished.');
+        setSynced(added ? `${added} new ${added === 1 ? 'game' : 'games'} added.` : `No new games yet. ${SITES[player.site].name} can take a while to list a game you just finished.`);
       }
     } catch (err) {
       setError(err.message);
@@ -202,9 +206,12 @@ export default function App() {
   const due = away ? 0 : dueCards().length;
   const list = games?.filter((g) => !only || viewFrom(g, player.user).result === only);
   const search = (
-    <form className="search" onSubmit={(e) => { e.preventDefault(); findPlayer(name.trim()); }}>
-      <label htmlFor="user">Chess.com username</label>
+    <form className="search" onSubmit={(e) => { e.preventDefault(); findPlayer(name.trim(), site); }}>
+      <label htmlFor="user">{SITES[site].name} username</label>
       <div>
+        <select aria-label="Chess site" value={site} onChange={(e) => setSite(e.target.value)}>
+          {Object.entries(SITES).map(([k, s]) => <option key={k} value={k}>{s.name}</option>)}
+        </select>
         <input id="user" value={name} onChange={(e) => setName(e.target.value)} required maxLength={50}
           pattern="\s*[A-Za-z0-9_\-]+\s*" title="Letters, numbers, - and _ only" autoComplete="off" autoCapitalize="none" spellCheck="false" />
         <button className="primary" disabled={busy || syncing}>{busy ? 'Finding…' : 'Find games'}</button>
@@ -248,12 +255,12 @@ export default function App() {
               <>
                 <h1>{player ? `${player.user}’s games` : 'Finding games…'}</h1>
                 {problem && <p className="error" role="alert">{problem}</p>}
-                {player && player.user.toLowerCase() !== mine.toLowerCase() && (
+                {player && (player.user.toLowerCase() !== mine.toLowerCase() || player.site !== mySite) && (
                   <div className="learn other">
-                    <p>Practice and progress follow <strong>{mine}</strong>.</p>
+                    <p>Practice and progress follow <strong>{mine}</strong> on {SITES[mySite].name}.</p>
                     <div className="actions">
-                      <button disabled={syncing} onClick={() => { setName(mine); findPlayer(mine); }}>Back to {mine}</button>
-                      <button onClick={() => claim(player.user)}>{player.user} is me</button>
+                      <button disabled={syncing} onClick={() => { setName(mine); setSite(mySite); findPlayer(mine, mySite); }}>Back to {mine}</button>
+                      <button onClick={() => claim(player.user, player.site)}>{player.user} is me</button>
                     </div>
                   </div>
                 )}
@@ -267,7 +274,7 @@ export default function App() {
             ) : (
               <>
                 <h1>Review your chess games for free</h1>
-                <p className="lead">Enter a Chess.com username, pick a game, and see which moves went wrong, what to play instead, and why.</p>
+                <p className="lead">Enter a Chess.com or Lichess username, pick a game, and see which moves went wrong, what to play instead, and why.</p>
                 {search}
                 {problem && <p className="error" role="alert">{problem}</p>}
                 <details>
@@ -304,7 +311,7 @@ export default function App() {
                 <button aria-pressed={view === 'patterns'} onClick={() => setView('patterns')}>Patterns</button>
               </div>
               <div hidden={view !== 'patterns'}>
-                <Suspense fallback={<p>Loading…</p>}><Patterns key={player.user} user={player.user} months={player.months} onOpen={(g, start) => openGame(g, player.user, start)} /></Suspense>
+                <Suspense fallback={<p>Loading…</p>}><Patterns key={player.site + player.user} site={player.site} user={player.user} months={player.months} onOpen={(g, start) => openGame(g, player.user, start)} /></Suspense>
               </div>
               <div hidden={view !== 'games'}>
               <div className="listhead">
@@ -336,9 +343,10 @@ export default function App() {
         </main>
 
       <footer>
-        Not affiliated with Chess.com. Analysis runs on your device with{' '}
+        Not affiliated with Chess.com or Lichess. Analysis runs on your device with{' '}
         <a href="https://github.com/nmrugg/stockfish.js">Stockfish.js</a> (<a href={`${import.meta.env.BASE_URL}engine/Copying.txt`}>GPL-3.0</a>).{' '}
-        <a href="https://github.com/Kolosidis/postgame">Source code and guide</a>
+        <a href="https://github.com/Kolosidis/postgame">Source code and guide</a>.{' '}
+        <a href={REPORT}>Report a problem</a>
       </footer>
     </>
   );

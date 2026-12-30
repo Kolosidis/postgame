@@ -15,7 +15,8 @@ import { capital, moveInWords } from './words.js';
 import { openingName } from './chesscom.js';
 import { takeaways } from './patterns.js';
 import { playMove } from './sound.js';
-import { loadReview, saveGame, saveReview } from './store.js';
+import { SITES, siteOf } from './sites.js';
+import { loadReview, playedHere, saveGame, saveReview } from './store.js';
 import { useTitle } from './title.js';
 
 export default function Review({ chess, pgn, side, url, source, share, start = 0 }) {
@@ -55,10 +56,11 @@ export default function Review({ chess, pgn, side, url, source, share, start = 0
   const stopDeep = () => { setError(''); setProgress(0); setDeep(false); setEvals(loadReview(id, moves.length + 1)); };
   const review = useMemo(() => evals && reviewGame(moves, evals), [moves, evals]);
   const say = (san) => (simple ? moveInWords(san) : san);
-  // Reviewed games feed the training pages. Pasted games only when asked: we can't tell who the player is.
+  // Reviewed games feed the training pages, and so do games against the computer. Pasted games only when
+  // asked: we can't tell who the player is.
   const [saved, setSaved] = useState(null);
   const record = { id, side, moves, evals, headers, route: share, ...review };
-  useEffect(() => { if (review && url) { recordGame(record); saveGame(source); } }, [review]);
+  useEffect(() => { if (review && url) { recordGame(record); saveGame(source); } else if (review && playedHere(moves, side)) setSaved(saveMistakes({ ...record, user: '' })); }, [review]);
   const clocks = useMemo(() => parseClocks(pgn, headers.TimeControl, moves), [pgn, headers, moves]);
   const go = (n) => { setPreview(null); setRetry(null); setTrail(null); setPly(Math.max(0, Math.min(moves.length, n))); };
 
@@ -281,7 +283,7 @@ export default function Review({ chess, pgn, side, url, source, share, start = 0
         <MoveList marked={simple && review ? practice : null} moves={moves} items={review?.items} ply={ply} onPick={go} />
         <div className="actions">
           <Share link={`${share}/${ply}`} />
-          {url && <a href={url} target="_blank" rel="noreferrer">View this game on Chess.com</a>}
+          {url && <a href={url} target="_blank" rel="noreferrer">View this game on {SITES[siteOf(url)].name}</a>}
         </div>
       </section>
     </main>

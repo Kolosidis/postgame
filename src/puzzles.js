@@ -20,7 +20,9 @@ export const TOPICS = {
 const LEVEL = '_level'; // no puzzle has this id
 const [LOW, HIGH, STEP] = [600, 1700, 25];
 // { puzzle id: 0 when solved at the first try, else the day it was missed }, and the player's level.
-const read = () => { try { return JSON.parse(storage.getItem('puzzles')) ?? {}; } catch { return {}; } };
+const read = (key = 'puzzles') => { try { return JSON.parse(storage.getItem(key)) ?? {}; } catch { return {}; } };
+// The level at the end of each day with puzzles, oldest first: [day, level].
+export const levels = () => Object.entries(read('levels')).map(([day, level]) => [+day, level]);
 
 // Puzzles are [id, rating, position, moves]. `all` is puzzles.json.
 export const listOf = (all, topic) => (topic === 'mix' ? Object.values(all).flat() : all[topic]);
@@ -39,8 +41,9 @@ export function nextPuzzle(list, random = Math.random) {
 // Only the first try counts. The level follows the player up and down.
 export function answerPuzzle(id, right) {
   const seen = read();
-  const level = (seen[LEVEL] ?? LOW + 100) + (right ? STEP : -STEP);
-  save('puzzles', JSON.stringify({ ...seen, [id]: right ? 0 : today(), [LEVEL]: Math.max(LOW, Math.min(HIGH, level)) }));
+  const level = Math.max(LOW, Math.min(HIGH, (seen[LEVEL] ?? LOW + 100) + (right ? STEP : -STEP)));
+  save('puzzles', JSON.stringify({ ...seen, [id]: right ? 0 : today(), [LEVEL]: level }));
+  save('levels', JSON.stringify(Object.fromEntries([...levels().filter(([day]) => day !== today()).slice(-364), [today(), level]])));
   tick('puzzles');
 }
 
