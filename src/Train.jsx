@@ -76,7 +76,7 @@ function Index() {
       </section>
       <section>
         <h2>From your own games</h2>
-        <div className="card daily">
+        <div className="card">
           {due > 0 ? (
             <>
               <p><strong>{plural(due, 'position')} ready.</strong> Find the move you missed in the game.</p>

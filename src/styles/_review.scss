@@ -1,0 +1,42 @@
+// The review of a game: ratings, explanations, the graph and the move list.
+@use 'mixins' as *;
+
+.badge { display: inline-grid; flex: none; place-items: center; width: 1.35rem; height: 1.35rem; border-radius: 50%; color: #11161a; font-size: .75rem; font-weight: 800; line-height: 1; vertical-align: middle; }
+// The explanation, its heading tinted with the colour of the rating.
+.coach[style] {
+  padding-top: 0;
+  h2 { width: calc(100% + 2rem); margin: 0 -1rem .3rem; padding: .7rem 1rem; border-radius: 8px 8px 0 0; background: color-mix(in srgb, var(--tone) 28%, var(--card)); }
+}
+.score { float: right; font-variant-numeric: tabular-nums; }
+.line { display: flex; flex-wrap: wrap; gap: .25rem; small { width: 100%; } button { padding: .2rem .55rem; font-size: .9rem; } }
+.key { display: grid; gap: .3rem; margin: .5rem 0 0; div { display: grid; grid-template-columns: 7.5rem 1fr; } dd { margin: 0; color: var(--muted); } }
+.takeaways {
+  @include list(.8rem); width: 100%;
+  li { display: grid; gap: .3rem; padding-left: .8rem; border-left: 3px solid var(--accent); }
+  .button { justify-self: start; margin-top: .4rem; }
+}
+.summary {
+  table-layout: fixed;
+  th, td { padding: .22rem 0; border: 0; }
+  tbody th { font-weight: 400; }
+  td, thead th { font-variant-numeric: tabular-nums; text-align: center; }
+  thead th { padding: 0 .3rem; font-weight: 700; @include one-line; }
+  tbody td { color: light-dark(color-mix(in srgb, var(--tone) 55%, #000), var(--tone)); font-weight: 700; }
+  .big td { color: var(--text); font-size: 1.7rem; line-height: 1.3; }
+}
+.graph {
+  position: relative; height: 80px; background: var(--ink); cursor: pointer;
+  svg { display: block; width: 100%; height: 100%; }
+  polygon { fill: #d9d8cf; }
+  line { stroke: #7c8890; stroke-width: 1; vector-effect: non-scaling-stroke; }
+  .now { stroke: var(--accent); stroke-width: 2; }
+  i { position: absolute; width: 9px; height: 9px; border: 1px solid var(--ink); border-radius: 50%; transform: translate(-50%, -50%); }
+}
+.moves {
+  position: relative; max-height: 260px; margin: 0; padding: .4rem; overflow-y: auto; border-radius: 8px; background: var(--card); list-style: none;
+  li { display: grid; grid-template-columns: 2.5rem 1fr 1fr; align-items: center; }
+  span:first-child:not(.badge) { color: var(--muted); }
+  button { padding: .2rem .4rem; border-color: transparent; background: none; text-align: left; }
+  button:hover, [aria-current] { background: var(--raised); }
+  [aria-current] { border-color: var(--accent); }
+}

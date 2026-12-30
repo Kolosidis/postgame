@@ -1,0 +1,43 @@
+// The first page: finding games, the list of games, and patterns across them.
+@use 'mixins' as *;
+
+.example { display: grid; justify-items: start; gap: .8rem; > div { width: 100%; } }
+.search {
+  label { margin-bottom: .3rem; }
+  div { display: flex; flex-wrap: wrap; gap: .5rem; }
+  input { flex: 1 1 9rem; min-width: 0; }
+}
+details form { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; gap: .6rem; margin-top: .6rem; &.search { justify-items: stretch; } }
+.other { display: grid; gap: .5rem; }
+
+.listhead {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; margin-bottom: .7rem;
+  .actions { margin: 0; }
+}
+.synced:not(:empty) { margin-bottom: .7rem; }
+.games {
+  @include list;
+  &.saved { margin-top: .7rem; }
+  button {
+    display: grid; grid-template-columns: 3.4rem minmax(0, 1fr) auto; align-items: center; gap: .8rem; width: 100%; padding: .65rem .9rem; text-align: left;
+    --pico-background-color: var(--card);
+    &:hover { --pico-background-color: var(--raised); }
+    @include up-to(480px) { grid-template-columns: 3rem minmax(0, 1fr); row-gap: .15rem; padding: .55rem .7rem; }
+  }
+  .meta { @include up-to(480px) { display: flex; flex-wrap: wrap; gap: 0 .8rem; } }
+}
+.foe, .meta { display: grid; min-width: 0; }
+.foe > * { @include one-line; }
+.meta { font-size: .9rem; text-align: right; b { color: var(--link); font-weight: 600; } @include up-to(480px) { grid-column: 2; text-align: left; } }
+.ghost { height: 68px; border-radius: 6px; background: var(--card); animation: pulse 1.2s ease-in-out infinite alternate; }
+@keyframes pulse { to { background: var(--raised); } }
+.more { width: 100%; margin-top: .6rem; }
+.result { padding: .15rem 0; border-radius: 4px; font-size: .9rem; font-weight: 600; text-align: center; }
+.Won { background: light-dark(#d8ebc9, #2f4a2a); color: light-dark(#2b5215, #b9e08f); }
+.Lost { background: light-dark(#f8d9d5, #512b29); color: light-dark(#8a2219, #f9b4ad); }
+.Drew { background: var(--line); }
+
+.patterns { display: grid; gap: 1.6rem; section { display: grid; gap: .6rem; } > .actions { margin: 0; } }
+.themes { @include list(1rem); li { display: grid; gap: .35rem; > :first-child { display: flex; justify-content: space-between; } } }
+.bar { height: 10px; border-radius: 3px; background: var(--raised); div { height: 100%; border-radius: 3px; background: var(--accent); } }
+.under { display: block; }

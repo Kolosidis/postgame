@@ -1,0 +1,7 @@
+@mixin surface($radius: 8px) { border: 1px solid var(--line); border-radius: $radius; background: var(--card); }
+@mixin list($gap: .4rem) { display: grid; gap: $gap; margin: 0; padding: 0; list-style: none; }
+@mixin one-line { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+// Text that turns into an underlined tab when it is the open one.
+@mixin tab { padding: .5rem .1rem; border: 0; border-bottom: 3px solid transparent; border-radius: 0; background: none; color: var(--muted); font-weight: 600; text-decoration: none; &:hover { color: var(--text); } }
+@mixin tab-open { border-bottom-color: var(--accent); color: var(--text); }
+@mixin up-to($width) { @media (max-width: $width) { @content; } }

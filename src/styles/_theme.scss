@@ -1,0 +1,46 @@
+// Colours. The theme and the board are chosen in Settings (see settings.js).
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#eef1f0, #182026);
+  --card: light-dark(#ffffff, #222c34);
+  --raised: light-dark(#e3e8e8, #2e3a44);
+  --hover: light-dark(#d5dcdc, #374651);
+  --line: light-dark(#bcc7ca, #3b4954);
+  --text: light-dark(#1a2328, #edf0ee);
+  --muted: light-dark(#4d5d66, #a9b5bd);
+  --link: light-dark(#7a5600, #e8b84a);
+  --accent: #e8b84a;
+  --on-accent: #1c1608;
+  --ink: #0d1114; // the black and white sides, the same in both themes
+  --chalk: #f4f2ea;
+  --sq-dark: #6f8796; --sq-light: #e6e4da; --sq-note: #566b78;
+
+  // What Pico needs to know.
+  --pico-spacing: 0; // distances come from the page's own grids
+  --pico-font-weight: 400;
+  --pico-line-height: 1.5;
+  --pico-border-width: 1px;
+  --pico-border-radius: 6px;
+  --pico-outline-width: 0px; // focus is shown in _base.scss
+  --pico-transition: .12s;
+  --pico-primary-background: var(--accent); --pico-primary-border: var(--accent); --pico-primary-inverse: var(--on-accent);
+  --pico-form-element-spacing-vertical: .5rem;
+  --pico-form-element-spacing-horizontal: .8rem;
+  --pico-form-element-background-color: var(--raised);
+  --pico-form-element-active-background-color: var(--raised);
+  --pico-form-element-border-color: var(--muted);
+  --pico-form-element-active-border-color: var(--muted);
+  --pico-form-element-color: var(--text);
+  --pico-form-element-placeholder-color: var(--muted);
+  --pico-table-border-color: var(--line);
+  --pico-progress-background-color: var(--raised);
+  --pico-progress-color: var(--accent);
+  --pico-icon-checkbox: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231c1608' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E");
+  // Two short lines in the colour of the text; placed in _base.scss.
+  --pico-icon-chevron: linear-gradient(45deg, transparent 40%, currentColor 40% 60%, transparent 60%), linear-gradient(135deg, transparent 40%, currentColor 40% 60%, transparent 60%);
+}
+[data-theme=light] { color-scheme: light; }
+[data-theme=dark] { color-scheme: dark; }
+[data-board=wood] { --sq-dark: #a9774e; --sq-light: #ecd8b6; --sq-note: #84562f; }
+[data-board=green] { --sq-dark: #5f8a5a; --sq-light: #e9ecd2; --sq-note: #466c42; }
+[data-board=contrast] { --sq-dark: #6b6b6b; --sq-light: #ffffff; --sq-note: #4a4a4a; }

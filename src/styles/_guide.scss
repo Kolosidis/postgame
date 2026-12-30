@@ -1,0 +1,14 @@
+// The user guide, made from GUIDE.md.
+.guide {
+  &.home { display: block; line-height: 1.6; }
+  > * + * { margin-top: 1rem; }
+  h2 { margin-top: 2.5rem; font-size: 1.4rem; scroll-margin-top: 1rem; }
+  h3 { margin-top: 1.6rem; }
+  img { display: block; max-width: 100%; height: auto; border: 1px solid var(--line); border-radius: 8px; }
+  ul, ol { padding-left: 1.4rem; }
+  li + li { margin-top: .3rem; }
+  pre { padding: .8rem; overflow-x: auto; border-radius: 8px; background: var(--card); }
+  .wide-table { overflow-x: auto; }
+  th, td { padding: .5rem .8rem .5rem 0; vertical-align: top; }
+  th { font-weight: 700; }
+}

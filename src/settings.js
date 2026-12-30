@@ -15,7 +15,7 @@ export function settings() {
   }
 }
 
-// The colours themselves live in style.css, keyed by these two attributes.
+// The colours themselves live in styles/_theme.scss, keyed by these two attributes.
 export function applySettings(s = settings()) {
   document.documentElement.dataset.theme = s.theme;
   document.documentElement.dataset.board = s.board;

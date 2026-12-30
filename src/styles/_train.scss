@@ -1,0 +1,44 @@
+// Lessons, the daily plan, timed games and progress.
+@use 'mixins' as *;
+
+.openings section > .card, .card.progress + .card.progress { margin-top: .7rem; }
+.openings h2 small { margin-left: .3rem; font-weight: 400; }
+.find { display: flex; flex-wrap: wrap; gap: .5rem; input { flex: 1 1 18rem; min-width: 0; } }
+.learned { display: flex; align-items: center; gap: .8rem; color: var(--muted); }
+.stack { display: grid; width: 100%; > * { grid-area: 1 / 1; min-width: 0; } > .off { visibility: hidden; } } // texts on top of each other, so the height stays
+.tips { display: grid; gap: .4rem; margin: 0; padding-left: 1.3rem; }
+.choose { display: grid; justify-items: start; gap: 1rem; fieldset { gap: .7rem; padding: .7rem 1rem 1rem; } }
+.from { width: min(100%, 22rem); }
+.target { font-size: 2rem; }
+.course { margin-top: .5rem; padding: .8rem 1rem; @include surface; > summary span { display: block; padding-left: 1.1rem; color: var(--muted); } .lessons a { background: var(--bg); } }
+
+.plan {
+  @include list(.35rem); width: 100%;
+  li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: .8rem; }
+  span { display: grid; place-items: center; width: 1.3rem; height: 1.3rem; border: 1px solid var(--muted); border-radius: 50%; font-size: .85rem; }
+  .button { padding: .3rem .7rem; }
+  .done { color: var(--muted); span { border-color: var(--accent); background: var(--accent); color: var(--on-accent); } }
+}
+.streak { font-size: 1.2rem; b { margin-right: .3rem; color: var(--link); font-size: 3rem; line-height: 1; } }
+.results { @include list(0); max-width: 30rem; li { display: flex; justify-content: space-between; gap: 1rem; padding: .6rem 0; border-bottom: 1px solid var(--line); } }
+
+// Small charts: one colour, the darker accent on light cards so thin marks stay visible.
+.card.progress { justify-items: stretch; }
+.chart {
+  position: relative; display: flex; height: 130px; margin: .4rem 0 .4rem 2.2rem; border-block: 1px solid var(--line);
+  svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  polyline { fill: none; stroke: var(--link); stroke-width: 2; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+  > span { position: absolute; right: calc(100% + .5rem); color: var(--muted); font-size: .8rem; line-height: 1; }
+  .top-label { top: -.35rem; }
+  .low-label { bottom: -.35rem; }
+  a { position: relative; flex: 1; min-width: 0; }
+  i { position: absolute; left: 50%; width: 8px; height: 8px; margin: -4px; border-radius: 50%; background: var(--link); box-shadow: 0 0 0 2px var(--card); }
+  a:is(:hover, :focus-visible) {
+    background: color-mix(in srgb, var(--muted) 18%, transparent);
+    &::after { content: attr(data-tip); position: absolute; z-index: 6; bottom: calc(100% + .4rem); width: max-content; max-width: 15rem; padding: .5rem .7rem; color: var(--text); font-size: .85rem; box-shadow: 0 4px 14px #0004; @include surface(6px); }
+  }
+  .left::after { left: 0; }
+  .right::after { right: 0; }
+  .mid::after { left: 50%; transform: translateX(-50%); }
+  &.bars { height: 70px; i { bottom: 0; width: min(16px, calc(100% - 2px)); margin: 0; border-radius: 4px 4px 0 0; box-shadow: none; transform: translateX(-50%); } }
+}

@@ -95,7 +95,7 @@ export default function Analysis({ text }) {
             last={preview ?? last} tint={!preview && rating ? COLORS[rating.cls] : undefined} badge={preview ? null : rating?.cls} arrows={best && !preview ? [now.lines[0].pv[0]] : []} />
         </div>
         {preview && <p className="previewing">Viewing an engine line <button onClick={() => setPreview(null)}>Back to your position</button></p>}
-        <nav className="controls words" aria-label="Board">
+        <nav className="controls" aria-label="Board">
           <button disabled={!last} onClick={() => change({ start, trail: trail.slice(0, -1) })}>Undo</button>
           <button onClick={() => { setPreview(null); setSetup(withField(here, 3, '-')); }}>Set up</button>
           <button disabled={here === START} onClick={() => change({ start: START, trail: [] })}>Reset</button>
@@ -189,7 +189,7 @@ function Setup({ fen, onChange, orientation, flip, onDone, onCancel }) {
             return <button key={c + t} aria-pressed={brush === c + t} aria-label={`${c === 'w' ? 'White' : 'Black'} ${NAME[t.toLowerCase()]}`} onClick={() => setBrush(c + t)}><Piece /></button>;
           }))}
         </div>
-        <nav className="controls words" aria-label="Board">
+        <nav className="controls" aria-label="Board">
           <button aria-pressed={!brush} onClick={() => setBrush('')}>Eraser</button>
           <button onClick={() => onChange(EMPTY)}>Clear</button>
           <button onClick={() => onChange(START)}>Start position</button>

@@ -20,7 +20,7 @@ const days = (n) => (n === 1 ? 'Your first day in a row.' : `${n} days in a row.
 export default function Plan() {
   const plan = todaysPlan();
   return (
-    <div className="card daily">
+    <div className="card">
       <p>{plan.next ? 'About ten minutes, a bit of everything.' : <><strong>Done for today. Well played!</strong> A new plan is ready tomorrow.</>} {plan.streak > 0 && days(plan.streak)}</p>
       <ul className="plan">
         {plan.steps.map(({ kind, done, goal }) => {
