@@ -4,6 +4,7 @@ import { Chessboard } from 'react-chessboard';
 import { NAME } from './analysis.js';
 import { usePieces } from './pieces.jsx';
 import { Badge, COLORS } from './ratings.jsx';
+import { useSettings } from './settings.js';
 
 // Where a piece can go: a dot on empty squares, a ring around a piece it can take.
 const DOT = { background: 'radial-gradient(circle, #1b5e20b0 21%, transparent 23%)' };
@@ -173,17 +174,21 @@ function Promotion({ color, onPick }) {
   );
 }
 
-// White's share of the winning chances, beside the board.
-export const EvalBar = ({ score, orientation }) => (
-  <div
-    className="evalbar"
-    role="img"
-    aria-label={score ? `Evaluation ${score.text}` : 'Evaluation pending'}
-    style={{ transform: orientation === 'black' ? 'rotate(180deg)' : undefined }}
-  >
-    <div style={{ height: `${score?.win ?? 50}%` }} />
-  </div>
-);
+// White's share of the winning chances, beside the board, with the number at the end of whoever is ahead.
+export function EvalBar({ score, orientation }) {
+  const { simple } = useSettings(); // beginner mode hides evaluation numbers
+  const ahead = (score?.win ?? 50) >= 50 ? 'white' : 'black';
+  return (
+    <div
+      className={`evalbar ${orientation}`}
+      role="img"
+      aria-label={score ? `Evaluation ${score.text}` : 'Evaluation pending'}
+    >
+      <div style={{ height: `${score?.win ?? 50}%` }} />
+      {score && !simple && <span className={ahead}>{score.text}</span>}
+    </div>
+  );
+}
 
 // Top-right corner of a square, as offsets within the board.
 function corner(square, orientation) {

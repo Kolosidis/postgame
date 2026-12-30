@@ -11,7 +11,7 @@ import { attackIn, takeaways } from './patterns.js';
 import { COLORS } from './ratings.jsx';
 import Retry from './Retry.jsx';
 import { useAnalysis, useRetry, useTrail } from './reviewHooks.js';
-import { Graph, MoveList, MoveNotes, Player, Ready, Share } from './ReviewParts.jsx';
+import { Graph, MoveList, MoveNotes, Player, Ready, Share, ratingsOf } from './ReviewParts.jsx';
 import { toBotRating } from './opponent.js';
 import { START } from './position.js';
 import { playRoute } from './route.js';
@@ -142,7 +142,8 @@ export default function Review({ chess, pgn, side, url, source, share, start = 0
   const playable = asking ? again.target.before : free && !over ? here : null; // the position a move can be made in
   const arrows = !retry && !preview && !trail && item && !item.isBest && item.cls !== 'book' ? [item.best] : [];
   const score = own.result?.score;
-  const top = orientation === 'white' ? 'b' : 'w';
+  const [top, bottom] = orientation === 'white' ? ['b', 'w'] : ['w', 'b'];
+  const ratings = review && ratingsOf(headers, moves, review);
 
   // Sound for each new position, but not for the one the page opens on.
   const heard = useRef(null);
@@ -158,7 +159,7 @@ export default function Review({ chess, pgn, side, url, source, share, start = 0
         <p className="back">
           <Back to="#/">All games</Back> <small>{openingName(pgn)}</small>
         </p>
-        <Player color={top} headers={headers} review={review} />
+        <Player color={top} headers={headers} review={review} rating={ratings?.[top]} />
         <div className="boardrow">
           <EvalBar score={score} orientation={orientation} />
           <Board
@@ -174,7 +175,7 @@ export default function Review({ chess, pgn, side, url, source, share, start = 0
             badge={retry ? null : mark?.cls}
           />
         </div>
-        <Player color={top === 'w' ? 'b' : 'w'} headers={headers} review={review} />
+        <Player color={bottom} headers={headers} review={review} rating={ratings?.[bottom]} />
         {preview && (
           <p className="previewing">
             Viewing an engine line{' '}
