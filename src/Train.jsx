@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import Back, { LessonHead, Loading } from './Back.jsx';
 import { legalMove } from './analysis.js';
-import { BASICS, ENDGAMES, MOVES } from './basics.js';
+import { BASICS, ENDGAMES, HABITS, MOVES } from './basics.js';
 import Board from './Board.jsx';
 import Endgame from './Endgame.jsx';
 import Plan, { Done, PlanNext } from './Plan.jsx';
@@ -19,9 +19,11 @@ const Puzzles = lazy(() => import('./Puzzles.jsx')); // brings its positions alo
 const Timed = lazy(() => import('./Timed.jsx')); // and so does this
 
 const DAILY = 5;
+// The lessons with pictures and puzzles, in the order they lead on to each other.
+const COURSES = [MOVES, BASICS, HABITS];
 
 export default function Train({ id }) {
-  const basic = [...MOVES, ...BASICS].find((b) => b.id === id);
+  const basic = COURSES.flat().find((b) => b.id === id);
   const endgame = ENDGAMES.find((e) => e.id === id);
   if (id === 'practice') return <Practice />;
   if (id === 'done') return <Done />;
@@ -156,6 +158,7 @@ function Index() {
         {[
           ['How the pieces move', 'The rules, one piece at a time.', MOVES],
           ['The basics', 'The ideas behind most mistakes.', BASICS],
+          ['Beginner mistakes to avoid', 'Habits that lose games early, and what to do instead.', HABITS],
           ['Endgames against the engine', 'Finish the games you are winning.', ENDGAMES],
         ].map(([name, about, items]) => {
           const n = items.filter((x) => done[x.id]).length;
@@ -169,6 +172,13 @@ function Index() {
                 <span>{about}</span>
               </summary>
               {list(items)}
+              {items === HABITS && (
+                <p className="odds">
+                  More mistakes to avoid: <a href="#/train/hanging">leaving pieces free to take</a>,{' '}
+                  <a href="#/train/safe">missing what your opponent can take</a>, <a href="#/train/trade">bad trades</a>{' '}
+                  and <a href="#/train/m-check">stalemate when you are winning</a>.
+                </p>
+              )}
             </details>
           );
         })}
@@ -335,8 +345,8 @@ function Basic({ lesson }) {
   const total = steps.length + puzzles.length;
   const step = steps[at];
   const puzzle = puzzles[at - steps.length];
-  const course = MOVES.includes(lesson) ? MOVES : BASICS;
-  const following = course[course.indexOf(lesson) + 1] ?? (course === MOVES ? BASICS[0] : undefined);
+  const all = COURSES.flat();
+  const following = all[all.indexOf(lesson) + 1];
   useEffect(() => {
     if (at === total) finish(lesson.id);
   }, [at]);
@@ -379,9 +389,11 @@ function Basic({ lesson }) {
                 <>
                   <h2>Lesson finished</h2>
                   <p>
-                    {course === MOVES
+                    {MOVES.includes(lesson)
                       ? 'One more thing you know about the game.'
-                      : `Now look for ${lesson.name.toLowerCase()} in your own games.`}
+                      : HABITS.includes(lesson)
+                        ? 'Think of it in your next game.'
+                        : `Now look for ${lesson.name.toLowerCase()} in your own games.`}
                   </p>
                   <div className="actions">
                     {following && (

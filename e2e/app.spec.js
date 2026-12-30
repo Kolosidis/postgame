@@ -560,3 +560,22 @@ test('patterns can look at the last games played as one colour', async ({ page, 
   await find.click();
   await expect(page.getByText('Those games were too short')).toBeVisible();
 });
+
+test('the lessons on beginner mistakes can be finished', async ({ page }) => {
+  await page.goto('/#/train');
+  await page.getByText('Beginner mistakes to avoid').click();
+  await expect(page.getByRole('link', { name: 'bad trades' })).toBeVisible();
+  await page.getByRole('link', { name: /^Falling for Scholar/ }).click();
+  await page.getByRole('button', { name: 'Next' }).click();
+  await page.getByRole('button', { name: 'Next' }).click();
+  await page.getByRole('button', { name: 'Try it yourself' }).click();
+  await page.getByLabel('Type a move').fill('g6');
+  await page.getByRole('button', { name: 'Try', exact: true }).click();
+  await page.getByRole('button', { name: 'Next puzzle' }).click();
+  await page.getByLabel('Type a move').fill('Nf6');
+  await page.getByRole('button', { name: 'Try', exact: true }).click();
+  await page.getByRole('button', { name: 'Finish' }).click();
+  await expect(page.getByRole('heading', { name: 'Lesson finished' })).toBeVisible();
+  await page.goto('/#/train');
+  await expect(page.getByText('1 of 5 done')).toBeVisible();
+});

@@ -176,6 +176,9 @@ async function lessonsAndAnalysis() {
   await open('#/train/m-knight');
   await heading('The idea');
   await shot('moves');
+  await open('#/train/h-scholar');
+  await heading('The idea');
+  await shot('mistakes');
   await open('#/train/puzzles');
   await heading('Puzzles');
   await shot('puzzles');

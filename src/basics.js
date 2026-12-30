@@ -216,6 +216,70 @@ export const BASICS = [
   },
 ];
 
+// Habits that lose games early, with the same shape as the lessons above.
+export const HABITS = [
+  {
+    id: 'h-queen', name: 'The queen too early', about: 'She is strong, so everyone chases her.',
+    steps: [
+      { fen: 'e4 e5 d4 exd4 Qxd4', arrows: ['d1d4'], text: 'White’s queen is out on move three. She looks strong in the middle, but she is also the piece White can least afford to lose.' },
+      { fen: 'e4 e5 d4 exd4 Qxd4 Nc6', arrows: ['c6d4'], text: 'Black brings out a knight and attacks her at the same time. She has to move again, so White loses a turn while Black’s pieces come out.' },
+      { fen: 'e4 e5 Nf3 Nc6 Bc4 Bc5 O-O Nf6 d3', text: 'Bring out knights and bishops first, then castle. The queen can wait at home until you see a good square where nothing small can attack her.' },
+    ],
+    puzzles: [
+      { fen: 'e4 e5 d4 exd4 Qxd4', solve: 'Nc6', ask: 'Bring out a knight and attack the queen with it.', text: 'White must spend another move on the queen.' },
+      { fen: 'e4 d5 exd5 Qxd5 Nc3 Qc6', solve: 'Bb5', text: 'The queen is stuck in front of her king, and the knight protects the bishop. White wins her for a bishop, on move four.' },
+    ],
+  },
+  {
+    id: 'h-twice', name: 'Moving the same piece again and again', about: 'The rest of your army stays asleep.',
+    steps: [
+      { fen: 'd4 d5 Nf3 Nf6 Ne5 Nc6 Nxc6 bxc6', arrows: ['g1f3', 'f3e5', 'e5c6'], text: 'White’s knight moved three times, only to be swapped for a knight that moved once. White has no piece in play now. Black still has the knight on f6.' },
+      { fen: 'e4 e5 Nf3 Nc6 Bc4 Nf6 d3 Bc5 O-O', text: 'Here White moved every piece once. After five moves a knight and a bishop are out, and the king has castled. Try to use a new piece with every move.' },
+      { fen: 'e4 Nf6 e5', arrows: ['e5f6'], text: 'There are good reasons to move a piece twice: it is attacked, as here, or it can win something. Without such a reason, bring out another one.' },
+    ],
+    puzzles: [
+      { fen: 'e4 e5 Nf3 Nc6 Ng5', solve: 'Qxg5', text: 'The knight moved a second time without a reason, onto a square your queen attacks. Nothing protected it.' },
+      { fen: 'e4 e5 Nf3', solve: 'Nc6', ask: 'The pawn on e5 is attacked. Protect it by bringing out a knight.', text: 'One move, two jobs: the pawn is safe and a new piece is in play.' },
+    ],
+  },
+  {
+    id: 'h-king', name: 'The king left in the centre', about: 'Castle early, before the lines open.',
+    steps: [
+      { fen: 'e4 e5 Nf3 Nc6 Bc4 Bc5', arrows: ['e1g1', 'h1f1'], text: 'White has moved the knight and the bishop out of the way, so White can castle now. The king goes behind his pawns and the rook comes into play.' },
+      { fen: 'r1bqk2r/ppp2ppp/2n2n2/8/8/2N2N2/PPP2PPP/R1BQR1K1 b kq - 0 1', arrows: ['e1e8'], text: 'Here White has castled and Black has waited too long. The centre pawns are gone, and the rook gives check along the open line. You may not castle while you are in check.' },
+      { fen: 'r1bqk2r/ppp2ppp/2n2n2/8/8/2N2N2/PPP2PPP/R1BQR1K1 b kq - 0 1', text: 'So try to castle within your first ten moves, and before you trade the pawns in the centre. If your opponent has not castled, open lines towards the king.' },
+    ],
+    puzzles: [
+      { fen: 'e4 e5 Nf3 Nc6 Bc4 Bc5', solve: 'O-O', ask: 'Bring your king to safety.', text: 'To castle, move the king two squares towards the rook.' },
+      { fen: 'e4 e5 Nf3 Nf6 Nxe5 Nxe4 Qe2 Nf6', solve: 'Nc6+ Be7 Nxd8', text: 'The king still stood on the open line. The knight stepped aside with check from the queen, and attacked Black’s queen at the same time.' },
+    ],
+  },
+  {
+    id: 'h-pawns', name: 'Pushing the pawns in front of your king', about: 'They are his wall, and they never go back.',
+    steps: [
+      { fen: '5rk1/5ppp/8/8/8/8/5PPP/5RK1 w - - 0 1', text: 'After castling, three pawns stand in front of the king. Where they are now, they cover all the squares in front of him.' },
+      { fen: '5rk1/5p1p/5QpB/8/8/8/5PPP/6K1 b - - 0 1', arrows: ['f6g7', 'h6g7'], text: 'Black has pushed the g-pawn. It no longer guards f6 and h6, and White’s queen and bishop moved in there. Checkmate on g7 is coming, and nothing can stop it.' },
+      { fen: '5rk1/5pp1/7p/8/8/8/5PPP/5RK1 w - - 0 1', arrows: ['g8h7'], text: 'One small step with the h-pawn is often fine, because it gives the king a way out. Push the others only when you have a clear reason.' },
+    ],
+    puzzles: [
+      { fen: 'f3 e5 g4', solve: 'Qh4#', text: 'The fastest checkmate in chess. White’s two pawn moves opened the line to the king.' },
+      { fen: '5rk1/5p1p/5QpB/8/8/8/5PPP/6K1 w - - 0 1', solve: 'Qg7#', text: 'The bishop protects the queen, right where the pawn used to stand.' },
+    ],
+  },
+  {
+    id: 'h-scholar', name: 'Falling for Scholar’s Mate', about: 'Checkmate on move four, and how to stop it.',
+    steps: [
+      { fen: 'e4 e5 Bc4 Nc6 Qh5', arrows: ['h5f7', 'c4f7'], text: 'The queen and the bishop both attack f7, and only the king protects it. White wants to take there, and that would be checkmate.' },
+      { fen: 'e4 e5 Bc4 Nc6 Qh5 g6', arrows: ['g6h5'], text: 'Stay calm and push the pawn to g6. It blocks the way to f7 and attacks the queen. The knight on c6 already protects the pawn on e5.' },
+      { fen: 'e4 e5 Bc4 Nc6 Qh5 g6 Qf3 Nf6', arrows: ['f3f6'], text: 'White often tries again from f3. The knight blocks the line. Now Black has two knights out, while White’s queen has moved twice for nothing.' },
+    ],
+    puzzles: [
+      { fen: 'e4 e5 Bc4 Nc6 Qh5', solve: 'g6', ask: 'Checkmate is coming on f7. Stop it with a pawn that attacks the queen.', text: 'The queen has to leave, and f7 is safe.' },
+      { fen: 'e4 e5 Bc4 Nc6 Qh5 g6 Qf3', solve: 'Nf6', ask: 'White wants f7 again. Block the queen’s way with a knight.', text: 'You stopped the threat and brought out a piece.' },
+    ],
+  },
+];
+
 // `goal`: 'mate', 'promote' or 'draw'. The engine plays the other side.
 export const ENDGAMES = [
   {

@@ -237,11 +237,15 @@ To add many positions at once, run **Patterns** next to your game list. You only
 
 ![Practising a position from your own game](docs/practice.png)
 
-**Lessons.** Three folded lists show how many lessons you have finished. The one you are working on stays open.
+**Lessons.** Four folded lists show how many lessons you have finished. The one you are working on stays open.
 
 **The basics.** Eight short lessons: free pieces, forks, pins, skewers, discovered attacks, back-rank checkmate, checkmate in one, and trades. Each shows the idea on the board, then gives you puzzles. When a mistake in a review fits one of them, the review links to it.
 
 ![The first step of the lesson about forks](docs/basics.png)
+
+**Beginner mistakes to avoid.** Five short lessons on habits that lose games early: bringing the queen out too early, moving the same piece again and again, leaving the king in the centre, pushing the pawns in front of your king, and falling for Scholar's Mate. Each shows the mistake, says what to do instead, and ends with two puzzles.
+
+![The first step of the lesson about Scholar's Mate](docs/mistakes.png)
 
 **Endgames against the engine.** Checkmate with two rooks, with a queen and with a rook, win with a king and a pawn, and save a draw against a pawn. If a move lets the result slip, the app says so and you can take it back. **Show me a good move** draws an arrow.
 
