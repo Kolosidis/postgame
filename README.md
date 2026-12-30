@@ -12,6 +12,8 @@ See [GUIDE.md](GUIDE.md) for how to use every feature, with pictures.
     npm run dev      # develop
     npm test         # check the analysis logic
     npm run test:ui  # check the pages in a browser (needs Chrome)
+    npm run lint     # check the code for mistakes and formatting
+    npm run format   # fix the formatting
     npm run build    # output in dist/
     npm run screenshots  # after a build: retake the pictures in GUIDE.md (needs Chrome)
 
