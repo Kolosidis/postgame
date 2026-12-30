@@ -6,7 +6,7 @@ import { evaluatePosition } from './engine.js';
 import { castlingFor, EMPTY, ending, place, readFen, standing, START, withField } from './position.js';
 import { Badge, COLORS } from './ratings.jsx';
 import { MoveInput } from './Retry.jsx';
-import { Line, Share } from './Review.jsx';
+import { Line, Share } from './ReviewParts.jsx';
 import { usePieces } from './pieces.jsx';
 import { playRoute, positionRoute } from './route.js';
 import { useSettings } from './settings.js';

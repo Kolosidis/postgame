@@ -2,7 +2,7 @@ import { useSettings } from './settings.js';
 import Text from './Text.jsx';
 import { capital, inWords, moveInWords } from './words.js';
 import { Badge, COLORS } from './ratings.jsx';
-import { Line } from './Review.jsx';
+import { Line } from './ReviewParts.jsx';
 import { MoveInput } from './Retry.jsx';
 import { CLASSES, isBad } from './analysis.js';
 
