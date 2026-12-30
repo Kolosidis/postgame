@@ -13,7 +13,25 @@ export function phaseOf(fen, ply) {
 }
 
 // "Sicilian Defense Kan Maroczy Bind" -> "Sicilian Defense", so variations count together.
-export const openingFamily = (name) => /^.*?\b(Defense|Gambit|Game|Opening|Attack|System)\b/.exec(name)?.[0] ?? name;
+export const openingFamily = (name) =>
+  /^.*?\b(Defense|Gambit|Game|Opening|Attack|System)\b( Declined| Accepted)?/.exec(name)?.[0] ?? name;
+
+// An opening is made by both players. `mine` is the player's part of it and `reply` what the opponent chose.
+export function openingParts(name, side, [first, second]) {
+  const family = openingFamily(name);
+  const isDefence = /Defense$/.test(family); // the name comes from Black's choice
+  if (side === 'white')
+    return { mine: `1. ${first}`, reply: isDefence ? family : [`1… ${second}`, family].filter(Boolean).join(', ') };
+  const rest = name
+    .slice(family.length)
+    .replace(/^[: ]+/, '')
+    .split(',')[0];
+  const line = isDefence && (/^.*?\b(Variation|Attack|Gambit|System|Defense)\b/.exec(rest)?.[0] ?? rest.split(' ')[0]);
+  return {
+    mine: `1… ${second} against 1. ${first}`,
+    reply: [family, line].filter(Boolean).join(', ') || 'Other moves',
+  };
+}
 
 // One reviewed game, from the point of view of `side` ("white" or "black").
 export function gameReport({ game, pgn, headers, moves, evals, side, result }) {
@@ -44,7 +62,7 @@ export function gameReport({ game, pgn, headers, moves, evals, side, result }) {
     side,
     result,
     accuracy: accuracy[color],
-    opening: openingFamily(openingName(pgn)),
+    opening: openingParts(openingName(pgn), side, [moves[0].san, moves[1].san]),
     lesson: lessonFor(moves, side),
     timed: !!clocks,
     phases,
@@ -78,9 +96,9 @@ function commonest(list, key) {
   return Object.values(Object.groupBy(list, key)).sort((a, b) => b.length - a.length)[0];
 }
 
-export function summarise(reports) {
-  const all = reports.flatMap((r) => r.mistakes.map((m) => ({ ...m, report: r })));
-  const themes = Object.values(Object.groupBy(all, (m) => m.theme))
+// Mistakes grouped by what went wrong, the costliest first.
+const byTheme = (mistakes) =>
+  Object.values(Object.groupBy(mistakes, (m) => m.theme))
     .map((list) => ({
       theme: list[0].theme,
       count: list.length,
@@ -91,6 +109,43 @@ export function summarise(reports) {
     // "plan" is the catch-all, so it never outranks something specific.
     .sort((a, b) => (a.theme === 'plan') - (b.theme === 'plan') || b.cost - a.cost);
 
+const results = (list) => ({
+  side: list[0].side,
+  games: list.length,
+  points: list.reduce((t, r) => t + { Won: 1, Drew: 0.5, Lost: 0 }[r.result], 0),
+  accuracy: list.reduce((t, r) => t + r.accuracy, 0) / list.length,
+});
+// Groups of reports by a name, the most played first.
+const grouped = (reports, key) =>
+  Object.entries(Object.groupBy(reports, key)).sort((a, b) => b[1].length - a[1].length);
+
+// The player's openings, each split by what the opponent answered, with what to work on there.
+const openingsOf = (reports, mistakes) =>
+  grouped(reports, (r) => `${r.side}|${r.opening.mine}`).map(([key, list]) => ({
+    name: key.split('|')[1],
+    ...results(list),
+    replies: grouped(list, (r) => r.opening.reply).map(([name, games]) => {
+      const lesson = commonest(
+        games.filter((r) => r.lesson),
+        (r) => r.lesson.lesson.id,
+      )?.[0].lesson.lesson;
+      return {
+        name,
+        ...results(games),
+        lesson,
+        left: usual(
+          games.flatMap((r) => (r.lesson?.ply && r.lesson.lesson === lesson ? [Math.ceil(r.lesson.ply / 2)] : [])),
+        ),
+        // The most common kind; the costlier of two equals, and the catch-all only when there is nothing else.
+        improve: byTheme(mistakes.filter((m) => m.phase === 'opening' && games.includes(m.report))).toSorted(
+          (a, b) => (a.theme === 'plan') - (b.theme === 'plan') || b.count - a.count,
+        )[0],
+      };
+    }),
+  }));
+
+export function summarise(reports) {
+  const all = reports.flatMap((r) => r.mistakes.map((m) => ({ ...m, report: r })));
   const phases = ['opening', 'middlegame', 'endgame'].flatMap((name) => {
     const n = reports.reduce((t, r) => t + (r.phases[name]?.n ?? 0), 0);
     return n
@@ -105,42 +160,14 @@ export function summarise(reports) {
       : [];
   });
 
-  const openings = Object.entries(
-    Object.groupBy(
-      reports.filter((r) => r.opening),
-      (r) => `${r.opening}|${r.side}`,
-    ),
-  )
-    .map(([key, list]) => [
-      key,
-      list,
-      commonest(
-        list.filter((r) => r.lesson),
-        (r) => r.lesson.lesson.id,
-      )?.[0].lesson.lesson,
-    ])
-    .map(([key, list, lesson]) => ({
-      name: key.split('|')[0],
-      side: list[0].side,
-      lesson,
-      left: usual(
-        list.flatMap((r) => (r.lesson?.ply && r.lesson.lesson === lesson ? [Math.ceil(r.lesson.ply / 2)] : [])),
-      ),
-      games: list.length,
-      points: list.reduce((t, r) => t + { Won: 1, Drew: 0.5, Lost: 0 }[r.result], 0),
-      accuracy: list.reduce((t, r) => t + r.accuracy, 0) / list.length,
-    }))
-    .filter((o) => o.games > 1)
-    .sort((a, b) => b.games - a.games);
-
   const timed = all.filter((m) => m.pace);
   return {
     games: reports.length,
     accuracy: reports.reduce((t, r) => t + r.accuracy, 0) / reports.length,
     mistakes: all.length,
-    themes,
+    themes: byTheme(all),
     phases,
-    openings,
+    openings: openingsOf(reports, all),
     clock: timed.length
       ? {
           total: timed.length,

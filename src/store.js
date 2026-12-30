@@ -52,7 +52,7 @@ export function saveReview(id, evals) {
   save(PREFIX + id, Date.now() + JSON.stringify(evals));
 }
 
-// Is this the game last played against the computer in this browser? Shared links to other games are not.
+// Is this the game last played against a bot in this browser? Shared links to other games are not.
 export function playedHere(moves, side) {
   try {
     const g = JSON.parse(storage.getItem('play'));

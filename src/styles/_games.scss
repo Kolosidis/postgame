@@ -172,3 +172,18 @@ details form {
 .under {
   display: block;
 }
+
+// Openings in Patterns: the player's choice in bold, the opponent's answers under it.
+.openinglist {
+  th,
+  td {
+    vertical-align: top;
+  }
+  .mine > * {
+    padding-top: 1rem;
+    font-weight: 700;
+  }
+  tr:not(.mine) th {
+    padding-left: 1.3rem;
+  }
+}

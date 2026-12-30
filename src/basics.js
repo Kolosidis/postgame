@@ -280,6 +280,94 @@ export const HABITS = [
   },
 ];
 
+// Well-known attacks, from both sides: how to do it, and how to stop it.
+export const ATTACKS = [
+  {
+    id: 'a-liver', name: 'The Fried Liver Attack', about: 'A knight jumps into f7 and drags the king out.',
+    steps: [
+      { fen: 'e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5', arrows: ['g5f7', 'c4f7'], text: 'Aim for this: the knight and the bishop both attack f7. Only the king protects that pawn, so Black has to act at once.' },
+      { fen: 'e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5 Nxd5 Nxf7', arrows: ['f7d8', 'f7h8'], text: 'Black blocked the bishop with a pawn, then took back on d5 with the knight. That lets White jump in on f7. The knight attacks the queen and the rook, so the king has to take it and come out into the open.' },
+      { fen: 'e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5 Na5', arrows: ['a5c4'], text: 'Be careful as Black: do not take back on d5 with the knight. Move the other knight to a5 and attack the bishop. You are a pawn down for now, but your king is safe and your pieces come out quickly.' },
+    ],
+    puzzles: [
+      { fen: 'e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5 Nxd5', solve: 'Nxf7 Kxf7 Qf3+', ask: 'Give up the knight to pull the king out, then bring the queen with check.', text: 'The queen also attacks the knight on d5. The king has to walk into the middle of the board to protect it.' },
+      { fen: 'e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5', solve: 'Na5', ask: 'Now you are Black. Stop the attack: hit the bishop with a knight.', text: 'The bishop has to spend a move, and the danger on f7 is gone.' },
+    ],
+  },
+  {
+    id: 'a-legal', name: 'Légal’s Mate', about: 'Give up the queen and checkmate with three small pieces.',
+    steps: [
+      { fen: 'e4 e5 Nf3 d6 Bc4 Bg4 Nc3 g6', arrows: ['g4d1'], text: 'Black’s bishop pins the knight: if it moves, the bishop can take the queen. But nothing protects that bishop, and Black’s king has few squares.' },
+      { fen: 'e4 e5 Nf3 d6 Bc4 Bg4 Nc3 g6 Nxe5 Bxd1 Bxf7+ Ke7 Nd5#', arrows: ['f7e8', 'e5d7', 'd5f6'], text: 'Aim for this: White moves the knight anyway. If Black grabs the queen, a bishop and two knights give checkmate.' },
+      { fen: 'e4 e5 Nf3 d6 Bc4 Bg4 Nc3 g6 Nxe5 dxe5 Qxg4', text: 'Be careful as Black: when a queen is suddenly free, look for the checks that follow. Taking the knight instead costs only a pawn. White needs a knight ready to reach d5 and a black bishop that nothing protects, so check both before you try it.' },
+    ],
+    puzzles: [
+      { fen: 'e4 e5 Nf3 d6 Bc4 Bg4 Nc3 g6 Nxe5 Bxd1', solve: 'Bxf7+ Ke7 Nd5#', text: 'Three small pieces were worth more than the queen.' },
+      { fen: 'e4 e5 Nf3 d6 Bc4 Bg4 Nc3 g6 Nxe5', solve: 'dxe5', ask: 'Now you are Black. The queen is a trap. What should you take instead?', text: 'White takes the bishop on g4 and is a pawn ahead, but you are still in the game.' },
+    ],
+  },
+  {
+    id: 'a-c7', name: 'The knight fork on c7', about: 'One jump that attacks the king and the rook.',
+    steps: [
+      { fen: 'd4 d5 Bf4 Nc6 Nc3 Bf5 Nb5', arrows: ['b5c7', 'f4c7'], text: 'Aim for this: the knight and the bishop both look at c7. From there the knight attacks the king on e8 and the rook on a8.' },
+      { fen: 'd4 d5 Bf4 Nc6 Nc3 Bf5 Nb5 e6 Nxc7+', arrows: ['c7e8', 'c7a8'], text: 'Black missed it. The queen can take the knight, but the bishop would take her back. So the king moves, and the rook falls.' },
+      { fen: 'd4 d5 Bf4 Nc6 Nc3 Bf5 Nb5 Rc8', arrows: ['c8c7'], text: 'Be careful: when a knight lands on b5, count who attacks c7 and who protects it. As Black, the rook on c8 leaves the corner and protects c7. As White, watch c2 in the same way when a black knight reaches b4 or d4.' },
+    ],
+    puzzles: [
+      { fen: 'd4 d5 Bf4 Nc6 Nc3 Bf5 Nb5 e6', solve: 'Nxc7+', text: 'The bishop protects the knight, so the queen cannot take it safely.' },
+      { fen: 'd4 d5 Bf4 Nc6 Nc3 Bf5 Nb5', solve: 'Rc8', ask: 'Now you are Black. Move the rook out of the fork and protect c7 with it.', text: 'The rook has left the corner, and c7 is protected twice. The fork wins nothing now.' },
+    ],
+  },
+  {
+    id: 'a-h7', name: 'Queen and bishop against h7', about: 'Two pieces on one line, aimed at a castled king.',
+    steps: [
+      { fen: 'r1bq1rk1/pp1nbppp/2p1p3/3p4/3P4/2PQP3/PPBN1PPP/R1B2RK1 w - - 0 1', arrows: ['d3h7'], text: 'Aim for this: the queen stands in front of the bishop on the same diagonal. Only the king protects h7, so the queen can take there and give checkmate.' },
+      { fen: 'r1bq1rk1/pp2bppp/2p1pn2/3p4/3P4/2PQP3/PPBN1PPP/R1B2RK1 w - - 0 1', arrows: ['f6h7'], text: 'Be careful after you castle: a knight on f6 protects h7. This is why it is such a good guard, and why you should think twice before moving it away.' },
+      { fen: 'r1bq1rk1/pp1nb1pp/2p1p3/3p1p2/3P4/2PQP3/PPBN1PPP/R1B2RK1 w - - 0 2', arrows: ['f5d3'], text: 'Without that knight, block the line. The pawn on f5 stands in the way of the queen, and the pawn on e6 protects it.' },
+    ],
+    puzzles: [
+      { fen: 'r1bq1rk1/pp1nbppp/2p1p3/3p4/3P4/2PQP3/PPBN1PPP/R1B2RK1 w - - 0 1', solve: 'Qxh7#', text: 'The bishop protects the queen from far away.' },
+      { fen: 'r1bq1rk1/pp1nbppp/2p1p3/3p4/3P4/2PQP3/PPBN1PPP/R1B2RK1 b - - 0 1', solve: 'f5', ask: 'Now you are Black. Block the line to h7 with a protected pawn.', text: 'The queen cannot pass, and the checkmate is gone.' },
+    ],
+  },
+  {
+    id: 'a-gift', name: 'The Greek gift', about: 'A bishop takes on h7 to open the king’s door.',
+    steps: [
+      { fen: 'rnbq1rk1/pppn1ppp/4p3/3pP3/1b1P4/2NB1N2/PPP2PPP/R1BQK2R w KQ - 0 1', arrows: ['d3h7', 'f3g5', 'd1h5'], text: 'Aim for this: a bishop looking at h7, a knight that can reach g5, and a queen that can reach h5. White’s pawn on e5 keeps a black knight away from f6.' },
+      { fen: 'rnbq1rk1/pppn1pp1/4p3/3pP1NQ/1b1P4/2N5/PPP2PPP/R1B1K2R b KQ - 3 3', arrows: ['h5h7'], text: 'White gave up the bishop. The knight came with check, and now the queen threatens checkmate on h7. The best Black can do is give up the queen for the knight.' },
+      { fen: 'rnbq1rk1/pppn1pp1/4p2p/3pP3/1b1P4/2NB1N2/PPP2PPP/R1BQK2R w KQ - 0 2', arrows: ['h6g5'], text: 'Be careful as Black: one small step with the h-pawn guards g5, so the knight cannot come in. As White, look before you give up the bishop: if the knight or the queen cannot join in, you only lose a piece.' },
+    ],
+    puzzles: [
+      { fen: 'rnbq1rk1/pppn1ppp/4p3/3pP3/1b1P4/2NB1N2/PPP2PPP/R1BQK2R w KQ - 0 1', solve: 'Bxh7+ Kxh7 Ng5+ Kg8 Qh5', ask: 'Give up the bishop, then bring the knight and the queen.', text: 'Checkmate on h7 is the threat. Black has to give up the queen to stop it.' },
+      { fen: 'rnbq1rk1/pppn1ppp/4p3/3pP3/1b1P4/2NB1N2/PPP2PPP/R1BQK2R b KQ - 0 1', solve: 'h6', ask: 'Now you are Black. Keep the knight out of g5 with a small pawn move.', text: 'The bishop has nothing to take on h7, and the knight has no way in.' },
+    ],
+  },
+  {
+    id: 'a-smother', name: 'The smothered mate', about: 'A king shut in by his own pieces.',
+    steps: [
+      { fen: '3q1r1k/6pp/8/6N1/2Q5/8/6PP/4R1K1 w - - 0 1', arrows: ['g5f7'], text: 'Aim for this: the king is in the corner behind his own pawns, and your knight and queen are close. The knight gives check on f7.' },
+      { fen: '3q1r1k/6pp/7N/8/2Q5/8/6PP/4R1K1 w - - 0 1', arrows: ['c4g8'], text: 'From h6 the knight covers g8. The queen goes there and gives herself up. The king cannot take her, so the rook must, and it fills his last free square. Then the knight returns to f7 with checkmate.' },
+      { fen: '3q1r1k/6p1/7p/8/2Q5/5N2/6PP/4R1K1 w - - 0 1', arrows: ['h8h7'], text: 'Be careful with your own king in the corner. Here Black has pushed the h-pawn one step. The king has a square to breathe, and the knight cannot come to g5.' },
+    ],
+    puzzles: [
+      { fen: '3q1r1k/6pp/7N/8/2Q5/8/6PP/4R1K1 w - - 0 1', solve: 'Qg8+ Rxg8 Nf7#', text: 'All the squares around the king are taken by his own pieces.' },
+      { fen: '3q1r1k/6pp/8/6N1/2Q5/8/6PP/4R1K1 w - - 0 1', solve: 'Nf7+ Kg8 Nh6+ Kh8 Qg8+ Rxg8 Nf7#', ask: 'Now the whole attack. Start with a knight check.', text: 'On the second check the queen and the knight both attacked the king, so he had to move. Black’s best was to give up a rook for the knight on f7.' },
+    ],
+  },
+  {
+    id: 'a-shilling', name: 'The free pawn on e5', about: 'A trap Black sets on move three.',
+    steps: [
+      { fen: 'e4 e5 Nf3 Nc6 Bc4 Nd4', arrows: ['f3e5'], text: 'Black’s knight leaves the pawn on e5 without protection. It looks free, and Black hopes that you take it.' },
+      { fen: 'e4 e5 Nf3 Nc6 Bc4 Nd4 Nxe5 Qg5', arrows: ['g5e5', 'g5g2'], text: 'If White takes, the queen attacks the knight and the pawn on g2 at the same time. White cannot save both, and one careless move can end in checkmate.' },
+      { fen: 'e4 e5 Nf3 Nc6 Bc4 Nd4 Nxd4 exd4 O-O', text: 'Be careful as White: trade the knights, then castle. Black has moved one knight twice and has nothing in play. When a pawn looks free, first ask what your opponent will do after you take it.' },
+    ],
+    puzzles: [
+      { fen: 'e4 e5 Nf3 Nc6 Bc4 Nd4 Nxe5', solve: 'Qg5', ask: 'You are Black, and White took the pawn. Attack two things with your queen.', text: 'The knight and the pawn on g2 are both attacked.' },
+      { fen: 'e4 e5 Nf3 Nc6 Bc4 Nd4', solve: 'Nxd4', ask: 'Now you are White. Do not fall for it: trade the knights.', text: 'The trap is gone, and White is ahead in bringing out pieces.' },
+    ],
+  },
+];
+
 // `goal`: 'mate', 'promote' or 'draw'. The engine plays the other side.
 export const ENDGAMES = [
   {

@@ -185,7 +185,7 @@ export default function Analysis({ text }) {
                   </button>
                 )}
                 <a className="button" href={playRoute(here)}>
-                  Play this against the computer
+                  Play this against a bot
                 </a>
               </div>
             </>

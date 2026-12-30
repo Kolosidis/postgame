@@ -13,15 +13,15 @@ globalThis.localStorage = {
 };
 const { answerCard, cardStats, dueCards, gameLog, recordGame, solution, openPosition, today, weeks } =
   await import('./train.js');
-const { BASICS, ENDGAMES, HABITS, MOVES } = await import('./basics.js');
+const { ATTACKS, BASICS, ENDGAMES, HABITS, MOVES } = await import('./basics.js');
 const { THEMES, makeScore, reviewGame } = await import('./analysis.js');
 const { inWords, moveInWords, findTerm } = await import('./words.js');
 const { Chess } = await import('chess.js');
 
 test('every puzzle can be solved and every lesson link exists', () => {
-  const ids = [...MOVES, ...BASICS, ...HABITS, ...ENDGAMES].map((x) => x.id);
+  const ids = [...MOVES, ...BASICS, ...HABITS, ...ATTACKS, ...ENDGAMES].map((x) => x.id);
   assert.equal(new Set(ids).size, ids.length);
-  for (const b of [...MOVES, ...BASICS, ...HABITS]) {
+  for (const b of [...MOVES, ...BASICS, ...HABITS, ...ATTACKS]) {
     b.steps.forEach((s) => openPosition(s.fen));
     for (const p of b.puzzles) assert.equal(solution(p).moves.length % 2, 1, p.fen); // the player moves last
     for (const p of b.puzzles)

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { gameRoute, parseRoute, pgnRoute, playRoute, positionRoute } from './route.js';
 import { openingName } from './chesscom.js';
 import { fetchGames, fetchMonths, toGame } from './lichess.js';
-import { openingFamily, phaseOf, summarise } from './patterns.js';
+import { openingFamily, openingParts, phaseOf, summarise } from './patterns.js';
 
 test('links survive a round trip and bad ones are refused', () => {
   const g = gameRoute('Some_User-1', { month: '2024/01', url: 'https://www.chess.com/game/live/123' });
@@ -16,6 +16,12 @@ test('links survive a round trip and bad ones are refused', () => {
   assert.deepEqual(parseRoute(playRoute('8/8/8/4k3/8/8/4P3/4K3 w - - 0 1')), {
     play: '8/8/8/4k3/8/8/4P3/4K3 w - - 0 1',
   });
+  assert.equal(
+    parseRoute(playRoute('8/8/8/4k3/8/8/4P3/4K3 w - - 0 1', 'black', 1437))
+      .play.split(' ')
+      .at(-1),
+    '1437',
+  );
   const fen = '4k3/8/8/8/8/8/8/4K2R w K - 3 20';
   assert.deepEqual(parseRoute(positionRoute(fen)), { analysis: fen });
   assert.deepEqual(parseRoute('#/analysis'), { analysis: '' });
@@ -40,23 +46,29 @@ test('phases and opening names', () => {
   assert.equal(phaseOf('4k2r/8/8/8/8/8/8/R3K3 w - - 0 1', 12), 'endgame');
   const name = openingName('[ECOUrl "https://www.chess.com/openings/Sicilian-Defense-Kan-Maroczy-Bind-6.Bd3"]');
   assert.equal(name, 'Sicilian Defense Kan Maroczy Bind');
-  assert.equal(openingFamily(name), 'Sicilian Defense');
+  assert.deepEqual(openingParts(name, 'white', ['e4', 'c5']), { mine: '1. e4', reply: 'Sicilian Defense' });
+  assert.deepEqual(openingParts('Sicilian Defense Alapin Variation', 'black', ['e4', 'c5']), {
+    mine: '1… c5 against 1. e4',
+    reply: 'Sicilian Defense, Alapin Variation',
+  });
+  assert.equal(openingParts('Italian Game Two Knights Defense', 'white', ['e4', 'e5']).reply, '1… e5, Italian Game');
+  assert.equal(openingParts('', 'black', ['a4', 'e5']).reply, 'Other moves');
 });
 
 test('patterns rank by cost, with the catch-all theme last', () => {
   const m = (theme, loss, pace) => ({ i: 1, san: 'e4', theme, loss, phase: 'opening', pace });
-  const report = (mistakes, result) => ({
+  const report = (mistakes, result, reply) => ({
     game: {},
     side: 'white',
     result,
     accuracy: 80,
-    opening: 'Vienna Game',
+    opening: { mine: '1. e4', reply },
     phases: { opening: { sum: 160, n: 2 } },
     mistakes,
   });
   const s = summarise([
-    report([m('plan', 90), m('hanging', 20, 'rushed')], 'Won'),
-    report([m('mate', 30, 'trouble')], 'Drew'),
+    report([m('plan', 90), m('hanging', 20, 'rushed')], 'Won', 'Sicilian Defense'),
+    report([m('mate', 30, 'trouble')], 'Drew', 'French Defense'),
   ]);
   assert.deepEqual(
     s.themes.map((t) => t.theme),
@@ -64,7 +76,17 @@ test('patterns rank by cost, with the catch-all theme last', () => {
   );
   assert.deepEqual(s.clock, { total: 2, rushed: 1, trouble: 1 });
   assert.deepEqual([s.openings[0].points, s.openings[0].games], [1.5, 2]);
+  assert.deepEqual(
+    s.openings[0].replies.map((x) => [x.name, x.points, x.games, x.improve.theme]),
+    [
+      ['Sicilian Defense', 1, 1, 'hanging'],
+      ['French Defense', 0.5, 1, 'mate'],
+    ],
+  );
   assert.equal(s.phases[0].accuracy, 80);
+  // Against one reply, what happens most often comes before what cost the most once.
+  const [often] = summarise([report([m('mate', 90), m('hanging', 20), m('hanging', 20)], 'Lost', 'x')]).openings;
+  assert.equal(often.replies[0].improve.theme, 'hanging');
 });
 
 test('Lichess games come in the same shape, and their links work', async () => {

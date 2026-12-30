@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import Back, { LessonHead, Loading } from './Back.jsx';
 import { legalMove } from './analysis.js';
-import { BASICS, ENDGAMES, HABITS, MOVES } from './basics.js';
+import { ATTACKS, BASICS, ENDGAMES, HABITS, MOVES } from './basics.js';
 import Board from './Board.jsx';
 import Endgame from './Endgame.jsx';
 import Plan, { Done, PlanNext } from './Plan.jsx';
@@ -20,7 +20,7 @@ const Timed = lazy(() => import('./Timed.jsx')); // and so does this
 
 const DAILY = 5;
 // The lessons with pictures and puzzles, in the order they lead on to each other.
-const COURSES = [MOVES, BASICS, HABITS];
+const COURSES = [MOVES, BASICS, HABITS, ATTACKS];
 
 export default function Train({ id }) {
   const basic = COURSES.flat().find((b) => b.id === id);
@@ -96,11 +96,7 @@ function Index() {
             ['#/train/safe', 'Is this move safe?', 'Spot the move that loses a piece, before you play it.'],
             ['#/train/rush', 'Puzzle rush', 'As many puzzles as you can in three minutes.'],
             ['#/train/squares', 'Find the square', 'Learn names like e4 and f7, one minute at a time.'],
-            [
-              '#/play',
-              'Play the computer',
-              'Five levels, from first steps to full strength. Review the game afterwards.',
-            ],
+            ['#/play', 'Play bots', 'Eight bots, rated from 400 to full strength. Review the game afterwards.'],
           ].map(([to, name, about]) => (
             <li key={to}>
               <a href={to}>
@@ -159,6 +155,11 @@ function Index() {
           ['How the pieces move', 'The rules, one piece at a time.', MOVES],
           ['The basics', 'The ideas behind most mistakes.', BASICS],
           ['Beginner mistakes to avoid', 'Habits that lose games early, and what to do instead.', HABITS],
+          [
+            'Attacks to aim for and watch out for',
+            'Famous ones like the Fried Liver: how to play them, and how to stop them.',
+            ATTACKS,
+          ],
           ['Endgames against the engine', 'Finish the games you are winning.', ENDGAMES],
         ].map(([name, about, items]) => {
           const n = items.filter((x) => done[x.id]).length;
@@ -172,6 +173,13 @@ function Index() {
                 <span>{about}</span>
               </summary>
               {list(items)}
+              {items === ATTACKS && (
+                <p className="odds">
+                  See also <a href="#/train/h-scholar">Scholar’s Mate</a> and{' '}
+                  <a href="#/train/back-rank">back-rank checkmate</a>. Every <a href="#/openings">opening lesson</a> has
+                  traps to use and to avoid too.
+                </p>
+              )}
               {items === HABITS && (
                 <p className="odds">
                   More mistakes to avoid: <a href="#/train/hanging">leaving pieces free to take</a>,{' '}
@@ -393,7 +401,9 @@ function Basic({ lesson }) {
                       ? 'One more thing you know about the game.'
                       : HABITS.includes(lesson)
                         ? 'Think of it in your next game.'
-                        : `Now look for ${lesson.name.toLowerCase()} in your own games.`}
+                        : ATTACKS.includes(lesson)
+                          ? 'Look for the chance in your next game, and check that your opponent does not have it.'
+                          : `Now look for ${lesson.name.toLowerCase()} in your own games.`}
                   </p>
                   <div className="actions">
                     {following && (

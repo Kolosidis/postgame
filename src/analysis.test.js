@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Chess } from 'chess.js';
 import {
+  gameRating,
   classify,
   explain,
   isOver,
@@ -13,6 +14,7 @@ import {
   terminalEval,
 } from './analysis.js';
 import { isBook } from './book.js';
+import { choose, ratingOf, strength } from './opponent.js';
 import { takeaways } from './patterns.js';
 
 const game = (sans) => {
@@ -183,4 +185,27 @@ test('a game teaches at most three things, grouped, with a lesson', () => {
     [['mate', true, [5]]],
   );
   assert.deepEqual(takeaways(moves, evals, items, []), []);
+});
+
+test('a game rating starts from the real rating and follows the accuracy', () => {
+  assert.equal(gameRating(71.2, 800, 30), 800); // the usual accuracy at 800
+  assert.ok(gameRating(90, 800, 30) > 1000 && gameRating(50, 800, 30) < 600);
+  assert.equal(gameRating(90, 0, 30), null); // no rating to start from
+  assert.equal(gameRating(90, 800, 5), null); // too short to say
+});
+
+test('a stronger bot gives away less', () => {
+  const spreads = [200, 400, 1000, 1600].map((x) => strength(x).spread);
+  assert.deepEqual(
+    spreads.toSorted((a, b) => b - a),
+    spreads,
+  );
+  assert.ok(strength(1601).elo < strength(2200).elo);
+  assert.deepEqual(strength(3000), {});
+  const line = (win, uci) => ({ score: { win }, pv: [uci] });
+  assert.equal(
+    choose([line(60, 'a'), line(20, 'b')], 'w', spreads[3], () => 0.99),
+    'a',
+  );
+  assert.deepEqual([ratingOf('medium'), ratingOf(1437), ratingOf('x')], [1300, 1437, null]); // old saved games
 });

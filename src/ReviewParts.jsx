@@ -1,6 +1,6 @@
 // What the review page shows around the board. Review.jsx decides which parts, and when.
 import { useEffect, useRef, useState } from 'react';
-import { CLASSES, isBad, THEMES } from './analysis.js';
+import { CLASSES, gameRating, isBad, THEMES } from './analysis.js';
 import { BASICS } from './basics.js';
 import { Badge, COLORS } from './ratings.jsx';
 import { saveSettings, useSettings } from './settings.js';
@@ -53,6 +53,12 @@ export function Ready({
             </div>
           ))}
         </dl>
+        {(+headers.WhiteElo > 0 || +headers.BlackElo > 0) && (
+          <p>
+            <strong>Game rating</strong> estimates how strong the play was in this one game. It starts from the player’s
+            rating, and goes up or down when the accuracy was better or worse than usual for it.
+          </p>
+        )}
         {!simple && (
           <p>
             New to chess?{' '}
@@ -333,6 +339,17 @@ export function Graph({ evals, items, ply, onPick }) {
   );
 }
 
+// What each player's moves were worth in this game: [White, Black]. Without a rating of their own, as for "You"
+// against a bot, the other player's is the starting point.
+function ratingsOf(headers, moves, review) {
+  const [white, black] = [+headers.WhiteElo, +headers.BlackElo];
+  const count = (color) => moves.filter((m) => m.color === color).length;
+  return [
+    gameRating(review.accuracy.w, white || black, count('w')),
+    gameRating(review.accuracy.b, black || white, count('b')),
+  ];
+}
+
 // Both players side by side: accuracy, then only the move ratings that occurred.
 function Overview({ moves, review, headers }) {
   const count = (cls, color) => review.items.filter((it, i) => it.cls === cls && moves[i].color === color).length;
@@ -340,6 +357,7 @@ function Overview({ moves, review, headers }) {
     .map((c) => [c, count(c, 'w'), count(c, 'b')])
     .filter(([, w, b]) => w + b);
   const name = (key) => (headers[key] && headers[key] !== '?' ? headers[key] : key);
+  const [w, b] = ratingsOf(headers, moves, review);
   return (
     <table className="summary">
       <thead>
@@ -355,6 +373,13 @@ function Overview({ moves, review, headers }) {
           <td>{review.accuracy.w?.toFixed(1)}</td>
           <td>{review.accuracy.b?.toFixed(1) ?? '–'}</td>
         </tr>
+        {(w ?? b) && (
+          <tr>
+            <th scope="row">Game rating</th>
+            <td>{w ?? '–'}</td>
+            <td>{b ?? '–'}</td>
+          </tr>
+        )}
         {rows.map(([c, w, b]) => (
           <tr key={c} style={{ '--tone': COLORS[c] }}>
             <th scope="row">

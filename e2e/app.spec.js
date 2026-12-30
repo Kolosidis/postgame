@@ -214,19 +214,19 @@ test('squares a piece can go to are marked for a tap and during a drag', async (
   await expect(marked).toHaveCount(0);
 });
 
-test('a game against the computer survives a reload and can be reviewed', async ({ page }) => {
+test('a game against a bot survives a reload and can be reviewed', async ({ page }) => {
   await page.goto('/#/play');
   await page.getByRole('button', { name: 'Start the game' }).click();
   await square(page, 'e2').click();
   await square(page, 'e4').click();
-  await expect(page.getByText(/The computer played/)).toBeVisible({ timeout: 15000 });
+  await expect(page.getByText(/The bot played/)).toBeVisible({ timeout: 15000 });
   await page.reload();
-  await expect(page.getByText(/The computer played/)).toBeVisible();
+  await expect(page.getByText(/The bot played/)).toBeVisible();
   await expect(square(page, 'e4').locator('[data-piece="wP"]')).toHaveCount(1);
   await page.getByRole('button', { name: 'Resign' }).click();
   await page.getByRole('link', { name: 'Review this game' }).click();
   await reviewed(page);
-  await expect(page).toHaveTitle('You against Computer (first steps) - Postgame');
+  await expect(page).toHaveTitle('You against First steps (bot) - Postgame');
 });
 
 test('puzzles and the safe-move drill count towards the daily plan', async ({ page }) => {
@@ -330,10 +330,10 @@ test('Lichess games can be found, reviewed and reopened', async ({ page, context
   await expect(page.getByRole('button', { name: /vs Bob.*Reviewed/ })).toBeVisible(); // still on Lichess
 });
 
-test('the coach warns, and mistakes against the computer are kept for practice', async ({ page }) => {
+test('the coach warns, and mistakes against a bot are kept for practice', async ({ page }) => {
   await page.addInitScript(() => {
     Math.random = () => 0;
-  }); // the computer picks its best move
+  }); // the bot picks its best move
   await page.goto('/#/play');
   await expect(page.getByRole('button', { name: 'Start the game' })).toBeVisible();
   await page.evaluate(
@@ -361,7 +361,7 @@ test('the coach warns, and mistakes against the computer are kept for practice',
   await page.getByRole('button', { name: 'Take it back' }).click();
   await blunder();
   await page.getByRole('button', { name: 'Play it anyway' }).click();
-  await expect(page.getByRole('heading', { name: 'Checkmate. The computer won' })).toBeVisible({ timeout: 15000 });
+  await expect(page.getByRole('heading', { name: 'Checkmate. The bot won' })).toBeVisible({ timeout: 15000 });
   await page.getByRole('link', { name: 'Review this game' }).click();
   await reviewed(page);
   await expect(page.getByRole('button', { name: 'Saved in Train' })).toBeVisible();
@@ -388,11 +388,11 @@ test('the guide opens in the app, with working links and pictures', async ({ pag
     ).filter(Boolean),
   ]);
   expect(broken).toEqual([]);
-  const link = page.locator('.guide ol').first().getByRole('link', { name: 'Playing the computer' });
+  const link = page.locator('.guide ol').first().getByRole('link', { name: 'Playing bots' });
   for (let i = 0; i < 2; i++) {
     // the second time the address stays the same
     await link.click();
-    await expect(page.getByRole('heading', { name: 'Playing the computer' })).toBeInViewport();
+    await expect(page.getByRole('heading', { name: 'Playing bots' })).toBeInViewport();
   }
 });
 
@@ -434,9 +434,9 @@ test('after three of your own mistakes the plan moves on', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Forks' })).toBeVisible();
 });
 
-test('a position can be played against the computer, then reviewed', async ({ page }) => {
+test('a position can be played against a bot, then reviewed', async ({ page }) => {
   await page.goto('/#/analysis/6k1/5ppp/8/8/8/8/5PPP/R5K1_w_-_-_0_1');
-  await page.getByRole('link', { name: 'Play this against the computer' }).click();
+  await page.getByRole('link', { name: 'Play this against a bot' }).click();
   await expect(page.getByText('with White to move')).toBeVisible();
   await page.getByRole('button', { name: 'Start the game' }).click();
   await expect(page).toHaveURL(/#\/play$/);
@@ -578,4 +578,48 @@ test('the lessons on beginner mistakes can be finished', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Lesson finished' })).toBeVisible();
   await page.goto('/#/train');
   await expect(page.getByText('1 of 5 done')).toBeVisible();
+});
+
+test('a review rates the game, and a bot plays on at the rating of the opponent', async ({ page, context }) => {
+  const moves =
+    '1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. c3 Nf6 5. d3 d6 6. O-O O-O 7. Re1 a6 8. Bb3 Ba7 9. h3 h6 10. Nbd2 Re8 11. Nf1 Be6';
+  const pgn = `[White "Ann"]\n[Black "Bob"]\n[Result "1-0"]\n[WhiteElo "1500"]\n[BlackElo "1937"]\n\n${moves} 1-0`;
+  await context.route('https://api.chess.com/**', (route) =>
+    route.fulfill({
+      json: route.request().url().endsWith('/archives')
+        ? { archives: ['x/2024/01'] }
+        : { games: [{ ...GAME, pgn, black: { ...GAME.black, rating: 1937 } }] },
+    }),
+  );
+  await page.goto('/#/game/Ann/2024/01/111/3');
+  await expect(page.getByRole('link', { name: /against a bot rated 1937/ })).toBeVisible({ timeout: 40000 });
+  await page.getByRole('button', { name: 'First position' }).click();
+  await expect(page.getByRole('row', { name: /^Game rating \d+ \d+$/ })).toBeVisible();
+  for (let i = 0; i < 3; i++) await page.getByRole('button', { name: 'Next move' }).click();
+  await page.getByRole('link', { name: 'Play on against a bot rated 1937' }).click();
+  await expect(page.getByRole('radio', { name: /Like your opponent \(1937\)/ })).toBeChecked();
+  await expect(page.getByLabel('You play')).toHaveValue('white');
+  await page.getByRole('button', { name: 'Start the game' }).click();
+  await expect(page.getByText(/The bot played/)).toBeVisible({ timeout: 15000 }); // Black was to move
+  await expect(page.getByRole('heading', { name: /Rated 1937/ })).toBeVisible();
+});
+
+test('an attack is taught from both sides', async ({ page }) => {
+  await page.goto('/#/train');
+  await page.getByText('Attacks to aim for and watch out for').click();
+  await page.getByRole('link', { name: /^The Fried Liver Attack/ }).click();
+  await page.getByRole('button', { name: 'Next' }).click();
+  await page.getByRole('button', { name: 'Next' }).click();
+  await page.getByRole('button', { name: 'Try it yourself' }).click();
+  const play = async (san) => {
+    await page.getByLabel('Type a move').fill(san);
+    await page.getByRole('button', { name: 'Try', exact: true }).click();
+  };
+  await play('Nxf7');
+  await expect(square(page, 'f7').locator('[data-piece="bK"]')).toHaveCount(1); // the king took the knight
+  await play('Qf3+');
+  await page.getByRole('button', { name: 'Next puzzle' }).click();
+  await play('Na5'); // and now as Black
+  await page.getByRole('button', { name: 'Finish' }).click();
+  await expect(page.getByRole('link', { name: /Next: Légal/ })).toBeVisible();
 });

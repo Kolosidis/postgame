@@ -1,5 +1,5 @@
 import { makeScore, parseInfo, terminalEval } from './analysis.js';
-import { choose, OPPONENTS } from './opponent.js';
+import { choose, strength } from './opponent.js';
 
 const WORKER = `${import.meta.env.BASE_URL}engine/stockfish-19-lite-single.js`;
 const START_MS = 60000; // most time to start, once downloaded
@@ -48,6 +48,20 @@ function startEngine(level = 'normal', [depth, ms] = LEVELS[level], count = 2) {
         ),
       ]),
     stop: () => worker.terminate(),
+    // The engine's move when it holds back to a rating of its own scale.
+    async moveAt(elo, fen) {
+      let move;
+      await run(
+        [
+          'setoption name UCI_LimitStrength value true',
+          `setoption name UCI_Elo value ${elo}`,
+          `position fen ${fen}`,
+          'go movetime 100',
+        ],
+        (l) => (move = /^bestmove (\S+)/.exec(l)?.[1]),
+      );
+      return move;
+    },
     async evaluate(fen) {
       const turn = fen.split(' ')[1];
       const lines = [];
@@ -82,16 +96,18 @@ export async function evaluatePosition(chess, signal, level) {
   }
 }
 
-// The computer's move in a game, as UCI. Weaker opponents look less far and pick poor moves more often.
-export async function opponentMove(chess, id, signal) {
-  const { depth, spread } = OPPONENTS.find((o) => o.id === id);
+// A bot's move in a game, as UCI.
+export async function botMove(chess, rating, signal) {
+  const { spread, elo } = strength(rating);
   await download();
   signal.throwIfAborted();
-  const engine = startEngine('normal', [depth, 1500], spread ? 50 : 1);
+  const engine = startEngine('normal', spread ? [4, 1500] : [16, 1500], spread ? 50 : 1);
   signal.addEventListener('abort', engine.stop);
   try {
     await engine.init();
-    return choose((await engine.evaluate(chess.fen())).lines, chess.turn(), spread);
+    if (elo) return await engine.moveAt(elo, chess.fen());
+    const { lines } = await engine.evaluate(chess.fen());
+    return spread ? choose(lines, chess.turn(), spread) : lines[0].pv[0];
   } finally {
     engine.stop();
   }

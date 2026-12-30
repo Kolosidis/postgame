@@ -42,6 +42,7 @@ const GAMES = [
   const chess = new Chess();
   const names = side === 'white' ? [ME, foe] : [foe, ME];
   const day = String(3 + i * 4).padStart(2, '0');
+  const rating = (color) => 1180 + i * 13 + (color === 'white' ? 0 : 21);
   const tags = {
     White: names[0],
     Black: names[1],
@@ -49,12 +50,14 @@ const GAMES = [
     UTCDate: `2026.11.${day}`,
     UTCTime: '18:00:00',
     ECOUrl: `https://www.chess.com/openings/${opening}`,
+    WhiteElo: String(rating('white')),
+    BlackElo: String(rating('black')),
   };
   for (const [k, v] of Object.entries(tags)) chess.setHeader(k, v);
   moves.split(' ').forEach((m) => chess.move(m));
   const player = (color) => ({
     username: names[color === 'white' ? 0 : 1],
-    rating: 1180 + i * 13 + (color === 'white' ? 0 : 21),
+    rating: rating(color),
     result: color === winner ? 'win' : 'resigned',
   });
   return {
@@ -179,6 +182,9 @@ async function lessonsAndAnalysis() {
   await open('#/train/h-scholar');
   await heading('The idea');
   await shot('mistakes');
+  await open('#/train/a-liver');
+  await heading('The idea');
+  await shot('attacks');
   await open('#/train/puzzles');
   await heading('Puzzles');
   await shot('puzzles');
@@ -193,15 +199,15 @@ async function lessonsAndAnalysis() {
   await heading(/Find the best move/);
   await shot('rush');
   await open('#/play/r1bqkb1r/ppp2ppp/2n5/3np1N1/2B5/8/PPPP1PPP/RNBQK2R_w_KQkq_-_0_6');
-  await heading('Play the computer');
+  await heading('Play bots');
   await shot('from');
   await open('#/play');
-  await heading('Play the computer');
+  await heading('Play bots');
   await shot('play');
   await button('Start the game').click();
   await play('f2', 'f3');
   await page
-    .getByText(/The computer played|Careful with/)
+    .getByText(/The bot played|Careful with/)
     .first()
     .waitFor();
   if (await button('Play it anyway').isVisible()) await button('Play it anyway').click();

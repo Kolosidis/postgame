@@ -204,7 +204,7 @@ export default function Games({ hidden, badLink, onOpen, onPgn }) {
               <p>No games yet? Start here:</p>
               <div className="actions">
                 <a className="button" href="#/play">
-                  Play the computer
+                  Play bots
                 </a>
                 <a className="button" href="#/train">
                   Learn the basics

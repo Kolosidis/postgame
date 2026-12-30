@@ -103,7 +103,7 @@ export function Done() {
             <p className="lead">A new plan is ready tomorrow. What you missed today comes back too.</p>
             <div className="actions">
               <a className="button primary" href="#/play">
-                Play the computer
+                Play bots
               </a>
               <a className="button" href="#/train/rush">
                 Puzzle rush

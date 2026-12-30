@@ -229,41 +229,69 @@ function Results({ r, onOpen }) {
         )}
       </section>
 
-      {r.openings.length > 0 && (
-        <section>
-          <h2>Openings you played more than once</h2>
-          <table className="stats">
-            <thead>
-              <tr>
-                <th scope="col">Opening</th>
-                <th scope="col">Score</th>
-                <th scope="col">Accuracy</th>
+      <section>
+        <h2>Your openings</h2>
+        <p className="odds">Each opening you played, split by what your opponent chose. Wins count 1, draws ½.</p>
+        <table className="stats openinglist">
+          <thead>
+            <tr>
+              <th scope="col">Opening</th>
+              <th scope="col">Score</th>
+              <th scope="col">Accuracy</th>
+            </tr>
+          </thead>
+          {r.openings.map((o) => (
+            <tbody key={o.side + o.name}>
+              <tr className="mine">
+                <th scope="row">
+                  <i className={`chip ${o.side}`} title={`As ${o.side}`} /> {o.name}
+                </th>
+                <td>
+                  {o.points} / {o.games}
+                </td>
+                <td>{o.accuracy.toFixed(1)}</td>
               </tr>
-            </thead>
-            <tbody>
-              {r.openings.map((o) => (
-                <tr key={o.name + o.side}>
+              {o.replies.map((reply) => (
+                <tr key={reply.name}>
                   <th scope="row">
-                    <i className={`chip ${o.side}`} title={`As ${o.side}`} /> {o.name}
-                    {o.lesson && (
-                      <small className="under">
-                        {o.left && `You usually leave the lesson’s line on move ${o.left}. `}
-                        <a href={`#/openings/${o.lesson.id}`}>
-                          Open the lesson{o.lesson.family !== o.lesson.id && `: ${o.lesson.label}`}
-                        </a>
-                      </small>
-                    )}
+                    {reply.name}
+                    <Improve reply={reply} onOpen={onOpen} />
                   </th>
                   <td>
-                    {o.points} / {o.games}
+                    {reply.points} / {reply.games}
                   </td>
-                  <td>{o.accuracy.toFixed(1)}</td>
+                  <td>{reply.accuracy.toFixed(1)}</td>
                 </tr>
               ))}
             </tbody>
-          </table>
-        </section>
-      )}
+          ))}
+        </table>
+      </section>
     </>
+  );
+}
+
+// What to work on against one reply: the most common kind of mistake in the first ten moves, and the lesson.
+function Improve({ reply: { improve, lesson, left }, onOpen }) {
+  const worst = improve?.worst[0];
+  return (
+    <small className="under">
+      {improve ? (
+        <>
+          To improve: {THEMES[improve.theme].label.toLowerCase()}
+          {improve.count > 1 && ` (${improve.count} times)`}, as with{' '}
+          <button className="term" onClick={() => onOpen(worst.report.game, worst.i + 1)}>
+            {worst.san} on move {Math.floor(worst.i / 2) + 1}
+          </button>
+          . {THEMES[improve.theme].tip}{' '}
+        </>
+      ) : (
+        'No weak moves in your first ten. '
+      )}
+      {left && `You usually leave the lesson’s line on move ${left}. `}
+      {lesson && (
+        <a href={`#/openings/${lesson.id}`}>Open the lesson{lesson.family !== lesson.id && `: ${lesson.label}`}</a>
+      )}
+    </small>
   );
 }

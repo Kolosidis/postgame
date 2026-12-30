@@ -12,6 +12,7 @@ import { COLORS } from './ratings.jsx';
 import Retry from './Retry.jsx';
 import { useAnalysis, useRetry, useTrail } from './reviewHooks.js';
 import { Graph, MoveList, MoveNotes, Player, Ready, Share } from './ReviewParts.jsx';
+import { toBotRating } from './opponent.js';
 import { playRoute } from './route.js';
 import { useSettings } from './settings.js';
 import { SITES, siteOf } from './sites.js';
@@ -65,7 +66,7 @@ export default function Review({ chess, pgn, side, url, source, share, start = 0
   };
   useMoveKeys(ply, moves.length, (n, key) => (trail?.length && key === 'ArrowLeft' ? undo() : go(n)));
 
-  // Reviewed games feed the training pages, and so do games against the computer. Pasted games only when
+  // Reviewed games feed the training pages, and so do games against bots. Pasted games only when
   // asked: we can't tell who the player is.
   const [saved, setSaved] = useState(false);
   const record = { id, side, moves, evals, headers, route: share, ...review };
@@ -83,6 +84,12 @@ export default function Review({ chess, pgn, side, url, source, share, start = 0
 
   const move = moves[ply - 1];
   const item = review?.items[ply - 1];
+  // Playing on from here: the player keeps their side, and the bot takes over at the opponent's rating. The player's
+  // own weak move is taken back first.
+  const redo = !!item && isBad(item.cls) && move?.color === side[0];
+  const rival = headers[side === 'white' ? 'BlackElo' : 'WhiteElo'];
+  const botRoute =
+    move && playRoute(redo ? move.before : move.after, side, +rival > 0 ? toBotRating(+rival) : undefined);
   const notes = useMemo(
     () => (review && ply ? explain(moves, evals, review.items, ply - 1) : null),
     [review, evals, moves, ply],
@@ -271,9 +278,9 @@ export default function Review({ chess, pgn, side, url, source, share, start = 0
                   Explore from here
                 </button>
               )}
-              {item && (isBad(item.cls) || !over) && (
-                <a className="button" href={playRoute(isBad(item.cls) ? move.before : move.after)}>
-                  {isBad(item.cls) ? 'Replay from here against the computer' : 'Play on against the computer'}
+              {item && (redo || !over) && (
+                <a className="button" href={botRoute}>
+                  {redo ? 'Replay from here' : 'Play on'} against a bot{+rival > 0 && ` rated ${toBotRating(+rival)}`}
                 </a>
               )}
               {ply > 0 && practice.includes(ply - 1) && nextPractice(ply - 1) && (

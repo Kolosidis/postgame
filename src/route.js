@@ -5,7 +5,8 @@ import { siteOf } from './sites.js';
 //   #/lichess/<user>/<year>/<month>/<game id>/<move>  the same for a Lichess game
 //   #/openings  and  #/openings/<lesson>             opening lessons
 //   #/train  and  #/train/<lesson>                 practice, basics and endgames
-//   #/play  and  #/play/<FEN with _ for spaces>     a game against the computer, or a new one from a position
+//   #/play  and  #/play/<FEN with _ for spaces>     a game against a bot, or a new one from a position,
+//                                                 with /<FEN>_<white or black>_<rating> to choose the side and the bot
 //   #/guide  and  #/guide/<section>                 the user guide
 //   #/analysis  and  #/analysis/<FEN with _ for spaces>   any position
 //   #/pgn/<encoded PGN>/<move>                        a pasted game, or .../black/<move> from Black's side
@@ -36,5 +37,7 @@ export function parseRoute(hash) {
 export const gameRoute = (user, game) =>
   `#/${siteOf(game.url) === 'lichess' ? 'lichess' : 'game'}/${user}/${game.month}/${game.url.split('/').pop()}`;
 export const positionRoute = (fen) => `#/analysis/${fen.replaceAll(' ', '_')}`;
-export const playRoute = (fen) => `#/play/${fen.replaceAll(' ', '_')}`;
+// `side` ('white' or 'black') and `rating` say who plays, and against how strong a bot.
+export const playRoute = (fen, side, rating) =>
+  `#/play/${[...fen.split(' '), side && (rating ? `${side}_${rating}` : side)].filter(Boolean).join('_')}`;
 export const pgnRoute = (pgn, side) => `#/pgn/${encodeURIComponent(pgn)}${side === 'black' ? '/black' : ''}`;

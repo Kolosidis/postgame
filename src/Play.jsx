@@ -2,8 +2,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Chess } from 'chess.js';
 import { explain, legalMove, reviewGame, toMove } from './analysis.js';
 import Board from './Board.jsx';
-import { evaluatePosition, opponentMove } from './engine.js';
-import { OPPONENTS } from './opponent.js';
+import { botMove, evaluatePosition } from './engine.js';
+import { BOTS, botOf, ratingOf, toBotRating } from './opponent.js';
 import { MoveInput } from './Retry.jsx';
 import { readFen } from './position.js';
 import { pgnRoute, playRoute } from './route.js';
@@ -21,13 +21,15 @@ function replay(moves, start) {
   return chess;
 }
 // The game goes on after a reload: { level, side, start, moves, resigned, coach, kept }.
+// `level` is the bot's rating.
 // `start` is a FEN, or missing for a normal game. `kept` is the
 // number of moves when the player chose to keep a move the coach warned about.
 function saved() {
   try {
     const g = JSON.parse(storage.getItem('play'));
     replay(g.moves, g.start);
-    return OPPONENTS.some((o) => o.id === g.level) ? g : null;
+    const level = ratingOf(g.level);
+    return level ? { ...g, level } : null;
   } catch {
     return null;
   }
@@ -39,16 +41,16 @@ function ended(chess, game) {
   if (game.resigned) return { title: 'You resigned', result: lost };
   if (chess.isCheckmate())
     return chess.turn() === game.side[0]
-      ? { title: 'Checkmate. The computer won', result: lost }
+      ? { title: 'Checkmate. The bot won', result: lost }
       : { title: 'Checkmate. You won!', result: game.side === 'white' ? '1-0' : '0-1' };
   if (chess.isStalemate()) return { title: 'A draw by stalemate', result: '1/2-1/2' };
   if (chess.isDraw()) return { title: 'A draw', result: '1/2-1/2' };
   return null;
 }
 
-// `from`: a position to start a new game from, or ''.
+// `from`: a position to start a new game from, or ''. It may end in the player's side and the bot's rating.
 export default function Play({ from }) {
-  useTitle('Play the computer');
+  useTitle('Play bots');
   const [game, setGame] = useState(() => (from ? null : saved()));
   const change = (g) => {
     setGame(g);
@@ -72,6 +74,7 @@ export default function Play({ from }) {
 }
 
 function Choose({ from, onStart }) {
+  const [, , , , , , wanted, rated] = from.split(' ');
   const [{ start: fen, problem }] = useState(() => {
     if (!from) return {};
     try {
@@ -81,16 +84,22 @@ function Choose({ from, onStart }) {
       return { problem: 'The position in that link could not be read.' };
     }
   });
-  const [side, setSide] = useState(fen?.split(' ')[1] === 'b' ? 'black' : 'white');
+  const [side, setSide] = useState(
+    ['white', 'black'].includes(wanted) ? wanted : fen?.split(' ')[1] === 'b' ? 'black' : 'white',
+  );
   const [busy] = useState(() => {
     const g = fen && saved();
     return !!g && g.moves.length > 0 && !ended(replay(g.moves, g.start), g);
   });
+  const rating = +rated ? toBotRating(+rated) : BOTS[0].rating;
+  const bots = BOTS.some((b) => b.rating === rating)
+    ? BOTS
+    : [{ rating, name: 'Like your opponent', about: 'Plays at about the rating your opponent had.' }, ...BOTS];
   function start(e) {
     e.preventDefault();
     const form = new FormData(e.target);
     onStart({
-      level: form.get('level'),
+      level: +form.get('level'),
       side: side === 'random' ? (Math.random() < 0.5 ? 'white' : 'black') : side,
       start: fen,
       moves: [],
@@ -100,7 +109,7 @@ function Choose({ from, onStart }) {
   }
   return (
     <div className="start">
-      <h1>Play the computer</h1>
+      <h1>Play bots</h1>
       <p className="lead">
         {fen
           ? `The game starts from this position, with ${fen.split(' ')[1] === 'w' ? 'White' : 'Black'} to move.`
@@ -119,12 +128,12 @@ function Choose({ from, onStart }) {
       {busy && <p>You have a game in progress. Starting this one replaces it.</p>}
       <form className="choose" onSubmit={start}>
         <fieldset>
-          <legend>Opponent</legend>
-          {OPPONENTS.map((o, i) => (
-            <label key={o.id} className="toggle">
-              <input type="radio" name="level" value={o.id} defaultChecked={i === 0} />{' '}
+          <legend>Bot</legend>
+          {bots.map((b) => (
+            <label key={b.rating} className="toggle">
+              <input type="radio" name="level" value={b.rating} defaultChecked={b.rating === rating} />{' '}
               <span>
-                <strong>{o.name}</strong> {o.about}
+                <strong>{b.name}</strong> <small>({b.rating})</small> {b.about}
               </span>
             </label>
           ))}
@@ -158,7 +167,7 @@ function Game({ game, onChange }) {
   const history = useMemo(() => chess.history({ verbose: true }), [chess]);
   const over = ended(chess, game);
   const mine = !over && chess.turn() === side[0];
-  const opponent = OPPONENTS.find((o) => o.id === level);
+  const bot = botOf(level);
   const [warning, setWarning] = useState(null); // what is wrong with the move just played
   const evals = useRef({}); // the coach's results, by FEN
   const add = (m) => {
@@ -179,7 +188,7 @@ function Game({ game, onChange }) {
         return;
       }
       // A short pause, so the player sees their own move land first.
-      const [uci] = await Promise.all([opponentMove(chess, level, ctl.signal), new Promise((r) => setTimeout(r, 500))]);
+      const [uci] = await Promise.all([botMove(chess, level, ctl.signal), new Promise((r) => setTimeout(r, 500))]);
       if (!ctl.signal.aborted) add(new Chess(chess.fen()).move(toMove(uci)));
     })().catch((e) => !ctl.signal.aborted && setError(e.message));
     return () => {
@@ -217,9 +226,10 @@ function Game({ game, onChange }) {
   const review = useMemo(() => {
     if (!over || !moves.length) return null;
     const copy = replay(moves, game.start);
-    const names = ['You', `Computer (${opponent.name.toLowerCase()})`];
+    const names = ['You', `${bot.name} (bot)`];
     copy.setHeader('White', names[side === 'white' ? 0 : 1]);
     copy.setHeader('Black', names[side === 'white' ? 1 : 0]);
+    copy.setHeader(side === 'white' ? 'BlackElo' : 'WhiteElo', String(level));
     copy.setHeader('Result', over.result);
     return pgnRoute(copy.pgn(), side);
   }, [game]);
@@ -227,7 +237,9 @@ function Game({ game, onChange }) {
   return (
     <>
       <div className="lessonhead">
-        <h1>Playing: {opponent.name}</h1>
+        <h1>
+          Playing: {bot.name} <small>({level})</small>
+        </h1>
       </div>
       <section className="boardcol">
         <Board
@@ -256,12 +268,12 @@ function Game({ game, onChange }) {
                 ? over.title
                 : mine
                   ? 'Your move'
-                  : 'The computer is thinking…'}
+                  : 'The bot is thinking…'}
           </h2>
           {warning && <Text>{warning}</Text>}
           {last && !over && mine && (
             <p>
-              The computer played {simple ? moveInWords(last.san) : last.san}.{chess.isCheck() && ' You are in check.'}
+              The bot played {simple ? moveInWords(last.san) : last.san}.{chess.isCheck() && ' You are in check.'}
             </p>
           )}
           {!last && mine && (
@@ -297,11 +309,11 @@ function Game({ game, onChange }) {
               ) : (
                 <button
                   onClick={() => {
-                    if (game.start) location.hash = playRoute(game.start);
+                    if (game.start) location.hash = playRoute(game.start, side, level);
                     else onChange(null);
                   }}
                 >
-                  Change opponent
+                  Change bot
                 </button>
               ))}
           </div>

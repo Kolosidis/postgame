@@ -10,7 +10,7 @@ Postgame reviews your chess games for free. It rates every move, shows what you 
 | **Games → Patterns** | [See which mistakes keep coming back](#finding-patterns-across-your-games) |
 | **Openings** | [Learn 28 openings and their traps](#learning-an-opening) |
 | **Train** | [Follow a daily plan: puzzles, your own mistakes, the basics and endgames](#training) |
-| **Play** | [Play the computer, then review the game](#playing-the-computer) |
+| **Play** | [Play bots, then review the game](#playing-bots) |
 | **Analysis** | [Find the best move in any position](#analysing-any-position) |
 | **Settings** | [Change the look, sounds and analysis, turn on beginner mode, and save a backup](#settings) |
 
@@ -28,7 +28,7 @@ The player in the pictures is invented, and the games are famous short ones and 
 8. [Finding patterns across your games](#finding-patterns-across-your-games)
 9. [Learning an opening](#learning-an-opening)
 10. [Training](#training)
-11. [Playing the computer](#playing-the-computer)
+11. [Playing bots](#playing-bots)
 12. [Beginner mode](#beginner-mode)
 13. [Sharing a position](#sharing-a-position)
 14. [Settings](#settings)
@@ -119,6 +119,8 @@ Most ratings depend on how much a move lowers your chance of winning.
 | `✕` | Miss | Fails to punish the opponent's mistake |
 | `??` | Blunder | Loses more than 20% |
 
+**Game rating** says how strong your play was in this one game, for example 950 in a good game by a player rated 800. It starts from the player's real rating, and goes up or down when the accuracy was better or worse than usual for that rating. It is this app's own estimate: Chess.com doesn't publish its formula, so the numbers will differ. Games without ratings, or with fewer than ten moves each, have none.
+
 **Accuracy** is a score out of 100 for the whole game. It is tuned to be close to Chess.com's, but it won't be identical: in testing it was about 6 points away on average. Move ratings can differ too, because Chess.com doesn't publish its full method.
 
 ## Practising your mistakes
@@ -167,7 +169,7 @@ Open the **Patterns** tab above your game list. Choose 10 or 20 games, a game sp
 - **what to work on first**, with a tip
 - **what keeps costing you**: types of mistake, ordered by how much they hurt. The buttons open real examples from your games
 - **when it happens**: your accuracy in the opening, middlegame and endgame, and how many weak moves were rushed or made in time trouble
-- **your openings**: score and accuracy for each one you played more than once, with a link to the lesson if there is one
+- **your openings**: score and accuracy for each opening you played, split by what your opponent chose. For every one you see what to improve in your first ten moves, with an example, and the lesson if there is one
 
 With **White** chosen, **Last 10 games** means the last 10 games you played as White, and the same goes for **Black**.
 
@@ -237,7 +239,7 @@ To add many positions at once, run **Patterns** next to your game list. You only
 
 ![Practising a position from your own game](docs/practice.png)
 
-**Lessons.** Four folded lists show how many lessons you have finished. The one you are working on stays open.
+**Lessons.** Five folded lists show how many lessons you have finished. The one you are working on stays open.
 
 **The basics.** Eight short lessons: free pieces, forks, pins, skewers, discovered attacks, back-rank checkmate, checkmate in one, and trades. Each shows the idea on the board, then gives you puzzles. When a mistake in a review fits one of them, the review links to it.
 
@@ -247,19 +249,23 @@ To add many positions at once, run **Patterns** next to your game list. You only
 
 ![The first step of the lesson about Scholar's Mate](docs/mistakes.png)
 
+**Attacks to aim for and watch out for.** Seven short lessons: the Fried Liver Attack, Légal's Mate, the knight fork on c7, queen and bishop against h7, the Greek gift, the smothered mate, and the free pawn on e5. Each shows what to aim for, how it works, and what to be careful of when your opponent tries it. Then you play it yourself in two puzzles, in most lessons once for each side.
+
+![The first step of the lesson about the Fried Liver Attack](docs/attacks.png)
+
 **Endgames against the engine.** Checkmate with two rooks, with a queen and with a rook, win with a king and a pawn, and save a draw against a pawn. If a move lets the result slip, the app says so and you can take it back. **Show me a good move** draws an arrow.
 
 ![An endgame against the engine: checkmate with a queen](docs/endgame.png)
 
 **Your progress.** The first card compares the last seven days with the seven before, and names one thing to work on. After three reviewed games you see your accuracy and serious mistakes (mistakes, misses and blunders) for your last 30 reviewed games. Pick a game in the chart to open it. A second chart shows your puzzle level, from your second day of puzzles.
 
-## Playing the computer
+## Playing bots
 
 Press **Play** at the top of any page.
 
-Choose one of five opponents, from **First steps** to **Full strength**, and your colour. There is no clock. **Take back** undoes your last move, and **Resign** ends the game. You can close the page and continue later.
+Choose one of eight bots, from **First steps** (400) to **Full strength** (3000), and your colour. The ratings are approximate, on Chess.com's scale. There is no clock. **Take back** undoes your last move, and **Resign** ends the game. You can close the page and continue later.
 
-**Coach** is on unless you untick it. After a serious mistake it says what is wrong, before the computer answers. Press **Take it back** to try again, or **Play it anyway**.
+**Coach** is on unless you untick it. After a serious mistake it says what is wrong, before the bot answers. Press **Take it back** to try again, or **Play it anyway**.
 
 ![The coach warns that a move allows checkmate](docs/coach.png)
 
@@ -267,7 +273,7 @@ When the game is over, press **Review this game** to see it analysed like any ot
 
 ![Choosing an opponent](docs/play.png)
 
-**From any position.** In a review, press **Replay from here against the computer** on a mistake to try that moment again, or **Play on against the computer** on any other move. In **Analysis**, press **Play this against the computer**. Afterwards, **Same position again** gives you another try.
+**From any position.** In a review, press **Play on against a bot** on any move. You keep your side, and the bot plays at about the rating your opponent had. On your own mistake the button says **Replay from here**, and you get that move again. You can still pick another bot. In **Analysis**, press **Play this against a bot**. Afterwards, **Same position again** gives you another try.
 
 ![Starting a game from a position](docs/from.png)
 
@@ -331,7 +337,7 @@ When practising or exploring you can type moves, for example `Nf3`, `exd5`, `O-O
 
 - The analysis runs on your device. There is no account and no tracking.
 - The app contacts Chess.com or Lichess only to read public games.
-- Your last username, settings, latest 300 reviews with their games, practice positions, solved puzzles, training progress and your game against the computer are saved in your browser. Clearing the browser's site data removes them.
+- Your last username, settings, latest 300 reviews with their games, practice positions, solved puzzles, training progress and your game against a bot are saved in your browser. Clearing the browser's site data removes them.
 - To keep them safe or move them to another device, open **Settings** and press **Save a backup**. On the other device, press **Restore a backup** and pick that file. Restoring adds to what is already there. The file holds your username, settings, practice positions, solved puzzles, progress and learned lessons, but not full reviews.
 
 ## Limits
