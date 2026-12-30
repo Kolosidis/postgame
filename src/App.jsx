@@ -18,6 +18,7 @@ const Analysis = lazy(() => import('./Analysis.jsx'));
 const Review = lazy(() => import('./Review.jsx'));
 const Patterns = lazy(() => import('./Patterns.jsx'));
 const Play = lazy(() => import('./Play.jsx'));
+const Guide = lazy(() => import('./Guide.jsx'));
 
 const monthName = (m) => new Date(`${m.replace('/', '-')}-15`).toLocaleDateString('en', { month: 'short', year: 'numeric' });
 
@@ -56,6 +57,7 @@ export default function App() {
   const [train, setTrain] = useState(null); // the same for the training pages
   const [position, setPosition] = useState(null); // and for the analysis board: '' or a FEN
   const [play, setPlay] = useState(false); // and for the game against the computer
+  const [guide, setGuide] = useState(null); // and for the guide: { id } of a section
   const [view, setView] = useState('games');
   const [loading, setLoading] = useState(false); // fetching the game a link points to
 
@@ -75,7 +77,8 @@ export default function App() {
     setTrain(route?.train ?? null);
     setPosition(route?.analysis ?? null);
     setPlay(!!route?.play);
-    if (['openings', 'train', 'analysis', 'play'].some((k) => route?.[k] !== undefined)) {
+    setGuide(route?.guide === undefined ? null : { id: route.guide });
+    if (['openings', 'train', 'analysis', 'play', 'guide'].some((k) => route?.[k] !== undefined)) {
       setGame(null);
       window.scrollTo(0, 0);
       return;
@@ -111,7 +114,7 @@ export default function App() {
 
   // Come back to the same place in the list after a review or the openings.
   const scroll = useRef(0);
-  const elsewhere = learn !== null || train !== null || position !== null || play;
+  const elsewhere = learn !== null || train !== null || position !== null || play || guide !== null;
   const away = !!game || elsewhere;
   // The braces matter: newer browsers return a promise from scrollTo, and React would call it as a clean-up.
   useLayoutEffect(() => { window.scrollTo(0, away ? 0 : scroll.current); }, [game, elsewhere]);
@@ -245,6 +248,7 @@ export default function App() {
       {train !== null && <Train id={train} />}
       {position !== null && <Analysis key={position} text={position} />}
       {play && <Play />}
+      {guide && <Guide at={guide} />}
       {loading && <main className="home"><p role="status">Opening the shared game…</p></main>}
       {game && <Review key={game.share + game.start} {...game} />}
       </Suspense>
@@ -282,7 +286,7 @@ export default function App() {
                   {paste}
                 </details>
                 <label className="toggle"><input type="checkbox" checked={settings.simple} onChange={(e) => saveSettings({ ...settings, simple: e.target.checked })} /> <span><strong>I’m new to chess</strong> Explain moves in words, without engine numbers. You can change this later in Settings.</span></label>
-                <p>No games yet? <a href="#/play">Play the computer</a>, start with <a href="#/train">the basics</a> or <a href="#/openings">learn an opening</a>.</p>
+                <p>No games yet? <a href="#/play">Play the computer</a>, start with <a href="#/train">the basics</a> or <a href="#/openings">learn an opening</a>. The <a href="#/guide">guide</a> shows everything the app can do.</p>
               </>
             )}
           </div>
@@ -345,7 +349,7 @@ export default function App() {
       <footer>
         Not affiliated with Chess.com or Lichess. Analysis runs on your device with{' '}
         <a href="https://github.com/nmrugg/stockfish.js">Stockfish.js</a> (<a href={`${import.meta.env.BASE_URL}engine/Copying.txt`}>GPL-3.0</a>).{' '}
-        <a href="https://github.com/Kolosidis/postgame">Source code and guide</a>.{' '}
+        <a href="#/guide">Guide</a>. <a href="https://github.com/Kolosidis/postgame">Source code</a>.{' '}
         <a href={REPORT}>Report a problem</a>
       </footer>
     </>

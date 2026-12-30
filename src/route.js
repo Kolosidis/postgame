@@ -6,6 +6,7 @@ import { siteOf } from './sites.js';
 //   #/openings  and  #/openings/<lesson>             opening lessons
 //   #/train  and  #/train/<lesson>                 practice, basics and endgames
 //   #/play                                          a game against the computer
+//   #/guide  and  #/guide/<section>                 the user guide
 //   #/analysis  and  #/analysis/<FEN with _ for spaces>   any position
 //   #/pgn/<encoded PGN>/<move>                        a pasted game, or .../black/<move> from Black's side
 export function parseRoute(hash) {
@@ -15,6 +16,8 @@ export function parseRoute(hash) {
   if (t) return { train: t[1] ?? '' };
   const a = /^#\/analysis(?:\/([\w/-]{1,120}))?$/.exec(hash);
   if (a) return { analysis: (a[1] ?? '').replaceAll('_', ' ') };
+  const u = /^#\/guide(?:\/([a-z0-9-]{1,60}))?$/.exec(hash);
+  if (u) return { guide: u[1] ?? '' };
   if (hash === '#/play') return { play: true };
   const g = /^#\/game\/([\w-]{1,50})\/(\d{4}\/\d{2})\/(\d{1,20})(?:\/(\d{1,4}))?$/.exec(hash);
   if (g) return { user: g[1], month: g[2], id: g[3], ply: +(g[4] ?? 0) };

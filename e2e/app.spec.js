@@ -104,6 +104,8 @@ test.describe('offline', () => {
     // Pages that load on demand are saved too.
     await page.getByRole('link', { name: 'Openings', exact: true }).click();
     await expect(page.getByRole('heading', { name: 'Learn an opening' })).toBeVisible();
+    await page.getByRole('link', { name: 'Guide', exact: true }).click();
+    await expect(page.getByRole('heading', { name: 'Postgame user guide' })).toBeVisible();
   });
 });
 
@@ -284,4 +286,22 @@ test('the coach warns, and mistakes against the computer are kept for practice',
   await expect(page.getByRole('button', { name: 'Saved in Train' })).toBeVisible();
   await page.getByRole('link', { name: 'Train', exact: true }).click();
   await expect(page.getByText(/positions? ready\./)).toBeVisible();
+});
+
+test('the guide opens in the app, with working links and pictures', async ({ page }) => {
+  await page.goto('/#/train');
+  await page.getByRole('button', { name: 'Settings' }).click();
+  await page.getByRole('link', { name: 'Guide: how everything works' }).click();
+  await expect(page.getByRole('heading', { name: 'Postgame user guide' })).toBeVisible();
+  await expect(page.locator('#settings')).toBeHidden();
+  const broken = await page.evaluate(async () => [
+    ...[...document.querySelectorAll('.guide a[href^="#"]')].filter((a) => !document.getElementById(`g-${a.hash.split('/')[2]}`)).map((a) => a.hash),
+    ...(await Promise.all([...document.querySelectorAll('.guide img')].map(async (i) => ((await fetch(i.src)).headers.get('content-type') === 'image/png' && i.width ? '' : i.src)))).filter(Boolean),
+  ]);
+  expect(broken).toEqual([]);
+  const link = page.locator('.guide ol').first().getByRole('link', { name: 'Playing the computer' });
+  for (let i = 0; i < 2; i++) { // the second time the address stays the same
+    await link.click();
+    await expect(page.getByRole('heading', { name: 'Playing the computer' })).toBeInViewport();
+  }
 });
