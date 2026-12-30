@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Chess } from 'chess.js';
+import Back from './Back.jsx';
 import { makeScore, suggest } from './analysis.js';
 import Board from './Board.jsx';
 import { PlanNext } from './Plan.jsx';
@@ -16,7 +17,7 @@ import { capital, moveInWords } from './words.js';
 const toMove = (u) => ({ from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] });
 const Head = ({ to = '#/train/puzzles', back = 'Puzzles', children }) => (
   <div className="lessonhead">
-    <p className="back"><a href={to}>← {back}</a></p>
+    <p className="back"><Back to={to}>{back}</Back></p>
     <h1>{children}</h1>
   </div>
 );
@@ -32,7 +33,7 @@ function Index() {
   return (
     <main className="home openings">
       <div className="start">
-        <p className="back"><a href="#/train">← Train</a></p>
+        <p className="back"><Back /></p>
         <h1>Puzzles</h1>
         <p className="lead">{Object.values(all).flat().length.toLocaleString('en')} positions from real games. They start easy and follow your level. One you miss comes back another day.</p>
       </div>

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import Back from './Back.jsx';
 import Board from './Board.jsx';
 import { EMPTY } from './position.js';
 import Puzzle from './Puzzle.jsx';
@@ -35,7 +36,7 @@ export default function Timed({ id }) {
     return (
       <main className="review lesson">
         <div className="lessonhead">
-          <p className="back"><a href="#/train">← Train</a></p>
+          <p className="back"><Back /></p>
           <h1>{name} <small role="timer">{Math.floor(left / 60)}:{String(left % 60).padStart(2, '0')}</small> <small>{score} {unit}</small></h1>
         </div>
         <Round score={score} onPoint={() => setScore((s) => s + 1)} />
@@ -45,7 +46,7 @@ export default function Timed({ id }) {
   return (
     <main className="home">
       <div className="start">
-        <p className="back"><a href="#/train">← Train</a></p>
+        <p className="back"><Back /></p>
         <h1>{result ? `${result.score} ${unit}` : name}</h1>
         <p className="lead">{!result ? about : result.record ? 'A new best. Well done!' : `Your best is ${best ?? 0}.`}</p>
         {!result && best > 0 && <p>Your best: <strong>{best}</strong></p>}

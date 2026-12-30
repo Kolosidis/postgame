@@ -10,14 +10,14 @@ const other = (c) => (c === 'w' ? 'b' : 'w');
 export const CLASSES = {
   brilliant: { label: 'Brilliant', icon: '!!', phrase: 'is brilliant', about: 'A sacrifice that works' },
   great: { label: 'Great', icon: '!', phrase: 'is a great move', about: 'The only strong move here' },
-  best: { label: 'Best', icon: '★', phrase: 'is the best move', about: 'The engine’s first choice' },
-  excellent: { label: 'Excellent', icon: '✓✓', phrase: 'is excellent', about: 'Almost as good as the best' },
-  good: { label: 'Good', icon: '✓', phrase: 'is good', about: 'Fine, but there was better' },
-  book: { label: 'Book', icon: '≡', phrase: 'is a book move', about: 'A well-known opening move' },
-  forced: { label: 'Forced', icon: '→', phrase: 'is forced', about: 'The only legal move' },
+  best: { label: 'Best', phrase: 'is the best move', about: 'The engine’s first choice' },
+  excellent: { label: 'Excellent', phrase: 'is excellent', about: 'Almost as good as the best' },
+  good: { label: 'Good', phrase: 'is good', about: 'Fine, but there was better' },
+  book: { label: 'Book', phrase: 'is a book move', about: 'A well-known opening move' },
+  forced: { label: 'Forced', phrase: 'is forced', about: 'The only legal move' },
   inaccuracy: { label: 'Inaccuracy', icon: '?!', phrase: 'is an inaccuracy', about: 'A small slip' },
   mistake: { label: 'Mistake', icon: '?', phrase: 'is a mistake', about: 'Clearly lowers your chances' },
-  miss: { label: 'Miss', icon: '✕', phrase: 'is a missed chance', about: 'Lets the opponent’s mistake go' },
+  miss: { label: 'Miss', phrase: 'is a missed chance', about: 'Lets the opponent’s mistake go' },
   blunder: { label: 'Blunder', icon: '??', phrase: 'is a blunder', about: 'Throws away a lot, often the game' },
 };
 export const isBad = (cls) => ['inaccuracy', 'mistake', 'miss', 'blunder'].includes(cls);

@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Chess } from 'chess.js';
+import { ChessKnight } from 'lucide-react';
 import { openingName, viewFrom } from './chesscom.js';
 import { REPORT } from './Crash.jsx';
 import { SITES } from './sites.js';
@@ -232,7 +233,7 @@ export default function App() {
   return (
     <>
       <header className="top">
-        <a className="brand" href="#/" aria-label="Postgame, home" onClick={() => { scroll.current = 0; window.scrollTo(0, 0); }}><span aria-hidden="true">♞</span> <b>Postgame</b></a>
+        <a className="brand" href="#/" aria-label="Postgame, home" onClick={() => { scroll.current = 0; window.scrollTo(0, 0); }}><ChessKnight size="1.5em" /> <b>Postgame</b></a>
         <nav aria-label="Main">
           <a href="#/" aria-current={elsewhere ? undefined : game ? 'true' : 'page'}>Games</a>
           <a href="#/openings" aria-current={learn === null ? undefined : learn ? 'true' : 'page'} onClick={() => { if (!away) scroll.current = window.scrollY; }}>Openings</a>

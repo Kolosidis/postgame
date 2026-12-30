@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { Chess } from 'chess.js';
+import Back from './Back.jsx';
 import { terminalEval } from './analysis.js';
 import { BASICS, ENDGAMES, MOVES } from './basics.js';
 import Board from './Board.jsx';
@@ -121,7 +122,7 @@ function Index() {
 
 const Head = ({ children }) => (
   <div className="lessonhead">
-    <p className="back"><a href="#/train">← Train</a></p>
+    <p className="back"><Back /></p>
     <h1>{children}</h1>
   </div>
 );
@@ -141,7 +142,7 @@ function Practice() {
     return (
       <main className="home">
         <div className="start">
-          <p className="back"><a href="#/train">← Train</a></p>
+          <p className="back"><Back /></p>
           <h1>{cards.length ? 'Done for now' : 'Nothing to practise today'}</h1>
           <p>{cards.length ? `You solved ${right} of ${cards.length} at the first try. The ones you missed come back tomorrow.` : 'Review a game to add new positions.'}</p>
           <PlanNext kind="mistakes" more={again} next={more > 0 ? { label: again, onClick: () => { setCards(dueCards().slice(0, DAILY)); setAt(0); setRight(0); } } : undefined}>

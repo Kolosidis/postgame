@@ -1,3 +1,5 @@
+import { Check } from 'lucide-react';
+import Back from './Back.jsx';
 import { TOPICS, weakSpot } from './puzzles.js';
 import { useTitle } from './title.js';
 import { dueCards, todaysPlan } from './train.js';
@@ -25,7 +27,7 @@ export default function Plan() {
           const over = done === goal;
           return (
             <li key={kind} className={over ? 'done' : undefined}>
-              <span aria-hidden="true">{over ? '✓' : ''}</span>
+              <span aria-hidden="true">{over && <Check size="1em" strokeWidth={3} />}</span>
               <div>{nameOf(kind)} <small>{done} of {goal}</small></div>
               {(kind !== 'mistakes' || dueCards().length > 0) && <a className="button" href={link(plan, kind)} aria-label={`${nameOf(kind)}: ${over ? 'do more' : done ? 'continue' : 'start'}`}>{over ? 'Do more' : done ? 'Continue' : 'Start'}</a>}
             </li>
@@ -46,7 +48,7 @@ export function Done() {
   return (
     <main className="home">
       <div className="start">
-        <p className="back"><a href="#/train">← Train</a></p>
+        <p className="back"><Back /></p>
         <h1>{plan.next ? 'Today’s plan is not finished yet' : 'Done for today. Well played!'}</h1>
         {plan.next ? <Plan /> : (
           <>

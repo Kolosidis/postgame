@@ -1,4 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useState } from 'react';
+import { ChevronFirst, ChevronLast, ChevronLeft, ChevronRight } from 'lucide-react';
+import Back from './Back.jsx';
 import Board from './Board.jsx';
 import { ALL, LESSONS, lessonSteps } from './lessons.js';
 import { MoveInput } from './Retry.jsx';
@@ -122,7 +124,7 @@ function Lesson({ lesson }) {
   return (
     <main className="review lesson">
       <div className="lessonhead">
-        <p className="back"><a href="#/openings">← All openings</a></p>
+        <p className="back"><Back to="#/openings">All openings</Back></p>
         <select aria-label="Variation" value={lesson.id} onChange={(e) => { window.location.hash = `#/openings/${e.target.value}`; }}>
           {family.map((l) => <option key={l.id} value={l.id}>{l.label}</option>)}
         </select>
@@ -178,11 +180,11 @@ function Walk({ lesson, moves, trap, onTry }) {
       <section className="boardcol">
         <Board id="lesson" fen={step?.fen ?? START} orientation={lesson.side} last={step} arrows={step?.arrows} />
         <nav className="controls" aria-label="Move navigation">
-          <button onClick={() => jump(0)} aria-label="First position">«</button>
-          <button onClick={() => jump(at - 1)} aria-label="Previous move">‹</button>
+          <button onClick={() => jump(0)} aria-label="First position"><ChevronFirst /></button>
+          <button onClick={() => jump(at - 1)} aria-label="Previous move"><ChevronLeft /></button>
           <button onClick={() => { if (end) setAt(0); setPlaying(!playing); }}>{playing ? 'Pause' : 'Play'}</button>
-          <button onClick={() => jump(at + 1)} aria-label="Next move">›</button>
-          <button onClick={() => jump(steps.length)} aria-label="Last position">»</button>
+          <button onClick={() => jump(at + 1)} aria-label="Next move"><ChevronRight /></button>
+          <button onClick={() => jump(steps.length)} aria-label="Last position"><ChevronLast /></button>
         </nav>
       </section>
       <section className="panel">

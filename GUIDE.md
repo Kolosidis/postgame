@@ -74,7 +74,7 @@ The first username you look up is remembered as yours, and its games open on you
 
 ## Reading a review
 
-**The summary** comes first: both players' accuracy and how many moves of each rating they made. If the game has clock times, it also says how many weak moves were rushed or made in time trouble. **What do these ratings mean?** explains each one. **What White can learn from this game** (or Black) picks the three mistakes that cost the most, says what to watch for next time, and links to a short lesson if there is one. Press **«** at any time to come back to the summary, or **← All games** to go back to the list.
+**The summary** comes first: both players' accuracy and how many moves of each rating they made. If the game has clock times, it also says how many weak moves were rushed or made in time trouble. **What do these ratings mean?** explains each one. **What White can learn from this game** (or Black) picks the three mistakes that cost the most, says what to watch for next time, and links to a short lesson if there is one. Press the first arrow button below the board at any time to come back to the summary, or **All games** above it to go back to the list.
 
 ![The summary: accuracy and move ratings for both players](docs/summary.png)
 

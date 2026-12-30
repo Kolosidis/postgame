@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { Settings as Cog } from 'lucide-react';
 import { makeBackup, restoreBackup } from './backup.js';
 import { playMove } from './sound.js';
 import { BOARDS, PIECES, saveSettings, useSettings } from './settings.js';
@@ -29,7 +30,7 @@ export default function Settings() {
   }
   return (
     <>
-      <button popoverTarget="settings" aria-label="Settings"><span className="wide">Settings</span><span className="narrow" aria-hidden="true">⚙</span></button>
+      <button popoverTarget="settings" aria-label="Settings"><Cog size="1.2em" /><span className="wide">Settings</span></button>
       <div id="settings" popover="auto">
         <a className="button" href="#/guide" onClick={(e) => e.currentTarget.parentElement.hidePopover()}>Guide: how everything works</a>
         <label>Theme

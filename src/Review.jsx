@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Chess } from 'chess.js';
+import { ChevronFirst, ChevronLast, ChevronLeft, ChevronRight } from 'lucide-react';
+import Back from './Back.jsx';
 import { CLASSES, explain, isBad, isOver, parseClocks, reviewGame, THEMES } from './analysis.js';
 import Board, { EvalBar } from './Board.jsx';
 import { Badge, COLORS } from './ratings.jsx';
@@ -185,7 +187,7 @@ export default function Review({ chess, pgn, side, url, source, share, start = 0
     <main className="review">
       <h1 className="unseen">{named('White')} against {named('Black')}</h1>
       <section className="boardcol">
-        <p className="back"><a href="#/">← All games</a> <small>{openingName(pgn)}</small></p>
+        <p className="back"><Back to="#/">All games</Back> <small>{openingName(pgn)}</small></p>
         <Player color={top} headers={headers} review={review} />
         <div className="boardrow">
           <EvalBar score={score} orientation={orientation} />
@@ -197,10 +199,10 @@ export default function Review({ chess, pgn, side, url, source, share, start = 0
           <p className="previewing">Viewing an engine line <button onClick={() => setPreview(null)}>{trail ? 'Back to your line' : 'Back to the game'}</button></p>
         )}
         <nav className="controls" aria-label="Move navigation">
-          <button onClick={() => go(0)} aria-label="First position">«</button>
-          <button onClick={() => go(ply - 1)} aria-label="Previous move">‹</button>
-          <button onClick={() => go(ply + 1)} aria-label="Next move">›</button>
-          <button onClick={() => go(moves.length)} aria-label="Last position">»</button>
+          <button onClick={() => go(0)} aria-label="First position"><ChevronFirst /></button>
+          <button onClick={() => go(ply - 1)} aria-label="Previous move"><ChevronLeft /></button>
+          <button onClick={() => go(ply + 1)} aria-label="Next move"><ChevronRight /></button>
+          <button onClick={() => go(moves.length)} aria-label="Last position"><ChevronLast /></button>
           <button onClick={() => setFlipped(!flipped)}>Flip</button>
         </nav>
       </section>
