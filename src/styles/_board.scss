@@ -79,18 +79,16 @@
     background: var(--ink);
   }
 }
+.player .stat {
+  margin-left: auto;
+}
 .player {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem;
 }
-.playerstats {
-  display: flex;
-  gap: 0.35rem;
-  margin-left: auto;
-}
-// A number worth noticing: accuracy, or the game rating in gold.
+// A number worth noticing: the accuracy.
 .stat {
   display: inline-block;
   padding: 0.1rem 0.5rem;
@@ -104,9 +102,6 @@
   small {
     color: inherit;
     font-weight: 400;
-  }
-  &.gold {
-    background: var(--accent);
   }
 }
 

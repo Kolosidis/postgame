@@ -342,18 +342,6 @@ function isSacrifice(move) {
 // published accuracy for 44 players in 22 games: average gap about 6 points on held-out games.
 const moveAccuracy = (loss) => Math.min(100, Math.max(0, 103.1668 * Math.exp(-0.09 * loss) - 3.1669));
 
-// How well someone of `rating` played in this game, as a rating, or null if it cannot be said.
-// The average accuracy at each rating was fitted to 2,220 results of Chess.com games. Single games scatter by 12
-// points around it, so accuracy alone says little: the estimate starts from the real rating and moves from there.
-// ponytail: Chess.com's own formula is private. SWING was fitted to only 8 of its game ratings, from 4 games of
-// one player: with 15 the average miss was 300 points. Refit it when there are more.
-const SWING = 30; // rating points per point of accuracy
-export function gameRating(accuracy, rating, moves) {
-  if (!rating || accuracy == null || moves < 10) return null;
-  const usual = 63.8 + 0.0092 * rating;
-  return Math.min(3200, Math.max(100, Math.round((rating + SWING * (accuracy - usual)) / 50) * 50));
-}
-
 // Winning chances (in points of 100) that `color` gives up between two scores.
 export const moveLoss = (color, before, after) =>
   Math.max(0, color === 'w' ? before.win - after.win : after.win - before.win);

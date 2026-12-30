@@ -595,8 +595,6 @@ test('a review rates the game, and a bot plays on at the rating of the opponent'
   await page.goto('/#/game/Ann/2024/01/111/3');
   await expect(page.getByRole('link', { name: /against a bot rated 1937/ })).toBeVisible({ timeout: 40000 });
   await page.getByRole('button', { name: 'First position' }).click();
-  await expect(page.getByRole('row', { name: /^Game rating \d+ \d+$/ })).toBeVisible();
-  await expect(page.locator('.player', { hasText: /Game rating \d+/ })).toHaveCount(2);
   await expect(page.locator('.evalbar span')).toHaveText(/^(0\.0|[+-]\d+\.\d)$/);
   for (let i = 0; i < 3; i++) await page.getByRole('button', { name: 'Next move' }).click();
   await page.getByRole('link', { name: 'Play on against a bot rated 1937' }).click();
@@ -699,7 +697,6 @@ test('a whole game against a bot counts in your progress', async ({ page }) => {
   await page.reload();
   await page.getByRole('link', { name: 'Review this game' }).click();
   await reviewed(page);
-  await expect(page.getByText(/^Game rating/)).toHaveCount(0); // only the bot has a rating
   await page.getByRole('link', { name: 'Train', exact: true }).click();
   await expect(page.getByText(/1 game reviewed/)).toBeVisible();
 });

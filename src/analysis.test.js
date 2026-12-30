@@ -2,7 +2,6 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Chess } from 'chess.js';
 import {
-  gameRating,
   classify,
   explain,
   isOver,
@@ -185,13 +184,6 @@ test('a game teaches at most three things, grouped, with a lesson', () => {
     [['mate', true, [5]]],
   );
   assert.deepEqual(takeaways(moves, evals, items, []), []);
-});
-
-test('a game rating starts from the real rating and follows the accuracy', () => {
-  assert.equal(gameRating(71.2, 800, 30), 800); // the usual accuracy at 800
-  assert.ok(gameRating(90, 800, 30) > 1000 && gameRating(50, 800, 30) < 600);
-  for (const none of [0, NaN]) assert.equal(gameRating(90, none, 30), null); // no rating to start from
-  assert.equal(gameRating(90, 800, 5), null); // too short to say
 });
 
 test('a stronger bot gives away less', () => {

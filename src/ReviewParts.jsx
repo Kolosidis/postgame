@@ -1,6 +1,6 @@
 // What the review page shows around the board. Review.jsx decides which parts, and when.
 import { useEffect, useRef, useState } from 'react';
-import { CLASSES, gameRating, isBad, THEMES } from './analysis.js';
+import { CLASSES, isBad, THEMES } from './analysis.js';
 import { ATTACKS, BASICS, HABITS } from './basics.js';
 import { Badge, COLORS } from './ratings.jsx';
 import { saveSettings, useSettings } from './settings.js';
@@ -54,13 +54,6 @@ export function Ready({
             </div>
           ))}
         </dl>
-        {rated(headers) && (
-          <p>
-            <strong>Game rating</strong> estimates how strong the play was in this one game. It starts from the player’s
-            rating, and goes up or down when the accuracy was better or worse than usual for it. It needs at least ten
-            moves.
-          </p>
-        )}
         {!simple && (
           <p>
             New to chess?{' '}
@@ -261,7 +254,7 @@ function Pace({ moves, items, clocks, color }) {
   );
 }
 
-export function Player({ color, headers, review, rating }) {
+export function Player({ color, headers, review }) {
   const key = color === 'w' ? 'White' : 'Black';
   const elo = headers[`${key}Elo`];
   const accuracy = review?.accuracy[color];
@@ -271,15 +264,8 @@ export function Player({ color, headers, review, rating }) {
       <strong>{headers[key] && headers[key] !== '?' ? headers[key] : key}</strong>
       {elo && <small>({elo})</small>}
       {accuracy != null && (
-        <span className="playerstats">
-          <span className="stat">
-            <small>Accuracy</small> {accuracy.toFixed(1)}
-          </span>
-          {rating != null && (
-            <span className="stat gold">
-              <small>Game rating</small> {rating}
-            </span>
-          )}
+        <span className="stat">
+          <small>Accuracy</small> {accuracy.toFixed(1)}
         </span>
       )}
     </div>
@@ -365,18 +351,7 @@ export function Graph({ evals, items, ply, onPick }) {
   );
 }
 
-// What each player's moves were worth in this game. Only when both have a rating: accuracy alone says too little
-// (on 2,220 real results it missed by about 390 points), and "You" against a bot have none.
-const rated = (headers) => +headers.WhiteElo > 0 && +headers.BlackElo > 0;
-export function ratingsOf(headers, moves, review) {
-  if (!rated(headers)) return {};
-  const of = (color, elo) => gameRating(review.accuracy[color], +elo, moves.filter((m) => m.color === color).length);
-  return { w: of('w', headers.WhiteElo), b: of('b', headers.BlackElo) };
-}
-
-const Stat = ({ tone = '', children }) => (
-  <td>{children == null ? '–' : <span className={`stat ${tone}`}>{children}</span>}</td>
-);
+const Stat = ({ children }) => <td>{children == null ? '–' : <span className="stat">{children}</span>}</td>;
 
 // Both players side by side: accuracy, then only the move ratings that occurred.
 function Overview({ moves, review, headers }) {
@@ -385,7 +360,6 @@ function Overview({ moves, review, headers }) {
     .map((c) => [c, count(c, 'w'), count(c, 'b')])
     .filter(([, w, b]) => w + b);
   const name = (key) => (headers[key] && headers[key] !== '?' ? headers[key] : key);
-  const { w, b } = ratingsOf(headers, moves, review);
   return (
     <table className="summary">
       <thead>
@@ -401,13 +375,6 @@ function Overview({ moves, review, headers }) {
           <Stat>{review.accuracy.w?.toFixed(1)}</Stat>
           <Stat>{review.accuracy.b?.toFixed(1)}</Stat>
         </tr>
-        {(w ?? b) && (
-          <tr className="big">
-            <th scope="row">Game rating</th>
-            <Stat tone="gold">{w}</Stat>
-            <Stat tone="gold">{b}</Stat>
-          </tr>
-        )}
         {rows.map(([c, w, b]) => (
           <tr key={c} style={{ '--tone': COLORS[c] }}>
             <th scope="row">
