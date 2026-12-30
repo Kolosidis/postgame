@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Chess } from 'chess.js';
-import Back from './Back.jsx';
-import { makeScore, suggest } from './analysis.js';
+import Back, { LessonHead } from './Back.jsx';
+import { makeScore, suggest, toMove } from './analysis.js';
 import Board from './Board.jsx';
 import { PlanNext } from './Plan.jsx';
 import Puzzle from './Puzzle.jsx';
@@ -14,13 +14,6 @@ import { useTitle } from './title.js';
 import { solution } from './train.js';
 import { capital, moveInWords } from './words.js';
 
-const toMove = (u) => ({ from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] });
-const Head = ({ to = '#/train/puzzles', back = 'Puzzles', children }) => (
-  <div className="lessonhead">
-    <p className="back"><Back to={to}>{back}</Back></p>
-    <h1>{children}</h1>
-  </div>
-);
 
 // `topic`: '' for the list, 'safe' for the drill, else a key of TOPICS.
 export default function Puzzles({ topic }) {
@@ -77,7 +70,7 @@ function Trainer({ topic }) {
   }
   return (
     <main className="review lesson">
-      <Head>{TOPICS[topic].name} {tally[1] > 0 && <small>{tally[0]} of {tally[1]} right</small>}</Head>
+      <LessonHead to="#/train/puzzles" back="Puzzles">{TOPICS[topic].name} {tally[1] > 0 && <small>{tally[0]} of {tally[1]} right</small>}</LessonHead>
       {puzzle ? (
         <Puzzle key={now[0]} puzzle={puzzle} title={`Level ${now[1]}`} onAnswer={onAnswer}>
           <PlanNext kind="puzzles" next={{ label: 'Next puzzle', onClick: () => setNow(nextPuzzle(list)) }} more="More puzzles">
@@ -115,7 +108,7 @@ function Safe() {
   }
   return (
     <main className="review lesson">
-      <Head to="#/train" back="Train">Is this move safe? {tally[1] > 0 && <small>{tally[0]} of {tally[1]} right</small>}</Head>
+      <LessonHead>Is this move safe? {tally[1] > 0 && <small>{tally[0]} of {tally[1]} right</small>}</LessonHead>
       <section className="boardcol">
         <Board id="safe" fen={said === null ? fen : move.after} orientation={me.toLowerCase()} last={said === null ? null : move} flash={flash} arrows={[said === null ? move.lan : replies[0].lan]} />
       </section>

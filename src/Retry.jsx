@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Chess } from 'chess.js';
-import { moveLoss, NAME } from './analysis.js';
+import { moveLoss, NAME, toMove } from './analysis.js';
 import Text from './Text.jsx';
 import { useSettings } from './settings.js';
 import { capital, moveInWords } from './words.js';
@@ -9,7 +9,7 @@ import { evaluatePosition } from './engine.js';
 // Checks a tried move against the review. Resolves to { status, san, fen, reply?, chances? }.
 export async function judge(move, before, uci) {
   const chess = new Chess(move.before);
-  const m = chess.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] });
+  const m = chess.move(toMove(uci));
   const tried = { san: m.san, fen: m.after };
   if (uci === before.lines[0].pv[0] || chess.isCheckmate()) return { ...tried, status: 'best' };
   if (m.san === move.san) return { ...tried, status: 'same' };

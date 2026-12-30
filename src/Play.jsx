@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Chess } from 'chess.js';
-import { explain, reviewGame } from './analysis.js';
+import { explain, legalMove, reviewGame, toMove } from './analysis.js';
 import Board from './Board.jsx';
 import { evaluatePosition, opponentMove } from './engine.js';
 import { OPPONENTS } from './opponent.js';
@@ -15,7 +15,6 @@ import Text from './Text.jsx';
 import { useTitle } from './title.js';
 import { moveInWords } from './words.js';
 
-const toMove = (u) => ({ from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] });
 function replay(moves, start) {
   const chess = new Chess(start);
   moves.forEach((u) => chess.move(toMove(u)));
@@ -138,8 +137,9 @@ function Game({ game, onChange }) {
   }, [game]);
 
   function onMove(uci) {
-    if (!mine) return false;
-    try { add(new Chess(chess.fen()).move(toMove(uci))); } catch { return false; }
+    const m = mine && legalMove(chess.fen(), uci);
+    if (!m) return false;
+    add(m);
     return true;
   }
   // Back to the player's previous turn.

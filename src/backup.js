@@ -1,6 +1,7 @@
 // Everything worth keeping, as one file: practice, progress, learned lessons, username and settings.
 // Reviews stay out: they are large, and the engine can make them again.
 import { Chess } from 'chess.js';
+import { toMove } from './analysis.js';
 import { BASICS } from './basics.js';
 import { DEFAULTS, settings } from './settings.js';
 import { storage } from './storage.js';
@@ -21,7 +22,7 @@ const VALID = {
   cards(c) {
     const [line] = c.before.lines;
     new Chess(c.move.before).move(c.move.san); // both throw when the position or move is impossible
-    new Chess(c.move.before).move({ from: line.pv[0].slice(0, 2), to: line.pv[0].slice(2, 4), promotion: line.pv[0][4] });
+    new Chess(c.move.before).move(toMove(line.pv[0]));
     return texts(c.user, c.best.san, ...c.best.reasons) && 'wb'.includes(c.move.color) && isRoute(c.route) && (!c.idea || BASICS.some((b) => b.id === c.idea)) &&
       [c.before.score.win, c.loss, c.streak, c.due].every(Number.isFinite);
   },

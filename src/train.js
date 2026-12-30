@@ -1,6 +1,6 @@
 // Practice from the player's own mistakes, and a record of reviewed games. Kept in this browser.
 import { Chess } from 'chess.js';
-import { explain } from './analysis.js';
+import { explain, toMove } from './analysis.js';
 import { ENDGAMES } from './basics.js';
 import { storage } from './storage.js';
 import { save } from './store.js';
@@ -148,7 +148,7 @@ export function openPosition(text) {
 export function solution({ fen, solve, line }) {
   const chess = openPosition(fen);
   if (line) {
-    const [last, ...moves] = line.split(' ').map((u) => chess.move({ from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] }));
+    const [last, ...moves] = line.split(' ').map((u) => chess.move(toMove(u)));
     return { start: last.after, moves, last };
   }
   return { start: chess.fen(), moves: solve.split(' ').map((san) => chess.move(san)) };

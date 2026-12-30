@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import Back from './Back.jsx';
+import Back, { LessonHead } from './Back.jsx';
 import Board from './Board.jsx';
 import { EMPTY } from './position.js';
 import Puzzle from './Puzzle.jsx';
@@ -35,10 +35,7 @@ export default function Timed({ id }) {
   if (end) {
     return (
       <main className="review lesson">
-        <div className="lessonhead">
-          <p className="back"><Back /></p>
-          <h1>{name} <small role="timer">{Math.floor(left / 60)}:{String(left % 60).padStart(2, '0')}</small> <small>{score} {unit}</small></h1>
-        </div>
+        <LessonHead>{name} <small role="timer">{Math.floor(left / 60)}:{String(left % 60).padStart(2, '0')}</small> <small>{score} {unit}</small></LessonHead>
         <Round score={score} onPoint={() => setScore((s) => s + 1)} />
       </main>
     );

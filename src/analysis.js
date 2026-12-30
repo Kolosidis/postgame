@@ -60,7 +60,12 @@ export function parseInfo(line) {
 
 // ---------- Board helpers ----------
 
-const toMove = (uci) => ({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] });
+// Moves travel through the app as UCI ("e2e4", "e7e8q").
+export const toMove = (uci) => ({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] });
+// The move as chess.js describes it, or null if it is not legal there.
+export function legalMove(fen, uci) {
+  try { return new Chess(fen).move(toMove(uci)); } catch { return null; }
+}
 const uciOf = (m) => m.from + m.to + (m.promotion ?? '');
 
 function play(fen, uci) {

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Chess } from 'chess.js';
+import { legalMove } from './analysis.js';
 import Board from './Board.jsx';
 import { MoveInput } from './Retry.jsx';
 import { useSettings } from './settings.js';
@@ -28,9 +28,8 @@ export default function Puzzle({ puzzle, title, onAnswer, children }) {
     return () => clearTimeout(t);
   }, [at]);
   function onMove(uci) {
-    if (!turn) return false;
-    let m;
-    try { m = new Chess(step.before).move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] }); } catch { return false; }
+    const m = turn && legalMove(step.before, uci);
+    if (!m) return false;
     const mate = m.san.endsWith('#');
     setFlash({ to: m.to, good: m.lan === step.lan || mate });
     if (m.lan !== step.lan && !mate) { setMisses(misses + 1); answer(false); return false; }

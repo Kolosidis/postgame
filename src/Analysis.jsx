@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Chess } from 'chess.js';
-import { CLASSES, isBad, isOver, NAME, reviewGame, suggest } from './analysis.js';
+import { CLASSES, isBad, isOver, legalMove, NAME, reviewGame, suggest } from './analysis.js';
 import Board, { EvalBar } from './Board.jsx';
 import { evaluatePosition } from './engine.js';
 import { castlingFor, EMPTY, ending, place, readFen, standing, START, withField } from './position.js';
@@ -74,9 +74,8 @@ export default function Analysis({ text }) {
   }, [trail, now, evals]);
 
   function onMove(uci) {
-    if (over) return false;
-    let m;
-    try { m = new Chess(here).move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] }); } catch { return false; }
+    const m = !over && legalMove(here, uci);
+    if (!m) return false;
     playMove(m.san);
     change({ start, trail: [...trail, m] });
     return true;

@@ -4,12 +4,13 @@ import Back from './Back.jsx';
 import Board from './Board.jsx';
 import { ALL, LESSONS, lessonSteps } from './lessons.js';
 import { MoveInput } from './Retry.jsx';
+import { START } from './position.js';
 import { playMove } from './sound.js';
 import { storage } from './storage.js';
 import { save } from './store.js';
+import { useMoveKeys } from './keys.js';
 import { useTitle } from './title.js';
 
-const START = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
 const PACE = 4500; // ms per move when playing through by itself
 
 // Best "Now you try" result per lesson: how many moves were right first time.
@@ -161,19 +162,8 @@ function Walk({ lesson, moves, trap, onTry }) {
     const t = setTimeout(() => go(at + 1), at === 0 || !step.text ? 900 : PACE);
     return () => clearTimeout(t);
   }, [playing, at]);
-  useEffect(() => {
-    const onKey = (e) => {
-      if (e.target.closest('input, select, textarea') || e.ctrlKey || e.metaKey || e.altKey) return;
-      const n = { ArrowLeft: at - 1, ArrowRight: at + 1, Home: 0, End: steps.length }[e.key];
-      if (n === undefined) return;
-      e.preventDefault();
-      setPlaying(false);
-      go(n);
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  });
   const jump = (n) => { setPlaying(false); go(n); };
+  useMoveKeys(at, steps.length, jump);
 
   return (
     <>
