@@ -43,5 +43,5 @@ self.addEventListener('fetch', (e) => {
   // Pages: newest version first, so updates arrive. Built files and the engine never change: cache first.
   e.respondWith(request.mode === 'navigate'
     ? fetch(request.url).catch(async () => (await caches.match(PAGE)) ?? Response.error())
-    : caches.match(request).then((hit) => hit ?? fromNetwork(e)));
+    : caches.match(request, { ignoreVary: true }).then((hit) => hit ?? fromNetwork(e)));
 });

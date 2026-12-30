@@ -104,7 +104,8 @@ export default function App() {
   const scroll = useRef(0);
   const elsewhere = learn !== null || train !== null || position !== null;
   const away = !!game || elsewhere;
-  useLayoutEffect(() => window.scrollTo(0, away ? 0 : scroll.current), [game, elsewhere]);
+  // The braces matter: newer browsers return a promise from scrollTo, and React would call it as a clean-up.
+  useLayoutEffect(() => { window.scrollTo(0, away ? 0 : scroll.current); }, [game, elsewhere]);
 
   // Returning visitors see their games straight away.
   useEffect(() => { if (mine) findPlayer(mine); }, []);
