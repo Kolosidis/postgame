@@ -345,8 +345,9 @@ const moveAccuracy = (loss) => Math.min(100, Math.max(0, 103.1668 * Math.exp(-0.
 // How well someone of `rating` played in this game, as a rating, or null if it cannot be said.
 // The average accuracy at each rating was fitted to 2,220 results of Chess.com games. Single games scatter by 12
 // points around it, so accuracy alone says little: the estimate starts from the real rating and moves from there.
-// ponytail: Chess.com's own formula is private. SWING is a choice, not a measurement; tune it to taste.
-const SWING = 15; // rating points per point of accuracy
+// ponytail: Chess.com's own formula is private. SWING was fitted to only 8 of its game ratings, from 4 games of
+// one player: with 15 the average miss was 300 points. Refit it when there are more.
+const SWING = 30; // rating points per point of accuracy
 export function gameRating(accuracy, rating, moves) {
   if (!rating || accuracy == null || moves < 10) return null;
   const usual = 63.8 + 0.0092 * rating;
