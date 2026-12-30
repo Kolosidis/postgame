@@ -233,66 +233,67 @@ function Results({ r, onOpen }) {
       <section>
         <h2>Your openings</h2>
         <p className="odds">Each opening you played, split by what your opponent chose. Wins count 1, draws ½.</p>
-        <table className="stats openinglist">
-          <thead>
-            <tr>
-              <th scope="col">Opening</th>
-              <th scope="col">Score</th>
-              <th scope="col">Accuracy</th>
-            </tr>
-          </thead>
-          {r.openings.map((o) => (
-            <tbody key={o.side + o.name}>
-              <tr className="mine">
-                <th scope="row">
-                  <i className={`chip ${o.side}`} title={`As ${o.side}`} /> {o.name}
-                </th>
-                <td>
-                  {o.points} / {o.games}
-                </td>
-                <td>{o.accuracy.toFixed(1)}</td>
-              </tr>
+        {r.openings.map((o, i) => (
+          <details className="course opening" key={o.side + o.name} open={i === 0}>
+            <summary>
+              <i className={`chip ${o.side}`} title={`As ${o.side}`} />
+              <h3>{o.name}</h3>
+              <Numbers of={o} />
+            </summary>
+            <ul>
               {o.replies.map((reply) => (
-                <tr key={reply.name}>
-                  <th scope="row">
-                    {reply.name}
-                    <Improve reply={reply} onOpen={onOpen} />
-                  </th>
-                  <td>
-                    {reply.points} / {reply.games}
-                  </td>
-                  <td>{reply.accuracy.toFixed(1)}</td>
-                </tr>
+                <li key={reply.name}>
+                  <h4>{reply.name}</h4>
+                  <Numbers of={reply} />
+                  <Improve reply={reply} onOpen={onOpen} />
+                </li>
               ))}
-            </tbody>
-          ))}
-        </table>
+            </ul>
+          </details>
+        ))}
       </section>
     </>
   );
 }
 
+const Numbers = ({ of: { points, games, accuracy } }) => (
+  <span className="numbers">
+    <small>Score</small> {points} / {games} <small>Accuracy</small> {accuracy.toFixed(1)}
+  </span>
+);
+
 // What to work on against one reply: the most common kind of mistake in the first ten moves, and the lesson.
 function Improve({ reply: { improve, lesson, left }, onOpen }) {
   const worst = improve?.worst[0];
   return (
-    <small className="under">
+    <div className="improve">
       {improve ? (
-        <>
-          To improve: {THEMES[improve.theme].label.toLowerCase()}
-          {improve.count > 1 && ` (${improve.count} times)`}, as with{' '}
-          <button className="term" onClick={() => onOpen(worst.report.game, worst.i + 1)}>
-            {worst.san} on move {Math.floor(worst.i / 2) + 1}
-          </button>
-          . {THEMES[improve.theme].tip}{' '}
-        </>
+        <p>
+          <strong>
+            To improve: {THEMES[improve.theme].label.toLowerCase()}
+            {improve.count > 1 && ` (${improve.count} times)`}
+          </strong>
+          <br />
+          {THEMES[improve.theme].tip}
+        </p>
       ) : (
-        'No weak moves in your first ten. '
+        <p>No weak moves in your first ten.</p>
       )}
-      {left && `You usually leave the lesson’s line on move ${left}. `}
-      {lesson && (
-        <a href={`#/openings/${lesson.id}`}>Open the lesson{lesson.family !== lesson.id && `: ${lesson.label}`}</a>
+      {left && <p>You usually leave the lesson’s line on move {left}.</p>}
+      {(improve || lesson) && (
+        <div className="actions">
+          {improve && (
+            <button onClick={() => onOpen(worst.report.game, worst.i + 1)}>
+              See {worst.san} on move {Math.floor(worst.i / 2) + 1}
+            </button>
+          )}
+          {lesson && (
+            <a className="button" href={`#/openings/${lesson.id}`}>
+              Open the lesson{lesson.family !== lesson.id && `: ${lesson.label}`}
+            </a>
+          )}
+        </div>
       )}
-    </small>
+    </div>
   );
 }

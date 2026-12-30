@@ -169,21 +169,58 @@ details form {
     background: var(--accent);
   }
 }
-.under {
-  display: block;
-}
 
-// Openings in Patterns: the player's choice in bold, the opponent's answers under it.
-.openinglist {
-  th,
-  td {
-    vertical-align: top;
+// Openings in Patterns: each of the player's openings unfolds to the opponent's answers.
+.opening {
+  summary,
+  li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.3rem 0.6rem;
   }
-  .mine > * {
-    padding-top: 1rem;
-    font-weight: 700;
+  summary::before {
+    margin-right: 0;
   }
-  tr:not(.mine) th {
-    padding-left: 1.3rem;
+  h3,
+  h4 {
+    flex: 1;
+    min-width: 10rem;
+    margin: 0;
+    font-size: 1.05rem;
+  }
+  ul {
+    @include list(0.6rem);
+    margin-top: 0.8rem;
+  }
+  li {
+    padding: 0.8rem 1rem;
+    border-radius: 6px;
+    background: var(--bg);
+  }
+}
+.numbers {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  small {
+    color: var(--muted);
+    font-weight: 400;
+    &:not(:first-child) {
+      margin-left: 0.8rem;
+    }
+  }
+}
+.opening .numbers {
+  padding: 0;
+  color: var(--text);
+}
+.improve {
+  display: grid;
+  gap: 0.6rem;
+  width: 100%;
+  p {
+    margin: 0;
+    text-wrap: pretty; // no single word left on the last line
   }
 }

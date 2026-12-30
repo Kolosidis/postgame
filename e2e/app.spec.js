@@ -556,7 +556,11 @@ test('patterns can look at the last games played as one colour', async ({ page, 
   await colour.selectOption('White');
   await find.click();
   await expect(page.getByText(/^1 game, /)).toBeVisible({ timeout: 40000 }); // looks past them
-  await expect(page.locator('.openinglist')).toHaveCSS('display', 'table'); // no other style shares its name
+  const opening = page.locator('details.opening').first(); // unfolded, and folds away
+  await expect(opening.getByText(/To improve|No weak moves/).first()).toBeVisible();
+  await opening.locator('summary').click();
+  await expect(opening.getByText(/To improve|No weak moves/).first()).toBeHidden();
+  await expect(page.locator('table.stats').first()).toHaveCSS('display', 'table'); // no other style shares its name
   await colour.selectOption('Black');
   await find.click();
   await expect(page.getByText('Those games were too short')).toBeVisible();
