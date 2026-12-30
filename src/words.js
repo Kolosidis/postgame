@@ -48,3 +48,4 @@ export function findTerm(text) {
   const meaning = TERMS.find(([p]) => new RegExp(`^(${p})$`, 'i').test(m[0]))[1];
   return [text.slice(0, m.index), m[0], text.slice(m.index + m[0].length), meaning];
 }
+export const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
