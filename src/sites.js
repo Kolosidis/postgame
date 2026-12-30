@@ -5,11 +5,14 @@ import * as lichess from './lichess.js';
 export const SITES = { chesscom: { name: 'Chess.com', ...chesscom }, lichess: { name: 'Lichess', ...lichess } };
 export const siteOf = (url) => (url.startsWith('https://lichess.org/') ? 'lichess' : 'chesscom');
 
-// The newest `amount` games of one speed ('' for any), looking back at most a year of play.
-export async function fetchRecent(site, user, months, amount, speed, signal) {
+// The newest `amount` games of one speed and played as one `side` ('' for any), looking back at most a year of play.
+export async function fetchRecent(site, user, months, amount, { speed, side }, signal) {
   const found = [];
   for (const month of months.slice(0, 12)) {
-    found.push(...(await SITES[site].fetchGames(user, month, signal)).filter((g) => !speed || g.time_class === speed));
+    const games = await SITES[site].fetchGames(user, month, signal);
+    found.push(
+      ...games.filter((g) => (!speed || g.time_class === speed) && (!side || chesscom.viewFrom(g, user).side === side)),
+    );
     if (found.length >= amount) break;
   }
   return found.slice(0, amount);

@@ -527,3 +527,36 @@ test('puzzle rush counts a solved puzzle and moves on after a wrong move', async
   await expect(shown).toHaveCount(count(third.after));
   await expect(page.getByText('1 solved')).toBeVisible();
 });
+
+test('patterns can look at the last games played as one colour', async ({ page, context }) => {
+  const game = (id, white, black, moves) => ({
+    ...GAME,
+    url: URL + id,
+    pgn: `[White "${white}"]\n[Black "${black}"]\n[Result "1-0"]\n\n${moves} 1-0`,
+    white: { username: white, rating: 1500, result: 'win' },
+    black: { username: black, rating: 1500, result: 'checkmated' },
+  });
+  // Oldest first, as Chess.com sends them: one game as White, then ten as Black, too short to learn from.
+  const games = [
+    game(1, 'Ann', 'Bob', '1. e4 e5 2. Nf3 d6 3. Bc4 Bg4 4. Nc3 g6 5. Nxe5 Bxd1 6. Bxf7+ Ke7 7. Nd5#'),
+    ...Array.from({ length: 10 }, (_, i) => game(20 + i, 'Bob', 'Ann', '1. e4 e5 2. Bc4 Nc6 3. Qh5 Nf6 4. Qxf7#')),
+  ];
+  await context.route('https://api.chess.com/**', (route) =>
+    route.fulfill({ json: route.request().url().endsWith('/archives') ? { archives: ['x/2024/01'] } : { games } }),
+  );
+  await page.goto('/');
+  await page.getByLabel('Chess.com username').fill('Ann');
+  await page.getByRole('button', { name: 'Find games' }).click();
+  await page.getByRole('button', { name: 'Patterns' }).click();
+  const colour = page.getByLabel('Your colour');
+  const find = page.getByRole('button', { name: 'Find my patterns' });
+  await expect(colour).toHaveValue('');
+  await find.click();
+  await expect(page.getByText('Those games were too short')).toBeVisible(); // the last ten are all as Black
+  await colour.selectOption('White');
+  await find.click();
+  await expect(page.getByText(/^1 game, /)).toBeVisible({ timeout: 40000 }); // looks past them
+  await colour.selectOption('Black');
+  await find.click();
+  await expect(page.getByText('Those games were too short')).toBeVisible();
+});

@@ -162,12 +162,14 @@ Use it for finished games, study and practice. Using an engine while you play so
 
 ## Finding patterns across your games
 
-Open the **Patterns** tab above your game list. Choose 10 or 20 games and a game speed, then press **Find my patterns**. You get:
+Open the **Patterns** tab above your game list. Choose 10 or 20 games, a game speed and a colour, then press **Find my patterns**. You get:
 
 - **what to work on first**, with a tip
 - **what keeps costing you**: types of mistake, ordered by how much they hurt. The buttons open real examples from your games
 - **when it happens**: your accuracy in the opening, middlegame and endgame, and how many weak moves were rushed or made in time trouble
 - **your openings**: score and accuracy for each one you played more than once, with a link to the lesson if there is one
+
+With **White** chosen, **Last 10 games** means the last 10 games you played as White, and the same goes for **Black**.
 
 ![Patterns: what to work on first, and which mistakes cost the most](docs/patterns.png)
 

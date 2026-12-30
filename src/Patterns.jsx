@@ -9,13 +9,13 @@ import { gameRoute } from './route.js';
 import { fetchRecent } from './sites.js';
 import { recordGame } from './train.js';
 import { hasReview, loadReview, saveGame, saveReview } from './store.js';
-
-const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+import { plural } from './words.js';
 
 export default function Patterns({ site, user, months, onOpen }) {
   const [amount, setAmount] = useState(10);
   const [speed, setSpeed] = useState('');
   const [run, setRun] = useState(null); // { done, total, part } while working
+  const [colour, setColour] = useState(''); // '', 'white' or 'black'
   const [result, setResult] = useState(null);
   const [error, setError] = useState('');
   const ctl = useRef(null);
@@ -29,7 +29,7 @@ export default function Patterns({ site, user, months, onOpen }) {
     setResult(null);
     setRun({ done: 0, total: amount, part: 0, note: 'Finding your games…' });
     try {
-      const games = await fetchRecent(site, user, months, amount, speed, signal);
+      const games = await fetchRecent(site, user, months, amount, { speed, side: colour }, signal);
       if (!games.length) throw new Error('No games of that kind in the last 12 months you played.');
       const fresh = games.filter((g) => !hasReview(g.url)).length;
       for (const [k, game] of games.entries()) {
@@ -99,6 +99,11 @@ export default function Patterns({ site, user, months, onOpen }) {
           <option value="blitz">Blitz</option>
           <option value="rapid">Rapid</option>
           <option value="daily">Daily</option>
+        </select>
+        <select aria-label="Your colour" value={colour} disabled={!!run} onChange={(e) => setColour(e.target.value)}>
+          <option value="">All colours</option>
+          <option value="white">White</option>
+          <option value="black">Black</option>
         </select>
         {run ? (
           <button type="button" onClick={() => ctl.current.abort()}>
