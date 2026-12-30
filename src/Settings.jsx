@@ -31,7 +31,7 @@ export default function Settings() {
     <>
       <button popoverTarget="settings" aria-label="Settings"><span className="wide">Settings</span><span className="narrow" aria-hidden="true">⚙</span></button>
       <div id="settings" popover="auto">
-        <a href="#/guide" onClick={(e) => e.currentTarget.parentElement.hidePopover()}>Guide: how everything works</a>
+        <a className="button" href="#/guide" onClick={(e) => e.currentTarget.parentElement.hidePopover()}>Guide: how everything works</a>
         <label>Theme
           <select value={s.theme} onChange={(e) => set({ theme: e.target.value })}>
             <option value="auto">Same as device</option>

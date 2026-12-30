@@ -268,7 +268,7 @@ export default function App() {
                     </div>
                   </div>
                 )}
-                {player && due > 0 && <p className="learn">{due === 1 ? 'One position' : `${due} positions`} from your own games {due === 1 ? 'is' : 'are'} ready to practise. <a href="#/train/practice">Practise now</a></p>}
+                {player && due > 0 && <p className="learn">{due === 1 ? 'One position' : `${due} positions`} from your own games {due === 1 ? 'is' : 'are'} ready to practise. <a className="button primary" href="#/train/practice">Practise now</a></p>}
                 <details key={player?.user}>
                   <summary>Another player, or paste a PGN</summary>
                   {search}
@@ -286,7 +286,15 @@ export default function App() {
                   {paste}
                 </details>
                 <label className="toggle"><input type="checkbox" checked={settings.simple} onChange={(e) => saveSettings({ ...settings, simple: e.target.checked })} /> <span><strong>I’m new to chess</strong> Explain moves in words, without engine numbers. You can change this later in Settings.</span></label>
-                <p>No games yet? <a href="#/play">Play the computer</a>, start with <a href="#/train">the basics</a> or <a href="#/openings">learn an opening</a>. The <a href="#/guide">guide</a> shows everything the app can do.</p>
+                <div>
+                  <p>No games yet? Start here:</p>
+                  <div className="actions">
+                    <a className="button" href="#/play">Play the computer</a>
+                    <a className="button" href="#/train">Learn the basics</a>
+                    <a className="button" href="#/openings">Learn an opening</a>
+                    <a className="button" href="#/guide">Read the guide</a>
+                  </div>
+                </div>
               </>
             )}
           </div>

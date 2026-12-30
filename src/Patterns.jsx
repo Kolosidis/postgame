@@ -102,7 +102,10 @@ function Results({ r, onOpen }) {
           <>
             <h2>Work on this first: {THEMES[top.theme].label.toLowerCase()}</h2>
             <p>It happened {top.count === 1 ? 'once' : `${top.count} times`} in {plural(top.games, 'game')}. {THEMES[top.theme].tip}</p>
-            <p>{THEMES[top.theme].lesson && <><a href={`#/train/${THEMES[top.theme].lesson}`}>Learn how to spot it</a>, or </>}<a href="#/train/practice">practise these positions</a>.</p>
+            <div className="actions">
+              <a className="button primary" href="#/train/practice">Practise these positions</a>
+              {THEMES[top.theme].lesson && <a className="button" href={`#/train/${THEMES[top.theme].lesson}`}>Learn how to spot it</a>}
+            </div>
           </>
         ) : <h2>No weak moves in these games. Well played!</h2>}
       </div>

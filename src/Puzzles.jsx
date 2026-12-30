@@ -79,13 +79,11 @@ function Trainer({ topic }) {
       <Head>{TOPICS[topic].name} {tally[1] > 0 && <small>{tally[0]} of {tally[1]} right</small>}</Head>
       {puzzle ? (
         <Puzzle key={now[0]} puzzle={puzzle} title={`Level ${now[1]}`} onAnswer={onAnswer}>
-          <div className="actions">
-            <button className="primary" onClick={() => setNow(nextPuzzle(list))}>Next puzzle</button>
+          <PlanNext kind="puzzles" next={{ label: 'Next puzzle', onClick: () => setNow(nextPuzzle(list)) }} more="More puzzles">
             <a className="button" href={`https://lichess.org/training/${now[0]}`} target="_blank" rel="noreferrer">See it on Lichess</a>
-          </div>
-          <PlanNext kind="puzzles" />
+          </PlanNext>
         </Puzzle>
-      ) : <section className="panel"><div className="card"><h2>Nothing left here today</h2><p>The ones you missed come back tomorrow. <a href="#/train/puzzles">Choose another topic</a>.</p></div></section>}
+      ) : <section className="panel"><div className="card"><h2>Nothing left here today</h2><p>The ones you missed come back tomorrow.</p><PlanNext kind="puzzles" next={{ label: 'Choose another topic', href: '#/train/puzzles' }} more="Choose another topic" /></div></section>}
     </main>
   );
 }
@@ -133,11 +131,9 @@ function Safe() {
             <>
               <h2>{right ? 'Right' : 'Not quite'}: {isSafe ? 'it is safe' : 'it loses material'}</h2>
               <p>{isSafe ? `${capital(say(move))} is a good move here. A likely answer is ${say(replies[0])}, and nothing is lost.` : `${foe} answers ${say(replies[0])}${replies.length > 1 ? `, and after ${replies.slice(1).map(say).join(', ')} ${me} is short of material` : ' and wins material'}.`}</p>
-              <div className="actions">
-                <button className="primary" onClick={() => { setSaid(null); setAt(at + 1); }}>Next move</button>
+              <PlanNext kind="safe" next={{ label: 'Next move', onClick: () => { setSaid(null); setAt(at + 1); } }} more="More moves">
                 <a className="button" href={`#/analysis/${fen.replaceAll(' ', '_')}`}>Analyse this position</a>
-              </div>
-              <PlanNext kind="safe" />
+              </PlanNext>
             </>
           )}
         </div>

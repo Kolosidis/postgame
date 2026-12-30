@@ -225,9 +225,37 @@ test('puzzles and the safe-move drill count towards the daily plan', async ({ pa
     await page.getByRole('button', { name: 'It is safe' }).click();
     if (i < 4) await page.getByRole('button', { name: 'Next move' }).click();
   }
-  await expect(page.getByText('This part of today’s plan is done.')).toBeVisible();
+  // The goal is reached: moving on comes first, and carrying on is still possible.
+  await expect(page.getByText('5 of 5 done.')).toBeVisible();
+  await expect(page.locator('.actions .primary')).toHaveText('Next: Puzzles');
+  await page.getByRole('button', { name: 'More moves' }).click();
+  await page.getByRole('button', { name: 'It is safe' }).click();
+  await expect(page.locator('.actions .primary')).toHaveText('Next move');
+  await page.getByRole('link', { name: 'Next: Puzzles' }).click();
+  await expect(page.getByRole('heading', { name: 'Mixed puzzles' })).toBeVisible();
   await page.goto('/#/train');
   await expect(page.getByText('Continue today’s plan')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Puzzles: continue' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Is this move safe?: do more' })).toBeVisible();
+});
+
+test('the last part of the plan ends it', async ({ page }) => {
+  await page.goto('/#/train/safe');
+  await expect(page.getByRole('button', { name: 'It is safe' })).toBeVisible();
+  await page.evaluate(() => new Promise((done) => {
+    const now = new Date();
+    const day = Math.floor((now - now.getTimezoneOffset() * 60000) / 86400000);
+    indexedDB.open('postgame', 1).onsuccess = (e) => {
+      const tx = e.target.result.transaction('kept', 'readwrite');
+      tx.objectStore('kept').put(JSON.stringify({ day, puzzles: 5, safe: 4, endgame: 1, streak: 2, last: day - 1 }), 'plan');
+      tx.oncomplete = done;
+    };
+  }));
+  await page.reload();
+  await page.getByRole('button', { name: 'It is safe' }).click();
+  await expect(page.getByText('Today’s plan is done. Well played! 3 days in a row.')).toBeVisible();
+  await page.getByRole('link', { name: 'Finish' }).click();
+  await expect(page.getByText('Done for today. Well played!')).toBeVisible();
 });
 
 test('a complete beginner can learn how the pieces move', async ({ page }) => {
@@ -304,4 +332,28 @@ test('the guide opens in the app, with working links and pictures', async ({ pag
     await link.click();
     await expect(page.getByRole('heading', { name: 'Playing the computer' })).toBeInViewport();
   }
+});
+
+test('after three of your own mistakes the plan moves on', async ({ page }) => {
+  await page.goto('/#/train');
+  await expect(page.getByRole('heading', { name: 'Train', exact: true })).toBeVisible();
+  await page.evaluate(() => new Promise((done) => {
+    const card = { user: '', loss: 20, theme: 'plan', idea: 'fork', route: '#/game/ann/2024/01/1/1', best: { san: 'e4', reasons: ['It claims space.'] }, streak: 0, due: 0,
+      move: { before: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1', color: 'w', san: 'a3' }, before: { score: { win: 52 }, lines: [{ pv: ['e2e4'] }] } };
+    indexedDB.open('postgame', 1).onsuccess = (e) => {
+      const tx = e.target.result.transaction('kept', 'readwrite');
+      tx.objectStore('kept').put(JSON.stringify({ a: card, b: card, c: card, d: card }), 'cards');
+      tx.oncomplete = done;
+    };
+  }));
+  await page.reload();
+  await page.getByRole('link', { name: 'Your own mistakes: start' }).click();
+  for (let i = 0; i < 3; i++) {
+    await page.getByRole('button', { name: 'Show the answer' }).click();
+    if (i < 2) await page.getByRole('button', { name: 'Next position' }).click();
+  }
+  await expect(page.getByText('3 of 3 done.')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'More of my mistakes' })).toBeVisible();
+  await page.getByRole('link', { name: 'Next: Puzzles' }).click();
+  await expect(page.getByRole('heading', { name: 'Mixed puzzles' })).toBeVisible();
 });

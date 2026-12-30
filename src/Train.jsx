@@ -77,7 +77,10 @@ function Index() {
               <a className="button primary" href="#/train/practice">Practise {Math.min(DAILY, due)} now</a>
             </>
           ) : stats.total ? (
-            <p><strong>Nothing left for today.</strong> {stats.next === null ? 'You have learned every position. Review more games to add new ones.' : `The next one comes back ${stats.next === 1 ? 'tomorrow' : `in ${stats.next} days`}. Reviewing more games adds new ones.`}</p>
+            <>
+              <p><strong>Nothing left for today.</strong> {stats.next === null ? 'You have learned every position. Review more games to add new ones.' : `The next one comes back ${stats.next === 1 ? 'tomorrow' : `in ${stats.next} days`}. Reviewing more games adds new ones.`}</p>
+              <a className="button" href="#/">Review a game</a>
+            </>
           ) : (
             <>
               <p>Review one of your games, and the positions where you went wrong will wait for you here.</p>
@@ -128,17 +131,16 @@ function Practice() {
   const next = (solved) => { answerCard(card.id, solved); if (solved) setRight(right + 1); };
   if (!card) {
     const more = dueCards().length;
+    const again = `Practise ${Math.min(DAILY, more)} more`;
     return (
       <main className="home">
         <div className="start">
           <p className="back"><a href="#/train">← Train</a></p>
           <h1>{cards.length ? 'Done for now' : 'Nothing to practise today'}</h1>
           <p>{cards.length ? `You solved ${right} of ${cards.length} at the first try. The ones you missed come back tomorrow.` : 'Review a game to add new positions.'}</p>
-          <PlanNext kind="mistakes" />
-          <div className="actions">
-            {more > 0 && <button className="primary" onClick={() => { setCards(dueCards().slice(0, DAILY)); setAt(0); setRight(0); }}>Practise {Math.min(DAILY, more)} more</button>}
+          <PlanNext kind="mistakes" more={again} next={more > 0 ? { label: again, onClick: () => { setCards(dueCards().slice(0, DAILY)); setAt(0); setRight(0); } } : undefined}>
             <a className="button" href="#/">Review a game</a>
-          </div>
+          </PlanNext>
         </div>
       </main>
     );
@@ -146,12 +148,12 @@ function Practice() {
   return (
     <main className="review lesson">
       <Head>Your own mistakes <small>{at + 1} of {cards.length}</small></Head>
-      <Card key={card.id} card={card} onAnswer={next} onNext={() => setAt(at + 1)} />
+      <Card key={card.id} card={card} onAnswer={next} onNext={() => setAt(at + 1)} isLast={at + 1 === cards.length} />
     </main>
   );
 }
 
-function Card({ card, onAnswer, onNext }) {
+function Card({ card, onAnswer, onNext, isLast }) {
   const [state, setState] = useState({ status: 'ask' });
   const answered = useRef(false);
   // Only the first answer counts.
@@ -180,9 +182,13 @@ function Card({ card, onAnswer, onNext }) {
       </section>
       <section className="panel">
         <Retry move={move} retry={state} best={best} onTry={attempt} onReset={() => setState({ status: 'ask' })} onHint={() => settle(false)}
-          onShow={over ? undefined : () => { settle(false); setState({ status: 'shown' }); }} onNext={over ? onNext : undefined} nextLabel="Next position" />
-        {over && <PlanNext kind="mistakes" />}
-        {over && <p className="learn"><a href={card.route}>See it in the game</a>{card.idea && <>, or <a href={`#/train/${card.idea}`}>learn the idea: {BASICS.find((b) => b.id === card.idea).name.toLowerCase()}</a></>}</p>}
+          onShow={over ? undefined : () => { settle(false); setState({ status: 'shown' }); }} />
+        {over && (
+          <PlanNext kind="mistakes" next={{ label: isLast ? 'See the result' : 'Next position', onClick: onNext }} more={isLast ? 'See the result' : 'More of my mistakes'}>
+            <a className="button" href={card.route}>See it in the game</a>
+            {card.idea && <a className="button" href={`#/train/${card.idea}`}>Learn the idea: {BASICS.find((b) => b.id === card.idea).name.toLowerCase()}</a>}
+          </PlanNext>
+        )}
       </section>
     </>
   );
@@ -335,14 +341,16 @@ function Endgame({ game }) {
           <h2>{{ play: 'Your move', wait: 'The engine is thinking…', won: 'Well done', lost: 'Not quite', error: 'Something went wrong' }[state]} <small>{mine > 0 && plural(mine, 'move')}</small></h2>
           <p>{state === 'play' || state === 'wait' ? `You play ${color === 'w' ? 'White' : 'Black'}. ${goal}` : why}</p>
           {state === 'play' && <MoveInput fen={fen} label="Type a move" onMove={onMove} />}
-          <div className="actions">
-            {state === 'won' && following && <a className="button primary" href={`#/train/${following.id}`}>Next: {following.name}</a>}
+          {state === 'won' ? (
+            <PlanNext kind="endgame" next={following && { label: `Next: ${following.name}`, href: `#/train/${following.id}` }} more={`More endgames: ${following?.name.toLowerCase()}`}>
+              <button onClick={restart}>Start again</button>
+            </PlanNext>
+          ) : <div className="actions">
             {(state === 'lost' || state === 'error') && <button className="primary" onClick={undo}>Take that move back</button>}
             {state === 'play' && <button onClick={help}>Show me a good move</button>}
             {state === 'play' && mine > 0 && <button onClick={undo}>Take back</button>}
             {line.length > 0 && <button onClick={restart}>Start again</button>}
-          </div>
-          {state === 'won' && <PlanNext kind="endgame" />}
+          </div>}
         </div>
         <div className="card">
           <h2>How to do it</h2>

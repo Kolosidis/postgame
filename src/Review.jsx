@@ -257,7 +257,7 @@ export default function Review({ chess, pgn, side, url, source, share, start = 0
                 {clocks && <Clock clock={clocks[ply - 1]} bad={isBad(item.cls)} />}
                 {isBad(item.cls) && <h3>Why it’s a problem</h3>}
                 {notes.played.map((t) => <Text key={t}>{t}</Text>)}
-                {notes.idea && <p className="learn">This is about {BASICS.find((b) => b.id === notes.idea).name.toLowerCase()}. <a href={`#/train/${notes.idea}`}>Learn the idea</a></p>}
+                {notes.idea && <p className="learn">This is about {BASICS.find((b) => b.id === notes.idea).name.toLowerCase()}. <a className="button" href={`#/train/${notes.idea}`}>Learn the idea</a></p>}
                 {lesson?.ply === ply && <Learn lesson={lesson} />}
                 {notes.continuation && <Line title={isBad(item.cls) ? 'How it can go wrong' : 'What could come next'} steps={notes.continuation} active={preview} onPick={setPreview} />}
                 {notes.best && item.cls !== 'book' && (
@@ -283,7 +283,7 @@ export default function Review({ chess, pgn, side, url, source, share, start = 0
         <MoveList marked={simple && review ? practice : null} moves={moves} items={review?.items} ply={ply} onPick={go} />
         <div className="actions">
           <Share link={`${share}/${ply}`} />
-          {url && <a href={url} target="_blank" rel="noreferrer">View this game on {SITES[siteOf(url)].name}</a>}
+          {url && <a className="button" href={url} target="_blank" rel="noreferrer">View this game on {SITES[siteOf(url)].name}</a>}
         </div>
       </section>
     </main>
@@ -303,7 +303,7 @@ function Takeaways({ list, moves, side, say, onPick }) {
             <strong>{THEMES[theme].label}{at.length > 1 && ` (${at.length} times)`}</strong>
             <p>{THEMES[theme].tip}</p>
             <div className="line">{at.map((i) => <button key={i} onClick={() => onPick(i)}>Move {moves[i].before.split(' ')[5]}: {say(moves[i].san)}</button>)}</div>
-            {lesson && <a href={`#/train/${lesson}`}>Short lesson: {BASICS.find((b) => b.id === lesson).name.toLowerCase()}</a>}
+            {lesson && <a className="button" href={`#/train/${lesson}`}>Short lesson: {BASICS.find((b) => b.id === lesson).name.toLowerCase()}</a>}
           </li>
         ))}
       </ul>
@@ -316,7 +316,7 @@ function Learn({ lesson: { lesson, ply, played, instead } }) {
   return (
     <p className="learn">
       {ply ? `On move ${Math.ceil(ply / 2)} you left the lesson’s line (${lesson.name}): ${played} instead of ${instead}.` : `Your opening: ${lesson.name}.`}{' '}
-      <a href={`#/openings/${lesson.id}`}>Open the lesson</a>
+      <a className="button" href={`#/openings/${lesson.id}`}>Open the lesson</a>
     </p>
   );
 }

@@ -203,7 +203,7 @@ Press **Train** at the top of any page.
 
 ![The Train page: positions to practise, basics, endgames and progress](docs/train.png)
 
-**Today's plan.** About ten minutes a day: up to three of your own mistakes, five puzzles, five "is this move safe?" questions and one endgame. Press **Start today's plan**, and each part leads to the next. Finishing it on several days builds a streak. Missing one day doesn't end it.
+**Today's plan.** About ten minutes a day: up to three of your own mistakes, five puzzles, five "is this move safe?" questions and one endgame. Press **Start today's plan**, or the button next to any part. When a part is done, the main button takes you to the next one, and a second button lets you do more of the same. Finishing it on several days builds a streak. Missing one day doesn't end it.
 
 **Puzzles.** More than 2,000 positions from real games, by topic or mixed. They start easy, and get harder or easier with your results. Only your first try counts. One you miss comes back on another day. The puzzles come from the free [Lichess collection](https://database.lichess.org/#puzzles), and work without internet.
 

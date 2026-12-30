@@ -47,10 +47,12 @@ test('the plan counts up, and the streak forgives one missed day', () => {
   run();
   run(); // more on the same day changes nothing
   assert.deepEqual([todaysPlan().next, todaysPlan().streak], [undefined, 1]);
+  assert.deepEqual([todaysPlan().steps[0].extra, todaysPlan().steps[0].done], [true, 5]);
   for (const [ago, streak] of [[1, 5], [2, 5], [3, 1]]) {
     kept.plan = JSON.stringify({ day: today() - ago, puzzles: 9, streak: 4, last: today() - ago });
     assert.equal(todaysPlan().steps[0].done, 0);
     run();
+    assert.equal(todaysPlan().steps[0].extra, false); // exactly the goal
     assert.equal(todaysPlan().streak, streak, `${ago} days`);
   }
 });

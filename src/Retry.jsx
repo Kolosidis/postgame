@@ -42,7 +42,7 @@ export function MoveInput({ fen, label, onMove }) {
   );
 }
 
-export default function Retry({ move, retry, best, onTry, onReset, onHint, onShow, onNext, nextLabel = 'Next mistake' }) {
+export default function Retry({ move, retry, best, onTry, onReset, onHint, onShow, onNext }) {
   const side = move.color === 'w' ? 'White' : 'Black';
   const { simple } = useSettings();
   const [hinted, setHinted] = useState(false);
@@ -75,7 +75,7 @@ export default function Retry({ move, retry, best, onTry, onReset, onHint, onSho
       {(solved || shown) && best.reasons.map((t) => <Text key={t}>{t}</Text>)}
       <div className="actions">
         {['wrong', 'same', 'error'].includes(retry.status) && <button className="primary" onClick={onReset}>Try again</button>}
-        {(solved || shown) && onNext && <button className="primary" onClick={onNext}>{nextLabel}</button>}
+        {(solved || shown) && onNext && <button className="primary" onClick={onNext}>Next mistake</button>}
         {canHint && !hinted && <button onClick={() => { setHinted(true); onHint?.(); }}>Give me a hint</button>}
         {onShow && <button onClick={onShow}>{solved ? 'See the full explanation' : 'Show the answer'}</button>}
       </div>

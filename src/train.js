@@ -107,8 +107,8 @@ export function todaysPlan() {
   const p = read('plan');
   const done = (kind) => (p.day === today() ? p[kind] ?? 0 : 0);
   const goals = { ...GOALS, mistakes: Math.min(GOALS.mistakes, done('mistakes') + dueCards().length) };
-  const steps = Object.entries(goals).filter(([, goal]) => goal).map(([kind, goal]) => ({ kind, goal, done: Math.min(goal, done(kind)) }));
-  // One missed day is forgiven.
+  const steps = Object.entries(goals).filter(([, goal]) => goal).map(([kind, goal]) => ({ kind, goal, done: Math.min(goal, done(kind)), extra: done(kind) > goal }));
+  // `extra`: the player went on after reaching the goal. One missed day is forgiven.
   return { steps, next: steps.find((s) => s.done < s.goal), streak: today() - p.last <= 2 ? p.streak : 0, endgame: endgameOf(today()) };
 }
 // One that is new to the player if there is any, else a different one each day.
