@@ -172,10 +172,11 @@ Use it for finished games, study and practice. Using an engine while you play so
 
 Open the **Patterns** tab above your game list. Choose 10 or 20 games, a game speed and a colour, then press **Find my patterns**. You get:
 
-- **what to work on first**, with a tip
-- **what keeps costing you**: types of mistake, ordered by how much they hurt. The buttons open real examples from your games
+- **four numbers**: your games, average accuracy, weak moves, and the weakest part of your game
+- **what to work on first**, with the positions to practise and a lesson
+- **what keeps costing you**: types of mistake, ordered by how much they hurt. Press one to see a tip and real examples from your games. The buttons open them
 - **when it happens**: your accuracy in the opening, middlegame and endgame, and how many weak moves were rushed or made in time trouble
-- **your openings**: score and accuracy for each opening you played, split by what your opponent chose. Press an opening to unfold it. For every answer you see what to improve in your first ten moves, with an example, and the lesson if there is one
+- **your openings**: score and accuracy for each opening you played. Press an opening to unfold it. For every answer of your opponent you see what to improve in your first ten moves, with an example, and the lesson if there is one
 
 With **White** chosen, **Last 10 games** means the last 10 games you played as White, and the same goes for **Black**.
 

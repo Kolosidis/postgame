@@ -3,10 +3,13 @@ import { Chess } from 'chess.js';
 import { reviewGame, THEMES } from '../chess/analysis.js';
 import { viewFrom } from '../lib/chesscom.js';
 import { analyseGame } from '../chess/engine.js';
+import { Mini } from '../components/Cards.jsx';
 import Flash from '../components/Flash.jsx';
+import { Tile } from '../components/Tile.jsx';
 import { gameReport, summarise } from '../chess/patterns.js';
 import { gameRoute } from '../lib/route.js';
 import Select from '../components/Select.jsx';
+import { PICTURES } from './kinds.js';
 import { fetchRecent } from '../lib/sites.js';
 import { recordGame } from '../lib/train.js';
 import { hasReview, loadReview, saveGame, saveReview } from '../lib/store.js';
@@ -148,101 +151,28 @@ export default function Patterns({ site, user, months, onOpen }) {
 }
 
 function Results({ r, onOpen }) {
-  const top = r.themes[0];
-  const max = Math.max(...r.themes.map((t) => t.cost));
-  const weakest = r.phases.toSorted((a, b) => a.accuracy - b.accuracy)[0];
+  const weakest = r.phases.length > 1 && r.phases.toSorted((a, b) => a.accuracy - b.accuracy)[0];
   return (
     <>
-      <div className="card">
-        <p className="odds">
-          {plural(r.games, 'game')}, {r.accuracy.toFixed(1)} average accuracy, {plural(r.mistakes, 'weak move')}
-        </p>
-        {top ? (
-          <>
-            <h2>Work on this first: {THEMES[top.theme].label.toLowerCase()}</h2>
-            <p>
-              It happened {top.count === 1 ? 'once' : `${top.count} times`} in {plural(top.games, 'game')}.{' '}
-              {THEMES[top.theme].tip}
-            </p>
-            <div className="actions">
-              <a className="button primary" href="#/train/practice">
-                Practise these positions
-              </a>
-              {THEMES[top.theme].lesson && (
-                <a className="button" href={`#/train/${THEMES[top.theme].lesson}`}>
-                  Learn how to spot it
-                </a>
-              )}
-            </div>
-          </>
-        ) : (
-          <h2>No weak moves in these games. Well played!</h2>
-        )}
+      <div className="tiles">
+        <Tile name="Games" value={r.games} />
+        <Tile name="Average accuracy" value={r.accuracy.toFixed(1)} />
+        <Tile name="Weak moves" value={r.mistakes} />
+        {weakest && <Tile name="Weakest part" value={capital(weakest.name)} />}
       </div>
-
-      {r.themes.length > 0 && (
-        <section>
-          <h2>What keeps costing you</h2>
-          <p className="odds">Longer bars cost you more winning chances. Pick a move to see it.</p>
-          <ul className="themes">
-            {r.themes.map((t) => (
-              <li key={t.theme}>
-                <div>
-                  <strong>{THEMES[t.theme].label}</strong> <span>{t.count}×</span>
-                </div>
-                <div className="bar">
-                  <div style={{ width: `${(t.cost / max) * 100}%` }} />
-                </div>
-                <div className="line">
-                  {t.worst.map((m) => (
-                    <button key={m.report.game.url + m.i} onClick={() => onOpen(m.report.game, m.i + 1)}>
-                      {m.san} vs {m.report.game[m.report.side === 'white' ? 'black' : 'white'].username}
-                    </button>
-                  ))}
-                </div>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-
-      <section>
-        <h2>When it happens</h2>
-        <table className="stats">
-          <thead>
-            <tr>
-              <th scope="col">Part of the game</th>
-              <th scope="col">Accuracy</th>
-              <th scope="col">Weak moves</th>
-            </tr>
-          </thead>
-          <tbody>
-            {r.phases.map((p) => (
-              <tr key={p.name}>
-                <th scope="row">
-                  {capital(p.name)}
-                  {r.phases.length > 1 && p === weakest && <b> Weakest</b>}
-                </th>
-                <td>{p.accuracy.toFixed(1)}</td>
-                <td>{p.mistakes}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        {r.clock && (
-          <p>
-            Of {plural(r.clock.total, 'weak move')} in timed games, {r.clock.rushed}{' '}
-            {r.clock.rushed === 1 ? 'was' : 'were'} played quickly with plenty of time left, and {r.clock.trouble} in
-            time trouble.
-          </p>
-        )}
-      </section>
+      <div className="habits">
+        <div>
+          <First top={r.themes[0]} />
+          <When phases={r.phases} weakest={weakest} clock={r.clock} />
+        </div>
+        {r.themes.length > 0 && <Kinds themes={r.themes} onOpen={onOpen} />}
+      </div>
 
       <section>
         <h2>Your openings</h2>
         <p className="odds">Each opening you played, split by what your opponent chose. Wins count 1, draws ½.</p>
-        {r.openings.map((o, i) => (
-          <details className="course opening" key={o.side + o.name} open={i === 0}>
+        {r.openings.map((o) => (
+          <details className="course opening" key={o.side + o.name}>
             <summary>
               <i className={`chip ${o.side}`} title={`As ${o.side}`} />
               <h3>{o.name}</h3>
@@ -263,6 +193,102 @@ function Results({ r, onOpen }) {
     </>
   );
 }
+
+// The costliest kind of mistake, and what to do about it.
+function First({ top }) {
+  if (!top)
+    return (
+      <section className="card">
+        <h2>No weak moves in these games. Well played!</h2>
+      </section>
+    );
+  const { label, lesson } = THEMES[top.theme];
+  return (
+    <section className="card priority">
+      <p className="odds">Work on this first</p>
+      <h2>{label}</h2>
+      <p>
+        It happened {top.count === 1 ? 'once' : `${top.count} times`} in {plural(top.games, 'game')}.
+      </p>
+      <a className="button primary" href="#/train/practice">
+        Practise these positions
+      </a>
+      {lesson && (
+        <a className="button" href={`#/train/${lesson}`}>
+          Learn how to spot it
+        </a>
+      )}
+    </section>
+  );
+}
+
+function When({ phases, weakest, clock }) {
+  return (
+    <section className="card">
+      <h2>When it happens</h2>
+      <p className="odds">Your accuracy in each part of the game, out of 100.</p>
+      <ul className="phases">
+        {phases.map((p) => (
+          <li key={p.name} className={p === weakest ? 'weakest' : undefined}>
+            <span>
+              {capital(p.name)}
+              {p === weakest && <b> Weakest</b>}
+            </span>
+            <span>
+              <strong>{p.accuracy.toFixed(1)}</strong> <small>{plural(p.mistakes, 'weak move')}</small>
+            </span>
+            <Bar share={p.accuracy / 100} />
+          </li>
+        ))}
+      </ul>
+      {clock && (
+        <p className="odds">
+          Of {plural(clock.total, 'weak move')} in timed games, {clock.rushed} {clock.rushed === 1 ? 'was' : 'were'}{' '}
+          played quickly with plenty of time left, and {clock.trouble} in time trouble.
+        </p>
+      )}
+    </section>
+  );
+}
+
+// Every kind of mistake, the costliest first. Each unfolds to its tip and the worst moves.
+function Kinds({ themes, onOpen }) {
+  const max = Math.max(...themes.map((t) => t.cost));
+  return (
+    <section className="card">
+      <h2>What keeps costing you</h2>
+      <p className="odds">Longer bars cost you more winning chances. Press one for the tip and your moves.</p>
+      <div className="kinds">
+        {themes.map((t, i) => (
+          <details key={t.theme} open={i === 0}>
+            <summary>
+              <span className="flat">
+                <Mini {...PICTURES[t.theme]} />
+              </span>
+              <strong>{THEMES[t.theme].label}</strong>
+              <span>{t.count}×</span>
+              <Bar share={t.cost / max} />
+            </summary>
+            <p className="odds">{THEMES[t.theme].tip}</p>
+            <div className="line">
+              {t.worst.map((m) => (
+                <button key={m.report.game.url + m.i} onClick={() => onOpen(m.report.game, m.i + 1)}>
+                  {m.san} vs {m.report.game[m.report.side === 'white' ? 'black' : 'white'].username}
+                </button>
+              ))}
+            </div>
+          </details>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+const Bar = ({ share }) => (
+  <span className="bar" aria-hidden="true">
+    <i style={{ width: `${share * 100}%` }} />
+  </span>
+);
 
 const Numbers = ({ of: { points, games, accuracy } }) => (
   <span className="numbers">

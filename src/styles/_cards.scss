@@ -184,3 +184,14 @@
     @include small;
   }
 }
+// A small board that lies flat, beside a line of text.
+.flat .mini {
+  width: 76px;
+  overflow: hidden;
+  border-radius: 8px;
+  box-shadow: none;
+  transform: none;
+  @include up-to(560px) {
+    width: 64px;
+  }
+}

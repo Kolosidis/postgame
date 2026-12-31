@@ -131,7 +131,7 @@ async function ownGames() {
   // Patterns reviews every game, which also fills the training page.
   await button('Patterns').click();
   await button('Find my patterns').click();
-  await page.getByRole('heading', { name: /Work on this first/ }).waitFor({ timeout: 180000 });
+  await page.getByRole('heading', { name: 'What keeps costing you' }).waitFor({ timeout: 180000 });
   await shot('patterns', { fullPage: true });
   await button('Games').click();
   await shot('game-list');

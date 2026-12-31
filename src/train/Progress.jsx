@@ -1,6 +1,7 @@
 import { Target, TrendingDown, TrendingUp } from 'lucide-react';
 import { Mini } from '../components/Cards.jsx';
 import { Ring } from '../components/Ring.jsx';
+import { Tile } from '../components/Tile.jsx';
 import { BASICS } from '../content/basics.js';
 import { levels, TOPICS, weakSpot } from '../lib/puzzles.js';
 import { averages, gameLog, weeks } from '../lib/train.js';
@@ -35,16 +36,6 @@ export default function Progress() {
     </div>
   );
 }
-
-// A number with its name, what it means, and its chart below.
-const Tile = ({ name, value, children, chart }) => (
-  <div className="card">
-    <h3>{name}</h3>
-    <b>{value}</b>
-    <small>{children}</small>
-    {chart}
-  </div>
-);
 
 // How a number changed: an arrow up or down, and the words.
 const Trend = ({ change, children }) => {

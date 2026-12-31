@@ -60,6 +60,50 @@
     width: 100%;
   }
 }
+// Numbers side by side, a card for each, some with a small chart (Tile.jsx).
+.tiles {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 0.8rem;
+  &:empty {
+    display: none; // no games and no puzzles yet
+  }
+  .card {
+    align-content: start;
+    justify-items: stretch;
+    gap: 0.3rem;
+  }
+  h3 {
+    margin: 0;
+  }
+  b {
+    font-size: 2.5rem;
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+  }
+  small {
+    font-size: 0.92rem;
+    svg {
+      color: var(--link);
+      vertical-align: -0.2em;
+    }
+  }
+  .chart {
+    margin-top: 1rem;
+  }
+  @include up-to(760px) {
+    grid-auto-flow: row;
+    // Without charts two fit beside each other.
+    &:not(:has(.chart)) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      > :last-child:nth-child(odd) {
+        grid-column: 1 / -1;
+      }
+    }
+  }
+}
 .actions {
   display: flex;
   flex-wrap: wrap;
@@ -171,10 +215,6 @@ input[type='checkbox'] {
   thead th {
     color: var(--muted);
     font-size: 0.9rem;
-  }
-  b {
-    color: var(--link);
-    font-weight: 600;
   }
   td,
   thead th:not(:first-child) {

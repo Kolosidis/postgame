@@ -349,6 +349,7 @@ test('the progress cards compare two weeks and lead to the games', async ({ page
   await expect(progress.getByRole('link', { name: 'Practise forks' })).toHaveAttribute('href', '#/train/puzzles-fork');
   await expect(progress.getByRole('link', { name: 'Won against Bob' })).toHaveCount(3);
   await progress.getByText('Show as a table').click();
+  await expect(page.locator('table.stats')).toHaveCSS('display', 'table'); // no other style shares its name
   await expect(progress.getByRole('row')).toHaveCount(4);
   for (const width of [1240, 800, 390, 320]) {
     await page.setViewportSize({ width, height: 800 });
@@ -633,9 +634,9 @@ test('patterns can look at the last games played as one colour', async ({ page, 
     white: { username: white, rating: 1500, result: 'win' },
     black: { username: black, rating: 1500, result: 'checkmated' },
   });
-  // Oldest first, as Chess.com sends them: one game as White, then ten as Black, too short to learn from.
+  // Oldest first, as Chess.com sends them: one game as White with mistakes, then ten as Black, too short to learn from.
   const games = [
-    game(1, 'Ann', 'Bob', '1. e4 e5 2. Nf3 d6 3. Bc4 Bg4 4. Nc3 g6 5. Nxe5 Bxd1 6. Bxf7+ Ke7 7. Nd5#'),
+    game(1, 'Ann', 'Bob', '1. e4 e5 2. Nf3 Nc6 3. Bc4 Nd4 4. Nxe5 Qg5 5. Nxf7 Qxg2 6. Rf1 Qxe4+ 7. Be2'),
     ...Array.from({ length: 10 }, (_, i) => game(20 + i, 'Bob', 'Ann', '1. e4 e5 2. Bc4 Nc6 3. Qh5 Nf6 4. Qxf7#')),
   ];
   await context.route('https://api.chess.com/**', (route) =>
@@ -651,12 +652,17 @@ test('patterns can look at the last games played as one colour', async ({ page, 
   await expect(page.getByText('Those games were too short')).toBeVisible(); // the last ten are all as Black
   await choose(page, 'Your colour', 'White');
   await find.click();
-  await expect(page.getByText(/^1 game, /)).toBeVisible({ timeout: 40000 }); // looks past them
-  const opening = page.locator('details.opening').first(); // unfolded, and folds away
-  await expect(opening.getByText(/To improve|No weak moves/).first()).toBeVisible();
-  await opening.locator('summary').click();
+  const tile = page.locator('.patterns .tiles .card').first();
+  await expect(tile).toHaveText(/^Games1$/, { timeout: 40000 }); // looks past them
+  const kinds = page.locator('.kinds details');
+  await expect(kinds.first().getByRole('button').first()).toBeVisible(); // the costliest kind shows its moves
+  await expect(page.locator('.kinds .mini')).toHaveCount(await kinds.count());
+  await kinds.first().locator('summary').click();
+  await expect(kinds.first().getByRole('button').first()).toBeHidden();
+  const opening = page.locator('details.opening').first(); // folded, and unfolds
   await expect(opening.getByText(/To improve|No weak moves/).first()).toBeHidden();
-  await expect(page.locator('table.stats').first()).toHaveCSS('display', 'table'); // no other style shares its name
+  await opening.locator('summary').click();
+  await expect(opening.getByText(/To improve|No weak moves/).first()).toBeVisible();
   await choose(page, 'Your colour', 'Black');
   await find.click();
   await expect(page.getByText('Those games were too short')).toBeVisible();
