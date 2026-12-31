@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { dateText, dayName, dayOf, daysOf, monthDays, monthsOf, within } from './periods.js';
+import { dateText, dayName, dayOf, daysOf, monthDays, monthsOf, periodOf, within } from './periods.js';
 
 const now = new Date(2026, 11, 31, 12); // a Thursday
 
@@ -11,6 +11,18 @@ test('each period has its first and last day', () => {
   assert.deepEqual(daysOf('month', null, now), ['2026-12-01', '2026-12-31']);
   assert.deepEqual(daysOf('year', null, now), ['2026-01-01', '2026-12-31']);
   assert.deepEqual(daysOf('dates', { from: '2026-12-01', to: '2026-12-31' }, now), ['2026-12-01', '2026-12-31']);
+});
+
+test('days that match a period get its name', () => {
+  const name = (from, to, at = now) => periodOf({ from, to }, at);
+  assert.equal(name('2026-12-31', '2026-12-31'), 'today');
+  assert.equal(name('2026-12-30', '2026-12-30'), 'yesterday');
+  assert.equal(name('2026-12-28', '2026-12-31'), 'week');
+  assert.equal(name('2026-01-01', '2026-12-31'), 'year');
+  assert.equal(name('2026-12-01', '2026-12-31', new Date(2026, 11, 15)), 'month'); // the rest is still to come
+  assert.equal(name('2026-12-14', '2026-12-14', new Date(2026, 11, 14)), 'today'); // a Monday, so also the week
+  assert.equal(name('2026-12-02', '2026-12-31'), undefined);
+  assert.equal(name('2027-01-05', '2027-01-06'), undefined);
 });
 
 test('yesterday and the week cross a new year, and a week starts on Monday', () => {

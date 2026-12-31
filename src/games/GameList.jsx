@@ -6,7 +6,7 @@ import GameRow from './GameRow.jsx';
 import Ghosts from './Ghosts.jsx';
 import Glance from './Glance.jsx';
 import NoGames from './NoGames.jsx';
-import { dayName, daysOf, endDay, monthDays, monthsOf, PERIODS, within } from '../lib/periods.js';
+import { dayName, daysOf, endDay, monthDays, monthsOf, periodOf, PERIODS, within } from '../lib/periods.js';
 import Preview from './Preview.jsx';
 import Select from '../components/Select.jsx';
 import { SITES } from '../lib/sites.js';
@@ -98,8 +98,9 @@ export default function GameList({ hidden, player, view, syncing, setSyncing, on
   function show(period, dates) {
     setError('');
     setSynced('');
-    setPeriod(period);
-    setDates(dates);
+    const named = dates && periodOf(dates); // 'This week' says more than its dates
+    setPeriod(named ?? period);
+    setDates(named ? undefined : dates);
   }
 
   // Checks the site for newly finished games.

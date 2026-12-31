@@ -1129,6 +1129,36 @@ test('the period already chosen can be chosen again after a first day', async ({
   await expect(period).toContainText('Today so far');
 });
 
+test('days chosen by hand get the name of the period they match', async ({ page }) => {
+  await page.clock.setFixedTime(new Date(2026, 11, 17, 12)); // a Thursday
+  await remember(page, { username: 'Ann' });
+  await page.goto('/');
+  const period = page.getByRole('button', { name: /^Period/ });
+  const day = (n) =>
+    page
+      .locator('.react-datepicker__day:not(.react-datepicker__day--outside-month)')
+      .getByText(String(n), { exact: true })
+      .click();
+  for (const [from, to, name] of [
+    [16, 16, 'Yesterday'],
+    [14, 17, 'This week'],
+    [1, 31, 'This month'],
+    [2, 17, '2 Dec 2026 – 17 Dec 2026'],
+    [17, 17, 'Today so far'],
+    [17, 17, 'Today so far'], // already chosen
+  ]) {
+    await period.click();
+    await day(from);
+    await day(to);
+    await expect(period).toHaveText(name);
+  }
+  await period.click(); // and that name is the one marked beside the calendar
+  await expect(page.locator('.react-datepicker').getByRole('button', { name: 'Today so far' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+});
+
 test('the list is where you left it after a review and a visit to another page', async ({ page, context }) => {
   const many = Array.from({ length: 20 }, (_, i) => ({
     ...GAME,

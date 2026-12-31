@@ -30,7 +30,7 @@ export default function DateRange({ period, dates, min, onChange }) {
 
   function pick([first, last]) {
     half.current = last ? null : first;
-    redraw(first);
+    redraw(half.current); // the days may be the period already chosen
     if (last) onChange('dates', { from: dayOf(first), to: dayOf(last) });
   }
   return (

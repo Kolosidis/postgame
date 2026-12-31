@@ -28,6 +28,15 @@ export function daysOf(period, dates, now = new Date()) {
   return [today, today];
 }
 
+// Days still to come hold no games, so a period ends today at the latest.
+export const upToToday = (day, now = new Date()) => [day, dayOf(now)].sort()[0];
+
+// The period with a name that covers exactly these days, if there is one. Days still to come don't count.
+export function periodOf({ from, to }, now = new Date()) {
+  const days = [from, upToToday(to, now)].join();
+  return Object.keys(PERIODS).find((p) => daysOf(p, null, now).join() === days);
+}
+
 export const within = (game, [from, to]) => {
   const day = endDay(game);
   return day >= from && day <= to;

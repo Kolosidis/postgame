@@ -1,5 +1,5 @@
 import { ChessKnight } from 'lucide-react';
-import { dayOf, daysOf, monthDays, monthName, noon, PERIODS } from '../lib/periods.js';
+import { daysOf, monthDays, monthName, noon, PERIODS, upToToday } from '../lib/periods.js';
 import { capital, plural } from '../lib/words.js';
 
 const WHEN = {
@@ -16,7 +16,7 @@ export default function NoGames({ player, period, dates, only, colour, filtered,
   const newest = monthDays(player.months[0]);
   const month = monthName(noon(newest.from));
   const [from, to] = daysOf(period, dates);
-  const covered = from <= newest.from && to >= [newest.to, dayOf(new Date())].sort()[0]; // the newest month is on screen
+  const covered = from <= newest.from && to >= upToToday(newest.to); // the newest month is on screen
   const result = only === 'Drew' ? 'drawn' : only.toLowerCase();
   const kind = filtered > 0 ? [result, 'games', colour && `as ${capital(colour)}`].filter(Boolean).join(' ') : 'games';
   return (
