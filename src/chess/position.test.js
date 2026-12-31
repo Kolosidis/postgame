@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { makeScore, suggest } from './analysis.js';
-import { castlingFor, EMPTY, place, readFen, standing, START, withField } from './position.js';
+import { castlingFor, EMPTY, place, readFen, standing, START, typedMove, withField } from './position.js';
 
 test('positions are checked, completed and edited', () => {
   assert.equal(readFen(START), START);
@@ -35,4 +35,26 @@ test('the best move comes with a reason', () => {
   assert.equal(standing(score), 'White can force checkmate in 1.');
   assert.equal(standing(makeScore({ cp: 300 }, 'b')), 'Black is clearly better.');
   assert.equal(standing(makeScore({ cp: 10 }, 'w')), 'The position is about equal.');
+});
+
+test('a typed move is understood in small letters too', () => {
+  const typed = (fen, text) => typedMove(fen, text)?.san;
+  for (const text of ['Nf3', 'nf3', ' NF3 ', 'g1f3', 'G1F3']) assert.equal(typed(START, text), 'Nf3');
+  assert.equal(typed(START, 'nf4'), undefined);
+  assert.equal(typed(START, ''), undefined);
+  assert.equal(typed(START, '--'), undefined);
+  const castle = 'r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1';
+  for (const text of ['O-O', 'o-o', '0-0']) assert.equal(typed(castle, text), 'O-O');
+  assert.equal(typed(castle, '0-0-0'), 'O-O-O');
+  const promote = '7k/P7/8/8/8/8/8/K7 w - - 0 1';
+  for (const text of ['a8=q', 'a8q', 'A7A8Q']) assert.equal(typed(promote, text), 'a8=Q+');
+  for (const text of ['a8', 'a7a8']) assert.equal(typed(promote, text), undefined); // which piece?
+  const knights = '4k3/8/8/3p4/8/2N1N3/8/4K3 w - - 0 1'; // both can take on d5
+  for (const text of ['nxd5', 'Nd5']) assert.equal(typed(knights, text), undefined);
+  for (const text of ['ncxd5', 'ncd5', 'C3D5']) assert.equal(typed(knights, text), 'Ncxd5');
+  const both = '4k3/8/8/8/8/2p5/1P1B4/4K3 w - - 0 1'; // a pawn and a bishop can take on c3
+  assert.equal(typed(both, 'bxc3'), 'bxc3');
+  assert.equal(typed(both, 'Bxc3'), 'Bxc3');
+  assert.equal(typed(both, 'bc3'), undefined);
+  assert.equal(typed('4k3/8/8/8/8/2p5/3B4/4K3 w - - 0 1', 'bxc3'), 'Bxc3'); // only the bishop can
 });

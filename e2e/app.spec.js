@@ -646,7 +646,7 @@ test('the lessons on beginner mistakes can be finished', async ({ page }) => {
   await page.getByLabel('Type a move').fill('g6');
   await page.getByRole('button', { name: 'Try', exact: true }).click();
   await page.getByRole('button', { name: 'Next puzzle' }).click();
-  await page.getByLabel('Type a move').fill('Nf6');
+  await page.getByLabel('Type a move').fill('nf6'); // small letters work too
   await page.getByRole('button', { name: 'Try', exact: true }).click();
   await page.getByRole('button', { name: 'Finish' }).click();
   await expect(page.getByRole('heading', { name: 'Lesson finished' })).toBeVisible();

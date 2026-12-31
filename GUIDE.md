@@ -337,7 +337,7 @@ After the first visit and first review, the app also opens without internet. You
 | `Home` | Start of the game and summary |
 | `End` | Last move |
 
-When practising or exploring you can type moves, for example `Nf3`, `exd5`, `O-O` or `e8=Q`.
+When practising or exploring you can type moves, for example `Nf3`, `exd5`, `O-O` or `e8=Q`. Small letters work too, such as `nf3`.
 
 ## Privacy and saved data
 

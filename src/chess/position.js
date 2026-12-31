@@ -76,3 +76,26 @@ export function ending(chess) {
     ? 'A draw: neither side has enough pieces left to give checkmate.'
     : 'The game is a draw.';
 }
+
+// A move as people type it: "nf3", "NXD5", "G1F3" and "0-0" count too. Null if no legal move fits, or more than one.
+// What is written exactly goes first, so "bxc3" is the pawn's move if there is one.
+export function typedMove(fen, text) {
+  const chess = new Chess(fen);
+  try {
+    const move = chess.move(text.trim());
+    // chess.js takes "--" as a pass, and makes a knight when the new piece is left out.
+    const unclear = move.san === '--' || (move.promotion && !/[qrbn]\W*$/i.test(text));
+    return unclear ? null : move;
+  } catch {
+    const typed = plain(text);
+    const fits = chess.moves({ verbose: true }).filter((m) => [m.san, m.lan].some((name) => plain(name) === typed));
+    return fits.length === 1 ? fits[0] : null;
+  }
+}
+
+// Without capitals, signs and the "x" of a capture, which people leave out.
+const plain = (move) =>
+  move
+    .toLowerCase()
+    .replaceAll('0', 'o')
+    .replace(/[^a-w1-8]/g, '');
