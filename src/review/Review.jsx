@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ChevronFirst, ChevronLast, ChevronLeft, ChevronRight } from 'lucide-react';
 import { explain, isBad, legalMove, parseClocks, reviewGame } from '../chess/analysis.js';
 import Back from '../components/Back.jsx';
 import Board, { EvalBar } from '../components/Board.jsx';
@@ -8,10 +7,12 @@ import Explore from './Explore.jsx';
 import { useMoveKeys } from '../lib/keys.js';
 import { lessonFor } from '../content/lessons.js';
 import { attackIn, takeaways } from '../chess/patterns.js';
+import MoveControls from '../components/MoveControls.jsx';
 import { COLORS } from '../components/ratings.jsx';
-import Retry from './Retry.jsx';
+import Retry from '../components/Retry.jsx';
+import Share from '../components/Share.jsx';
 import { useAnalysis, useRetry, useTrail } from './reviewHooks.js';
-import { Graph, LearnTab, More, MoveList, MoveNotes, Player, Ready, Share } from './ReviewParts.jsx';
+import { Graph, LearnTab, More, MoveList, MoveNotes, Player, playerName, Ready } from './ReviewParts.jsx';
 import { toBotRating } from '../chess/opponent.js';
 import { START } from '../chess/position.js';
 import { playRoute } from '../lib/route.js';
@@ -21,6 +22,7 @@ import { playMove } from '../lib/sound.js';
 import { playedHere, saveGame } from '../lib/store.js';
 import { useTitle } from '../lib/title.js';
 import { recordGame, saveMistakes } from '../lib/train.js';
+import { capital } from '../lib/words.js';
 
 const nextKey = (items, ply) => {
   const i = items.findIndex((x, n) => n >= ply && (isBad(x.cls) || x.cls === 'brilliant' || x.cls === 'great'));
@@ -40,8 +42,7 @@ export default function Review({ chess, pgn, side, url, source, share, start = 0
   const { simple, deep: startDeep } = useSettings(); // simple: beginner mode
   const moves = useMemo(() => chess.history({ verbose: true }), [chess]);
   const headers = useMemo(() => chess.getHeaders(), [chess]);
-  const named = (key) => (headers[key] && headers[key] !== '?' ? headers[key] : key);
-  const title = `${named('White')} against ${named('Black')}`;
+  const title = `${playerName(headers, 'White')} against ${playerName(headers, 'Black')}`;
   useTitle(title);
   const [ply, setPly] = useState(() => Math.min(start, moves.length)); // number of moves played on the board
   const [preview, setPreview] = useState(null); // a step of an engine line
@@ -208,21 +209,9 @@ export default function Review({ chess, pgn, side, url, source, share, start = 0
             <button onClick={() => setPreview(null)}>{trail ? 'Back to your line' : 'Back to the game'}</button>
           </p>
         )}
-        <nav className="controls" aria-label="Move navigation">
-          <button onClick={() => step(0)} aria-label="First position">
-            <ChevronFirst />
-          </button>
-          <button onClick={() => step(ply - 1)} aria-label="Previous move">
-            <ChevronLeft />
-          </button>
-          <button onClick={() => step(ply + 1)} aria-label="Next move">
-            <ChevronRight />
-          </button>
-          <button onClick={() => step(moves.length)} aria-label="Last position">
-            <ChevronLast />
-          </button>
+        <MoveControls at={ply} count={moves.length} go={step}>
           <button onClick={() => setFlipped(!flipped)}>Flip</button>
-        </nav>
+        </MoveControls>
       </section>
 
       <section className={reading ? 'panel level' : 'panel'}>
@@ -319,7 +308,7 @@ export default function Review({ chess, pgn, side, url, source, share, start = 0
               )}
               {!item && practice.length > 0 && (
                 <button onClick={() => practise(practice[0])}>
-                  Practise {side === 'white' ? 'White' : 'Black'}’s mistakes ({practice.length})
+                  Practise {capital(side)}’s mistakes ({practice.length})
                 </button>
               )}
               {item && key !== null && (

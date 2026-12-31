@@ -1,17 +1,16 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { legalMove } from '../chess/analysis.js';
+import { legalMove, SIDE } from '../chess/analysis.js';
 import Board from '../components/Board.jsx';
-import { MoveInput } from '../review/Retry.jsx';
-import { useSettings } from '../lib/settings.js';
+import MoveInput from '../components/MoveInput.jsx';
+import { useSay } from '../lib/say.js';
 import { playMove } from '../lib/sound.js';
 import Text from '../components/Text.jsx';
 import { solution } from '../lib/train.js';
-import { moveInWords } from '../lib/words.js';
 
 // One puzzle: the player finds every move, the app plays the replies. `onAnswer` hears once whether the
 // player got it right without a wrong move. `children` appear when it is solved.
 export default function Puzzle({ puzzle, title, onAnswer, children }) {
-  const { simple } = useSettings();
+  const { say } = useSay();
   const { start, moves, last } = useMemo(() => solution(puzzle), [puzzle]);
   const [at, setAt] = useState(0); // moves played, replies included
   const [other, setOther] = useState(null); // a checkmate other than the expected one
@@ -19,7 +18,7 @@ export default function Puzzle({ puzzle, title, onAnswer, children }) {
   const [flash, setFlash] = useState(null);
   const step = other ? undefined : moves[at];
   const turn = at % 2 === 0 && !!step;
-  const white = start.split(' ')[1] === 'w';
+  const color = start.split(' ')[1];
   const answered = useRef(false);
   const answer = (right) => {
     if (!answered.current) {
@@ -59,7 +58,7 @@ export default function Puzzle({ puzzle, title, onAnswer, children }) {
         <Board
           id="puzzle"
           fen={shown?.after ?? start}
-          orientation={white ? 'white' : 'black'}
+          orientation={color === 'w' ? 'white' : 'black'}
           playable={turn ? step.before : null}
           onMove={onMove}
           last={shown}
@@ -70,7 +69,7 @@ export default function Puzzle({ puzzle, title, onAnswer, children }) {
       <section className="panel">
         <div className="card coach" aria-live="polite">
           <h2>
-            {step ? (puzzle.ask ? 'Your turn' : `Find the best move for ${white ? 'White' : 'Black'}`) : 'Solved'}{' '}
+            {step ? (puzzle.ask ? 'Your turn' : `Find the best move for ${SIDE[color]}`) : 'Solved'}{' '}
             <small>{title}</small>
           </h2>
           {!step ? (
@@ -78,9 +77,7 @@ export default function Puzzle({ puzzle, title, onAnswer, children }) {
           ) : misses ? (
             <p>
               {puzzle.ask ? 'Not that one.' : 'There is something better.'}{' '}
-              {misses === 1
-                ? `Hint: move the piece on ${step.from}.`
-                : `Play ${simple ? moveInWords(step.san) : step.san}, shown by the arrow.`}
+              {misses === 1 ? `Hint: move the piece on ${step.from}.` : `Play ${say(step.san)}, shown by the arrow.`}
             </p>
           ) : (
             <p>{at ? 'Right. Now finish it.' : (puzzle.ask ?? 'Drag a piece, or tap it and then its square.')}</p>

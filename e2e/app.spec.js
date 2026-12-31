@@ -1128,3 +1128,78 @@ test('the period already chosen can be chosen again after a first day', async ({
   await page.getByRole('button', { name: 'Today so far', exact: true }).last().click();
   await expect(period).toContainText('Today so far');
 });
+
+test('the list is where you left it after a review and a visit to another page', async ({ page, context }) => {
+  const many = Array.from({ length: 20 }, (_, i) => ({
+    ...GAME,
+    url: `${URL}${i}`,
+    end_time: GAME.end_time - i,
+    black: { ...GAME.black, username: `Foe${i}` },
+  }));
+  await context.route('https://api.chess.com/**', (route) =>
+    route.fulfill({
+      json: route.request().url().endsWith('/archives') ? { archives: [`x/${month()}`] } : { games: many },
+    }),
+  );
+  await page.setViewportSize({ width: 390, height: 700 }); // a phone, where the whole page scrolls
+  await remember(page, { username: 'Ann' });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'vs Foe15' }).scrollIntoViewIfNeeded();
+  const place = await page.evaluate(() => window.scrollY);
+  expect(place).toBeGreaterThan(300);
+  await page.getByRole('button', { name: 'vs Foe15' }).click();
+  await reviewed(page);
+  await page.getByRole('link', { name: 'Train', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Train', exact: true })).toBeVisible();
+  await page.evaluate(() => window.scrollTo(0, 60));
+  await page.goBack();
+  await reviewed(page);
+  await page.getByRole('link', { name: 'Games', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'vs Foe15' })).toBeVisible();
+  await expect.poll(() => page.evaluate((y) => Math.abs(window.scrollY - y), place)).toBeLessThan(5);
+});
+
+test('taking back a move clears the message of a bot that could not answer', async ({ page, context }) => {
+  await context.route('**/engine/**', (route) => route.abort());
+  await page.goto('/#/play');
+  await page.getByRole('button', { name: 'Start the game' }).click();
+  await square(page, 'e2').click();
+  await square(page, 'e4').click();
+  const again = page.getByRole('button', { name: 'Try again' });
+  await expect(again).toBeVisible();
+  await page.getByRole('button', { name: 'Take back' }).click();
+  await expect(square(page, 'e2').locator('[data-piece]')).toBeVisible();
+  await expect(again).toHaveCount(0);
+});
+
+test('a safe pawn move is written in small letters', async ({ page }) => {
+  const drill = JSON.parse(readFileSync('src/content/safe.json'));
+  const at = drill.findIndex(([fen, uci, , safe]) => safe && /^[a-h]\d$/.test(new Chess(fen).move(uci).san));
+  const { san } = new Chess(drill[at][0]).move(drill[at][1]);
+  await page.goto('/#/train/safe');
+  await expect(page.getByRole('button', { name: 'It is safe' })).toBeVisible();
+  await page.evaluate(
+    (saved) =>
+      new Promise((resolve) => {
+        indexedDB.open('postgame').onsuccess = ({ target: { result: db } }) => {
+          const tx = db.transaction('kept', 'readwrite');
+          tx.objectStore('kept').put(saved, 'puzzles');
+          tx.oncomplete = resolve;
+        };
+      }),
+    JSON.stringify({ _safe: at }),
+  );
+  await page.reload();
+  await page.getByRole('button', { name: 'It is safe' }).click();
+  await expect(page.locator('.coach')).toContainText(`${san} is a good move here.`);
+});
+
+test('the choice of a new piece fits a narrow phone', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto('/#/analysis/7k/P7/8/8/8/8/8/K7_w_-_-_0_1');
+  await square(page, 'a7').click();
+  await square(page, 'a8').click();
+  const pieces = page.getByRole('dialog').locator('.brushes');
+  await expect(pieces).toBeVisible();
+  expect(await pieces.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0);
+});

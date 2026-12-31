@@ -2,9 +2,9 @@
 import { Chess, SQUARES } from 'chess.js';
 import { isBook } from '../content/book.js';
 
-const VALUE = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
+export const VALUE = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
 export const NAME = { p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen', k: 'king' };
-const SIDE = { w: 'White', b: 'Black' };
+export const SIDE = { w: 'White', b: 'Black' };
 const other = (c) => (c === 'w' ? 'b' : 'w');
 
 export const CLASSES = {
@@ -75,7 +75,8 @@ export function legalMove(fen, uci) {
     return null;
   }
 }
-const uciOf = (m) => m.from + m.to + (m.promotion ?? '');
+// The number of a move in its game.
+export const moveNumber = (move) => +move.before.split(' ')[5];
 
 function play(fen, uci) {
   const chess = new Chess(fen);
@@ -83,7 +84,7 @@ function play(fen, uci) {
 }
 
 // Turns a list of UCI moves into numbered SAN steps with the position after each.
-export function lineSteps(fen, pv, max = 8) {
+function lineSteps(fen, pv, max = 8) {
   const chess = new Chess(fen);
   return pv.slice(0, max).map((uci, i) => {
     const n = chess.moveNumber();
@@ -354,7 +355,7 @@ export function reviewGame(moves, evals) {
     const pov = (win) => (move.color === 'w' ? win : 100 - win);
     const { lines, score } = evals[i];
     const best = lines[0].pv[0];
-    const isBest = best === uciOf(move);
+    const isBest = best === move.lan;
     const winBefore = pov(score.win);
     const winAfter = pov(evals[i + 1].score.win);
     const loss = isBest ? 0 : moveLoss(move.color, score, evals[i + 1].score);
@@ -431,7 +432,7 @@ function scope(fen, square) {
 // Is that reply impossible, or simply losing a piece, in this position?
 function isStopped(fen, reply) {
   try {
-    const m = new Chess(fen).move(toMove(uciOf(reply)));
+    const m = new Chess(fen).move(toMove(reply.lan));
     return exchange(new Chess(m.after), m.to, other(m.color)) - (m.captured ? VALUE[m.captured] : 0) >= 1;
   } catch {
     return true;
@@ -488,7 +489,7 @@ function merits(fen, pv, score, prev, avoided) {
       out.push(`It threatens ${next.move.san}, winning the ${on(next.move.captured, next.move.to)}.`);
   }
 
-  const moveNo = +fen.split(' ')[5];
+  const moveNo = moveNumber(move);
   const home = color === 'w' ? '1' : '8';
   const pawnsOn = (file, side) =>
     chess
@@ -708,7 +709,7 @@ function problems(move, before, after) {
   }
 
   const taken = move.captured ? VALUE[move.captured] : 0;
-  const swing = materialSwing(move.before, [uciOf(move), ...replyPv]);
+  const swing = materialSwing(move.before, [move.lan, ...replyPv]);
   const bestSwing = materialSwing(move.before, before.lines[0].pv);
   if (reply.captured && captureGain(reply) - taken >= 1 && swing < 0) {
     const target = on(reply.captured, reply.to);
@@ -735,7 +736,7 @@ function problems(move, before, after) {
     const board = new Chess(move.after);
     const king = pieces(board, color).find((p) => p.type === 'k').square;
     const home = color === 'w' ? '1' : '8';
-    const moveNo = +move.before.split(' ')[5];
+    const moveNo = moveNumber(move);
     const atHome = pieces(board, color).filter((p) => 'nb'.includes(p.type) && p.square[1] === home).length;
     if (
       move.piece === 'p' &&
@@ -825,9 +826,7 @@ export function explain(moves, evals, items, i) {
   const { pv } = before.lines[0];
   const bad = isBad(item.cls);
   const wrong = bad ? problems(move, before, after) : null;
-  const played = wrong
-    ? wrong.out
-    : merits(move.before, [uciOf(move), ...(after.lines[0]?.pv ?? [])], after.score, prev);
+  const played = wrong ? wrong.out : merits(move.before, [move.lan, ...(after.lines[0]?.pv ?? [])], after.score, prev);
   if (!bad && !played.length) {
     played.push(
       item.cls === 'book'

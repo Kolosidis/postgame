@@ -181,6 +181,15 @@ input[type='checkbox'] {
   }
 }
 
+// The name in a row of a list, and what is below it. Long ones are cut.
+.foe {
+  display: grid;
+  min-width: 0;
+  > * {
+    @include one-line;
+  }
+}
+
 // Lists of lessons: each entry is a link with a name, a line about it and a note on the right.
 .lessons {
   @include list;

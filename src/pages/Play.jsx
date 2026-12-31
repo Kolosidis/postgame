@@ -1,21 +1,21 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Chess } from 'chess.js';
-import { explain, legalMove, reviewGame, toMove } from '../chess/analysis.js';
+import { explain, legalMove, moveNumber, reviewGame, SIDE, toMove } from '../chess/analysis.js';
 import Board from '../components/Board.jsx';
 import { botMove, evaluatePosition } from '../chess/engine.js';
 import { BOTS, botOf, ratingOf, toBotRating } from '../chess/opponent.js';
-import { MoveInput } from '../review/Retry.jsx';
+import MoveInput from '../components/MoveInput.jsx';
 import { readFen } from '../chess/position.js';
 import { pgnRoute, playRoute } from '../lib/route.js';
 import { usePieces } from '../components/pieces.jsx';
 import Select from '../components/Select.jsx';
-import { useSettings } from '../lib/settings.js';
+import { useSay } from '../lib/say.js';
 import { playMove } from '../lib/sound.js';
 import { storage } from '../lib/storage.js';
 import { save } from '../lib/store.js';
 import Text from '../components/Text.jsx';
 import { useTitle } from '../lib/title.js';
-import { moveInWords } from '../lib/words.js';
+import { capital } from '../lib/words.js';
 
 function replay(moves, start) {
   const chess = new Chess(start);
@@ -118,7 +118,7 @@ function Choose({ from, onStart }) {
       <h1>Play bots</h1>
       <p className="lead">
         {fen
-          ? `The game starts from this position, with ${fen.split(' ')[1] === 'w' ? 'White' : 'Black'} to move.`
+          ? `The game starts from this position, with ${SIDE[fen.split(' ')[1]]} to move.`
           : 'Play a full game with no clock, then review it to see what to do better.'}
       </p>
       {problem && (
@@ -176,7 +176,7 @@ function BotPiece({ type }) {
 }
 
 function Game({ game, onChange }) {
-  const { simple } = useSettings();
+  const { say } = useSay();
   const { level, side, moves } = game;
   const [error, setError] = useState('');
   const [tries, setTries] = useState(0);
@@ -194,9 +194,9 @@ function Game({ game, onChange }) {
   };
 
   useEffect(() => {
+    setError(''); // also when the player takes back the move the bot could not answer
     if (over || mine) return;
     const ctl = new AbortController();
-    setError('');
     (async () => {
       const wrong =
         game.coach && history.length && game.kept !== moves.length ? await check(history.at(-1), ctl.signal) : null;
@@ -282,7 +282,7 @@ function Game({ game, onChange }) {
         <div className="card coach" aria-live="polite">
           <h2>
             {warning
-              ? `Careful with ${simple ? moveInWords(last.san) : last.san}`
+              ? `Careful with ${say(last.san)}`
               : over
                 ? over.title
                 : mine
@@ -292,12 +292,10 @@ function Game({ game, onChange }) {
           {warning && <Text>{warning}</Text>}
           {last && !over && mine && (
             <p>
-              The bot played {simple ? moveInWords(last.san) : last.san}.{chess.isCheck() && ' You are in check.'}
+              The bot played {say(last.san)}.{chess.isCheck() && ' You are in check.'}
             </p>
           )}
-          {!last && mine && (
-            <p>You play {side === 'white' ? 'White' : 'Black'}. Drag a piece, or tap it and then its square.</p>
-          )}
+          {!last && mine && <p>You play {capital(side)}. Drag a piece, or tap it and then its square.</p>}
           {mine && <MoveInput fen={chess.fen()} label="Type a move" onMove={onMove} />}
           <div className="actions">
             {warning && (
@@ -347,11 +345,7 @@ function Game({ game, onChange }) {
               Moves so far:{' '}
               {history
                 .map((m, i) =>
-                  m.color === 'w'
-                    ? `${m.before.split(' ')[5]}. ${m.san}`
-                    : i
-                      ? m.san
-                      : `${m.before.split(' ')[5]}… ${m.san}`,
+                  m.color === 'w' ? `${moveNumber(m)}. ${m.san}` : i ? m.san : `${moveNumber(m)}… ${m.san}`,
                 )
                 .join(' ')}
             </p>

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Chess } from 'chess.js';
 import { Chessboard } from 'react-chessboard';
-import { NAME } from '../chess/analysis.js';
+import { NAME, SIDE } from '../chess/analysis.js';
 import { usePieces } from './pieces.jsx';
 import { Badge, COLORS } from './ratings.jsx';
 import { useSettings } from '../lib/settings.js';
@@ -54,7 +54,7 @@ export default function Board({
         const code = el.querySelector('[data-piece]')?.dataset.piece ?? el.dataset.piece;
         const square = el.closest('[data-square]')?.dataset.square;
         if (!code || !square) return;
-        const name = `${code[0] === 'w' ? 'White' : 'Black'} ${NAME[code[1].toLowerCase()]} on ${square}`;
+        const name = `${SIDE[code[0]]} ${NAME[code[1].toLowerCase()]} on ${square}`;
         if (el.ariaLabel !== name) el.ariaLabel = name;
         if (el.tabIndex !== -1) el.tabIndex = -1;
       });

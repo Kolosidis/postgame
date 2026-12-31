@@ -5,16 +5,12 @@ import { toMove } from '../chess/analysis.js';
 import { BASICS } from '../content/basics.js';
 import { DEFAULTS, settings } from './settings.js';
 import { storage } from './storage.js';
-import { save } from './store.js';
+import { readObject, save } from './store.js';
 
 const isObject = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
 const read = (key) => {
-  try {
-    const x = JSON.parse(storage.getItem(key));
-    return isObject(x) ? x : {};
-  } catch {
-    return {};
-  }
+  const x = readObject(key);
+  return isObject(x) ? x : {};
 };
 const texts = (...all) => all.every((t) => typeof t === 'string');
 const isRoute = (r) => texts(r) && r.startsWith('#/');

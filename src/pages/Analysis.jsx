@@ -1,20 +1,21 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Chess } from 'chess.js';
-import { CLASSES, isBad, isOver, legalMove, NAME, reviewGame, suggest } from '../chess/analysis.js';
+import { CLASSES, isBad, isOver, legalMove, NAME, reviewGame, SIDE, suggest } from '../chess/analysis.js';
 import Board, { EvalBar } from '../components/Board.jsx';
 import Select from '../components/Select.jsx';
 import { evaluatePosition } from '../chess/engine.js';
 import { castlingFor, EMPTY, ending, place, readFen, standing, START, withField } from '../chess/position.js';
 import { Badge, COLORS } from '../components/ratings.jsx';
-import { MoveInput } from '../review/Retry.jsx';
-import { Line, Share } from '../review/ReviewParts.jsx';
+import MoveInput from '../components/MoveInput.jsx';
+import Line from '../components/Line.jsx';
+import Share from '../components/Share.jsx';
 import { usePieces } from '../components/pieces.jsx';
 import { playRoute, positionRoute } from '../lib/route.js';
+import { useSay } from '../lib/say.js';
 import { useSettings } from '../lib/settings.js';
 import { playMove } from '../lib/sound.js';
 import { useTitle } from '../lib/title.js';
 import Text from '../components/Text.jsx';
-import { capital, moveInWords } from '../lib/words.js';
 
 // Kept while the page is open, so a look at another page does not lose the position.
 let kept = { start: START, trail: [] };
@@ -23,7 +24,8 @@ const fenOf = ({ start, trail }) => trail.at(-1)?.after ?? start;
 // Any position: what is the best move, why, and who is better? `text` is a position from a link.
 export default function Analysis({ text }) {
   useTitle('Analysis');
-  const { simple, deep } = useSettings();
+  const { deep } = useSettings();
+  const { simple, say, Say } = useSay();
   const [opened] = useState(() => {
     if (!text) return {};
     try {
@@ -45,8 +47,6 @@ export default function Analysis({ text }) {
   const { start, trail } = game;
   const here = fenOf(game);
   const last = trail.at(-1);
-  const say = (san) => (simple ? moveInWords(san) : san);
-  const Say = (san) => (simple ? capital(moveInWords(san)) : san);
 
   const change = (next) => {
     kept = next;
@@ -225,13 +225,7 @@ export default function Analysis({ text }) {
           </div>
         )}
         <div className="card">
-          {best && (
-            <MoveInput
-              fen={here}
-              label={`Type a move for ${here.split(' ')[1] === 'w' ? 'White' : 'Black'}`}
-              onMove={onMove}
-            />
-          )}
+          {best && <MoveInput fen={here} label={`Type a move for ${SIDE[here.split(' ')[1]]}`} onMove={onMove} />}
           <Paste key={here} fen={here} onDone={(fen) => change({ start: fen, trail: [] })} />
         </div>
         <div className="actions">
@@ -332,7 +326,7 @@ function Setup({ fen, onChange, orientation, flip, onDone, onCancel }) {
                 <button
                   key={c + t}
                   aria-pressed={brush === c + t}
-                  aria-label={`${c === 'w' ? 'White' : 'Black'} ${NAME[t.toLowerCase()]}`}
+                  aria-label={`${SIDE[c]} ${NAME[t.toLowerCase()]}`}
                   onClick={() => setBrush(c + t)}
                 >
                   <Piece />

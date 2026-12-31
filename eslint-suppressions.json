@@ -4,11 +4,6 @@
       "count": 1
     }
   },
-  "src/App.jsx": {
-    "react-hooks/exhaustive-deps": {
-      "count": 1
-    }
-  },
   "src/games/GameList.jsx": {
     "react-hooks/exhaustive-deps": {
       "count": 1
@@ -19,7 +14,7 @@
       "count": 1
     }
   },
-  "src/pages/Openings.jsx": {
+  "src/pages/OpeningLesson.jsx": {
     "react-hooks/exhaustive-deps": {
       "count": 3
     }
@@ -49,7 +44,7 @@
       "count": 1
     }
   },
-  "src/train/Train.jsx": {
+  "src/train/Basic.jsx": {
     "react-hooks/exhaustive-deps": {
       "count": 1
     }

@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Chess } from 'chess.js';
 import { explain, isOver, legalMove, reviewGame } from '../chess/analysis.js';
 import { analyseGame, evaluatePosition } from '../chess/engine.js';
-import { judge } from './Retry.jsx';
+import { isSolved, judge } from '../chess/judge.js';
 import { loadReview, saveReview } from '../lib/store.js';
 
 // The engine's results for every position of the game: saved ones at once, else worked out now.
@@ -69,7 +69,7 @@ export function useRetry(moves, evals, items) {
     // Ignore the verdict if the player has moved on in the meantime.
     const settle = (result) => setRetry((r) => (r === pending ? { i, ...result } : r));
     judge(target, evals[i], uci).then(
-      (r) => settle({ ...r, flash: { to: m.to, good: r.status === 'best' || r.status === 'good' } }),
+      (r) => settle({ ...r, flash: { to: m.to, good: isSolved(r) } }),
       (e) => settle({ status: 'error', message: e.message }),
     );
     return true;
@@ -90,9 +90,9 @@ export function useTrail(moves, evals, ply) {
   const here = last?.after ?? base;
   const missing = trail && [here, last?.before].find((fen) => fen && !known(fen));
   useEffect(() => {
+    setError(''); // also when the player goes back to a position that is known
     if (!missing) return;
     const ctl = new AbortController();
-    setError('');
     evaluatePosition(new Chess(missing), ctl.signal)
       .then((r) => !ctl.signal.aborted && setExtra((x) => ({ ...x, [missing]: r })))
       .catch((e) => !ctl.signal.aborted && setError(e.message));

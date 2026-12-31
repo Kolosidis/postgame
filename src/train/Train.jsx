@@ -1,30 +1,22 @@
-import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
-import Back, { LessonHead, Loading } from '../components/Back.jsx';
-import { legalMove } from '../chess/analysis.js';
+import { lazy, Suspense } from 'react';
+import { Loading } from '../components/Back.jsx';
 import { ATTACKS, BASICS, ENDGAMES, HABITS, MOVES } from '../content/basics.js';
-import Board from '../components/Board.jsx';
+import Basic, { COURSE } from './Basic.jsx';
 import { BotsArt, Cards, Mini, RushArt, SquaresArt } from '../components/Cards.jsx';
 import Endgame from './Endgame.jsx';
-import Plan, { Done, PlanNext } from './Plan.jsx';
+import Plan, { Done } from './Plan.jsx';
+import Practice, { DAILY } from './Practice.jsx';
 import Progress from './Progress.jsx';
-import Puzzle from './Puzzle.jsx';
-import { TOPICS } from '../lib/puzzles.js';
-import Retry, { judge } from '../review/Retry.jsx';
 import { saveSettings, useSettings } from '../lib/settings.js';
-import { playMove } from '../lib/sound.js';
-import { answerCard, cardStats, dueCards, finish, finished, openPosition } from '../lib/train.js';
+import { cardStats, dueCards, finished } from '../lib/train.js';
 import { useTitle } from '../lib/title.js';
 import { plural } from '../lib/words.js';
 
 const Puzzles = lazy(() => import('./Puzzles.jsx')); // brings its positions along
 const Timed = lazy(() => import('./Timed.jsx')); // and so does this
 
-const DAILY = 5;
-// The lessons with pictures and puzzles, in the order they lead on to each other.
-const COURSES = [MOVES, BASICS, HABITS, ATTACKS];
-
 export default function Train({ id }) {
-  const basic = COURSES.flat().find((b) => b.id === id);
+  const basic = COURSE.find((b) => b.id === id);
   const endgame = ENDGAMES.find((e) => e.id === id);
   if (id === 'practice') return <Practice />;
   if (id === 'done') return <Done />;
@@ -206,240 +198,6 @@ function Index() {
         <h2>Your progress</h2>
         <Progress />
       </section>
-    </main>
-  );
-}
-
-// ---------- Practice from the player's own games ----------
-
-function Practice() {
-  useTitle('Practice');
-  const [cards, setCards] = useState(() => dueCards().slice(0, DAILY));
-  const [at, setAt] = useState(0);
-  const [right, setRight] = useState(0);
-  const card = cards[at];
-  const next = (solved) => {
-    answerCard(card.id, solved);
-    if (solved) setRight(right + 1);
-  };
-  if (!card) {
-    const more = dueCards().length;
-    const again = `Practise ${Math.min(DAILY, more)} more`;
-    return (
-      <main className="home">
-        <div className="start">
-          <p className="back">
-            <Back />
-          </p>
-          <h1>{cards.length ? 'Done for now' : 'Nothing to practise today'}</h1>
-          <p>
-            {cards.length
-              ? `You solved ${right} of ${cards.length} at the first try. The ones you missed come back tomorrow.`
-              : 'Review a game to add new positions.'}
-          </p>
-          <PlanNext
-            kind="mistakes"
-            more={again}
-            next={
-              more > 0
-                ? {
-                    label: again,
-                    onClick: () => {
-                      setCards(dueCards().slice(0, DAILY));
-                      setAt(0);
-                      setRight(0);
-                    },
-                  }
-                : undefined
-            }
-          >
-            <a className="button" href="#/">
-              Review a game
-            </a>
-          </PlanNext>
-        </div>
-      </main>
-    );
-  }
-  return (
-    <main className="review lesson">
-      <LessonHead>
-        Your own mistakes{' '}
-        <small>
-          {at + 1} of {cards.length}
-        </small>
-      </LessonHead>
-      <Card key={card.id} card={card} onAnswer={next} onNext={() => setAt(at + 1)} isLast={at + 1 === cards.length} />
-    </main>
-  );
-}
-
-function Card({ card, onAnswer, onNext, isLast }) {
-  const [state, setState] = useState({ status: 'ask' });
-  const [hint, setHint] = useState(null); // the square of the piece to move
-  const answered = useRef(false);
-  // Only the first answer counts.
-  const settle = (solved) => {
-    if (!answered.current) {
-      answered.current = true;
-      onAnswer(solved);
-    }
-  };
-  const { move, before, best } = card;
-  function attempt(uci) {
-    const m = legalMove(move.before, uci);
-    if (!m) return false;
-    playMove(m.san);
-    const pending = { status: 'checking', san: m.san, fen: m.after };
-    setState(pending);
-    const show = (r) => setState((s) => (s === pending ? r : s));
-    judge(move, before, uci).then(
-      (r) => {
-        const good = r.status === 'best' || r.status === 'good';
-        settle(good);
-        show({ ...r, flash: { to: uci.slice(2, 4), good } });
-      },
-      (e) => show({ status: 'error', message: e.message }),
-    );
-    return true;
-  }
-  const shown = state.status === 'shown';
-  const over = shown || state.status === 'best' || state.status === 'good';
-  return (
-    <>
-      <section className="boardcol">
-        <Board
-          id="practice"
-          fen={state.fen ?? move.before}
-          orientation={move.color === 'w' ? 'white' : 'black'}
-          playable={state.status === 'ask' ? move.before : null}
-          onMove={attempt}
-          flash={state.flash}
-          mark={state.status === 'ask' ? hint : null}
-          arrows={shown ? [before.lines[0].pv[0]] : []}
-        />
-      </section>
-      <section className="panel">
-        <Retry
-          move={move}
-          retry={state}
-          best={best}
-          onTry={attempt}
-          onReset={() => setState({ status: 'ask' })}
-          onHint={(square) => {
-            settle(false);
-            setHint(square);
-          }}
-          onShow={
-            over
-              ? undefined
-              : () => {
-                  settle(false);
-                  setState({ status: 'shown' });
-                }
-          }
-        />
-        {over && (
-          <PlanNext
-            kind="mistakes"
-            next={{ label: isLast ? 'See the result' : 'Next position', onClick: onNext }}
-            more={isLast ? 'See the result' : 'More of my mistakes'}
-          >
-            <a className="button" href={card.route}>
-              See it in the game
-            </a>
-            {card.idea && (
-              <a className="button" href={`#/train/${card.idea}`}>
-                Learn the idea: {BASICS.find((b) => b.id === card.idea).name.toLowerCase()}
-              </a>
-            )}
-          </PlanNext>
-        )}
-      </section>
-    </>
-  );
-}
-
-// ---------- The basics: a few pictures, then puzzles ----------
-
-function Basic({ lesson }) {
-  useTitle(lesson.name);
-  const [at, setAt] = useState(0);
-  const { steps, puzzles } = lesson;
-  const total = steps.length + puzzles.length;
-  const step = steps[at];
-  const puzzle = puzzles[at - steps.length];
-  const all = COURSES.flat();
-  const following = all[all.indexOf(lesson) + 1];
-  useEffect(() => {
-    if (at === total) finish(lesson.id);
-  }, [at]);
-  const fen = useMemo(() => step && openPosition(step.fen).fen(), [step]);
-  return (
-    <main className="review lesson">
-      <LessonHead>{lesson.name}</LessonHead>
-      {puzzle ? (
-        <Puzzle key={at} puzzle={puzzle} title={`Puzzle ${at - steps.length + 1} of ${puzzles.length}`}>
-          <div className="actions">
-            <button className="primary" onClick={() => setAt(at + 1)}>
-              {at + 1 < total ? 'Next puzzle' : 'Finish'}
-            </button>
-          </div>
-        </Puzzle>
-      ) : (
-        <>
-          <section className="boardcol">
-            <Board id="basic" fen={fen ?? openPosition(steps[0].fen).fen()} arrows={step?.arrows} />
-          </section>
-          <section className="panel">
-            <div className="card coach" aria-live="polite">
-              {step ? (
-                <>
-                  <h2>
-                    The idea{' '}
-                    <small>
-                      {at + 1} of {steps.length}
-                    </small>
-                  </h2>
-                  <p>{step.text}</p>
-                  <div className="actions">
-                    <button className="primary" onClick={() => setAt(at + 1)}>
-                      {at + 1 < steps.length ? 'Next' : 'Try it yourself'}
-                    </button>
-                    {at > 0 && <button onClick={() => setAt(at - 1)}>Back</button>}
-                  </div>
-                </>
-              ) : (
-                <>
-                  <h2>Lesson finished</h2>
-                  <p>
-                    {MOVES.includes(lesson)
-                      ? 'One more thing you know about the game.'
-                      : HABITS.includes(lesson)
-                        ? 'Think of it in your next game.'
-                        : ATTACKS.includes(lesson)
-                          ? 'Look for the chance in your next game, and check that your opponent does not have it.'
-                          : `Now look for ${lesson.name.toLowerCase()} in your own games.`}
-                  </p>
-                  <div className="actions">
-                    {following && (
-                      <a className="button primary" href={`#/train/${following.id}`}>
-                        Next: {following.name}
-                      </a>
-                    )}
-                    {TOPICS[lesson.id] && (
-                      <a className="button" href={`#/train/puzzles-${lesson.id}`}>
-                        More puzzles like these
-                      </a>
-                    )}
-                    <button onClick={() => setAt(0)}>Start again</button>
-                  </div>
-                </>
-              )}
-            </div>
-          </section>
-        </>
-      )}
     </main>
   );
 }

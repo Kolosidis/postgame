@@ -26,7 +26,7 @@ export function moveInWords(san) {
 export const capital = (text) => text[0].toUpperCase() + text.slice(1);
 
 // Each term as [pattern, meaning].
-export const TERMS = [
+const TERMS = [
   ['pins|pinning|pinned|pin', 'A pinned piece cannot move without exposing a bigger piece behind it.'],
   ['skewers|skewering|skewer', 'An attack on a big piece that must move, so the piece behind it can be taken.'],
   [

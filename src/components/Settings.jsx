@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { Settings as Cog } from 'lucide-react';
 import { makeBackup, restoreBackup } from '../lib/backup.js';
+import { dayOf } from '../lib/periods.js';
 import { playMove } from '../lib/sound.js';
 import Select from './Select.jsx';
 import { BOARDS, PIECES, saveSettings, useSettings } from '../lib/settings.js';
@@ -13,7 +14,7 @@ export default function Settings() {
   function download() {
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([makeBackup()], { type: 'application/json' }));
-    a.download = `postgame-backup-${new Date().toLocaleDateString('sv')}.json`;
+    a.download = `postgame-backup-${dayOf(new Date())}.json`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 10000);
     setSaid('Backup saved to your downloads.');

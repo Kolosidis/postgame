@@ -2,13 +2,11 @@
 import { Chess, SQUARES } from 'chess.js';
 import { openingName } from '../lib/chesscom.js';
 import { lessonFor } from '../content/lessons.js';
-import { explain, isBad, parseClocks, reviewGame, THEMES } from './analysis.js';
-
-const WORTH = { n: 3, b: 3, r: 5, q: 9 };
+import { explain, isBad, parseClocks, reviewGame, THEMES, VALUE } from './analysis.js';
 
 // Endgame: both sides are down to about a queen and a minor piece, or less.
 export function phaseOf(fen, ply) {
-  const count = (re) => [...fen.split(' ')[0].matchAll(re)].reduce((t, m) => t + WORTH[m[0].toLowerCase()], 0);
+  const count = (re) => [...fen.split(' ')[0].matchAll(re)].reduce((t, m) => t + VALUE[m[0].toLowerCase()], 0);
   if (count(/[NBRQ]/g) <= 13 && count(/[nbrq]/g) <= 13) return 'endgame';
   return ply < 20 ? 'opening' : 'middlegame';
 }

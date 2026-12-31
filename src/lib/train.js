@@ -3,20 +3,13 @@ import { Chess } from 'chess.js';
 import { explain, toMove } from '../chess/analysis.js';
 import { ENDGAMES } from '../content/basics.js';
 import { storage } from './storage.js';
-import { save } from './store.js';
+import { readObject, save } from './store.js';
 
 const WAIT = [1, 3, 7, 16, 35]; // days until a position comes back, by times solved in a row
 const MAX_CARDS = 300;
 const MAX_GAMES = 500;
 const SERIOUS = ['mistake', 'miss', 'blunder'];
 
-const read = (key) => {
-  try {
-    return JSON.parse(storage.getItem(key)) ?? {};
-  } catch {
-    return {};
-  }
-};
 const write = (key, value) => save(key, JSON.stringify(value));
 // Makes room in an object: the entries worth least go first, and of those the oldest (they are stored
 // in the order they were added).
@@ -33,7 +26,7 @@ const isMine = (user) => !user || user === me(); // games against bots and posit
 
 // Saves up to three costly mistakes of `side` from a finished review. Returns how many were new.
 export function saveMistakes({ id, user, side, moves, evals, items, route }) {
-  const cards = read('cards');
+  const cards = readObject('cards');
   const room =
     3 -
     Object.entries(cards).filter(([k, c]) => k.startsWith(`${id}#`) && c.user === user && c.move.color === side[0])
@@ -74,14 +67,14 @@ const nameOf = (headers, side) => (headers[side === 'white' ? 'White' : 'Black']
 export function recordGame({ id, side, moves, evals, items, accuracy, headers, route, user = nameOf(headers, side) }) {
   saveMistakes({ id, user, side, moves, evals, items, route });
   // Opening a friend's link to a game you both played must not replace your own entry.
-  if (read('log')[id]?.user === me() && user !== me()) return;
+  if (readObject('log')[id]?.user === me() && user !== me()) return;
   const count = (...cls) => items.filter((x, i) => moves[i].color === side[0] && cls.includes(x.cls)).length;
   const won = { '1-0': 'white', '0-1': 'black' }[headers.Result];
   write(
     'log',
     trim(
       {
-        ...read('log'),
+        ...readObject('log'),
         [id]: {
           user,
           side,
@@ -101,7 +94,7 @@ export function recordGame({ id, side, moves, evals, items, accuracy, headers, r
 
 // The current player's reviewed games, oldest first.
 export const gameLog = () =>
-  Object.values(read('log'))
+  Object.values(readObject('log'))
     .filter((g) => isMine(g.user) && g.accuracy != null)
     .sort((a, b) => a.date.localeCompare(b.date));
 
@@ -119,7 +112,7 @@ export function weeks(now = today()) {
 }
 
 export const own = () =>
-  Object.entries(read('cards'))
+  Object.entries(readObject('cards'))
     .map(([id, c]) => ({ id, ...c }))
     .filter((c) => isMine(c.user));
 
@@ -140,7 +133,7 @@ export function cardStats() {
 
 // Solved at the first try: it comes back later each time, then counts as learned. Missed: back tomorrow.
 export function answerCard(id, right) {
-  const cards = read('cards');
+  const cards = readObject('cards');
   const c = cards[id];
   if (!c) return;
   c.streak = right ? c.streak + 1 : 0;
@@ -150,9 +143,9 @@ export function answerCard(id, right) {
   tick('mistakes', right);
 }
 
-export const finished = () => read('trained');
+export const finished = () => readObject('trained');
 export function finish(id) {
-  write('trained', { ...read('trained'), [id]: true });
+  write('trained', { ...readObject('trained'), [id]: true });
   if (ENDGAMES.some((e) => e.id === id)) tick('endgame');
 }
 
@@ -163,7 +156,7 @@ const GOALS = { mistakes: 3, puzzles: 5, safe: 5, endgame: 1 };
 
 // What to do today, about ten minutes. Own mistakes appear only when there are any.
 export function todaysPlan() {
-  const p = read('plan');
+  const p = readObject('plan');
   const done = (kind) => (p.day === today() ? (p[kind] ?? 0) : 0);
   const goals = { ...GOALS, mistakes: Math.min(GOALS.mistakes, done('mistakes') + dueCards().length) };
   const steps = Object.entries(goals)
@@ -192,7 +185,7 @@ function endgameOf(day) {
 
 // Counts one position, puzzle or endgame towards today.
 export function tick(kind, right) {
-  const old = read('plan');
+  const old = readObject('plan');
   const kept = { streak: old.streak ?? 0, ...(old.last !== undefined && { last: old.last }) };
   const p = old.day === today() ? old : { day: today(), ...kept };
   write('plan', {
@@ -201,7 +194,7 @@ export function tick(kind, right) {
     ...(right !== undefined && { [`${kind}Right`]: (p[`${kind}Right`] ?? 0) + right }),
   });
   if (p.last === today() || todaysPlan().next) return;
-  write('plan', { ...read('plan'), streak: today() - p.last <= 2 ? p.streak + 1 : 1, last: today() });
+  write('plan', { ...readObject('plan'), streak: today() - p.last <= 2 ? p.streak + 1 : 1, last: today() });
 }
 
 // A puzzle's starting position and its solution as verbose moves. Puzzles from Lichess (`line`) begin with

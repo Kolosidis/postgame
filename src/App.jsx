@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from 'react';
 import { Chess } from 'chess.js';
 import { BookOpen, ChartLine, ChessKnight, Code, Flag, History, Swords, Target } from 'lucide-react';
 import { Loading } from './components/Back.jsx';
@@ -48,7 +48,8 @@ export default function App() {
 
   // The address decides what is open, so Back, reload and shared links all work.
   const visit = useRef(0);
-  async function follow() {
+  const follow = useEffectEvent(async () => {
+    keepPlace();
     const turn = ++visit.current;
     const route = parseRoute(location.hash);
     const next = pageOf(route);
@@ -83,7 +84,7 @@ export default function App() {
       if (turn === visit.current) setBadLink(err.message);
     }
     if (turn === visit.current) setLoading(false);
-  }
+  });
   useEffect(() => {
     follow();
     window.addEventListener('popstate', follow);
@@ -94,7 +95,7 @@ export default function App() {
   const scroll = useRef(0);
   const away = !!game || !!page;
   const keepPlace = () => {
-    if (!away) scroll.current = window.scrollY;
+    if (!away && !loading) scroll.current = window.scrollY;
   };
   // The braces matter: newer browsers return a promise from scrollTo, and React would call it as a clean-up.
   useLayoutEffect(() => {
@@ -111,8 +112,10 @@ export default function App() {
         plain.removeComments();
         route = pgnRoute(plain.pgn(), side);
       }
-      if (!game) scroll.current = window.scrollY;
-      if (!linked) history.pushState('review', '', route);
+      if (!linked) {
+        keepPlace();
+        history.pushState('review', '', route);
+      }
       setGame({ chess, pgn, side, url: source?.url, source, share: route, start });
       setBadLink('');
       return true;

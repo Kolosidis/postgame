@@ -18,6 +18,15 @@ const drop = (k) => {
   storage.removeItem(GAME + k.slice(PREFIX.length));
 };
 
+// What was saved as an object, or an empty one if it is missing or damaged.
+export function readObject(key) {
+  try {
+    return JSON.parse(storage.getItem(key)) ?? {};
+  } catch {
+    return {};
+  }
+}
+
 export const hasReview = (id) => storage.getItem(PREFIX + id) !== null;
 
 // Returns the stored evaluations, or null if missing or damaged.

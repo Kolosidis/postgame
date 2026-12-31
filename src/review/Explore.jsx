@@ -1,10 +1,10 @@
-import { useSettings } from '../lib/settings.js';
 import Text from '../components/Text.jsx';
-import { capital, inWords, moveInWords } from '../lib/words.js';
+import { useSay } from '../lib/say.js';
+import { inWords } from '../lib/words.js';
 import { Badge, COLORS } from '../components/ratings.jsx';
-import { Line } from './ReviewParts.jsx';
-import { MoveInput } from './Retry.jsx';
-import { CLASSES, isBad } from '../chess/analysis.js';
+import Line from '../components/Line.jsx';
+import MoveInput from '../components/MoveInput.jsx';
+import { CLASSES, isBad, SIDE } from '../chess/analysis.js';
 
 // Free play from any position. `verdict` is null until the engine has judged the last move.
 export default function Explore({
@@ -21,17 +21,16 @@ export default function Explore({
   onClose,
   onPick,
 }) {
-  const { simple } = useSettings();
-  const say = (san) => (simple ? moveInWords(san) : san);
+  const { simple, say, Say } = useSay();
   const last = trail.at(-1);
-  const side = fen.split(' ')[1] === 'w' ? 'White' : 'Black';
+  const side = SIDE[fen.split(' ')[1]];
   const item = verdict?.item;
   return (
     <div className="card coach" aria-live="polite" style={item && { '--tone': COLORS[item.cls] }}>
       <h2>
         {item ? (
           <>
-            <Badge cls={item.cls} /> {simple ? capital(say(last.san)) : last.san} {CLASSES[item.cls].phrase}
+            <Badge cls={item.cls} /> {Say(last.san)} {CLASSES[item.cls].phrase}
           </>
         ) : last ? (
           `You played ${say(last.san)}`
@@ -47,8 +46,7 @@ export default function Explore({
         <>
           {!simple && isBad(item.cls) && (
             <p className="odds">
-              {last.color === 'w' ? 'White' : 'Black'}’s winning chances: {Math.round(item.winBefore)}% →{' '}
-              {Math.round(item.winAfter)}%
+              {SIDE[last.color]}’s winning chances: {Math.round(item.winBefore)}% → {Math.round(item.winAfter)}%
             </p>
           )}
           {verdict.notes.played.map((t) => (

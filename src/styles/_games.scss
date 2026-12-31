@@ -523,13 +523,6 @@
     }
   }
 }
-.foe {
-  display: grid;
-  min-width: 0;
-  > * {
-    @include one-line;
-  }
-}
 // Placeholders (Ghosts.jsx). One soft light passes over all of them together.
 .bone,
 .ghosts .square {

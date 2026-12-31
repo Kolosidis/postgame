@@ -10,7 +10,7 @@ import { join } from 'node:path';
 import { createInterface } from 'node:readline';
 import { fileURLToPath } from 'node:url';
 import { Chess } from 'chess.js';
-import { parseInfo } from '../src/chess/analysis.js';
+import { parseInfo, toMove, VALUE } from '../src/chess/analysis.js';
 
 const here = (path) => fileURLToPath(new URL(path, import.meta.url));
 // Our topic: Lichess's themes. The first topic that fits gets the puzzle, so rare ones come first.
@@ -29,9 +29,7 @@ const PER_TOPIC = 300;
 const [LOW, HIGH] = [500, 1700];
 const PER_STEP = Math.ceil(PER_TOPIC / ((HIGH - LOW) / 100)); // the same number for every 100 rating points
 const DRILL = 150; // safe moves, and as many unsafe ones
-const VALUE = { p: 1, n: 3, b: 3, r: 5, q: 9 };
 
-const toMove = (u) => ({ from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] });
 // Material won by the side to move over a line of moves.
 function swing(fen, line) {
   const chess = new Chess(fen);

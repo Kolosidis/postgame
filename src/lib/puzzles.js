@@ -1,7 +1,6 @@
 // The puzzle trainer: which puzzle comes next, and what was solved. Kept in this browser.
 import { THEMES } from '../chess/analysis.js';
-import { storage } from './storage.js';
-import { save } from './store.js';
+import { readObject, save } from './store.js';
 import { own, tick, today } from './train.js';
 
 // Ids are those of the lessons in basics.js, where there is one.
@@ -21,15 +20,9 @@ export const TOPICS = {
 const LEVEL = '_level'; // no puzzle has this id
 const [LOW, HIGH, STEP] = [600, 1700, 25];
 // { puzzle id: 0 when solved at the first try, else the day it was missed }, and the player's level.
-const read = (key = 'puzzles') => {
-  try {
-    return JSON.parse(storage.getItem(key)) ?? {};
-  } catch {
-    return {};
-  }
-};
+const read = () => readObject('puzzles');
 // The level at the end of each day with puzzles, oldest first: [day, level].
-export const levels = () => Object.entries(read('levels')).map(([day, level]) => [+day, level]);
+export const levels = () => Object.entries(readObject('levels')).map(([day, level]) => [+day, level]);
 
 // Puzzles are [id, rating, position, moves]. `all` is puzzles.json.
 export const listOf = (all, topic) => (topic === 'mix' ? Object.values(all).flat() : all[topic]);
@@ -64,7 +57,7 @@ export const rushPuzzle = (list, solved, used, random = Math.random) =>
   );
 
 // Best results of the timed games: { rush, squares }. Returns whether this one is a new best.
-export const bests = () => read('best');
+export const bests = () => readObject('best');
 export function saveBest(game, score) {
   if (score <= (bests()[game] ?? 0)) return false;
   save('best', JSON.stringify({ ...bests(), [game]: score }));

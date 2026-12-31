@@ -61,3 +61,9 @@ test('reviews round-trip, bad data is ignored, and the oldest is dropped when fu
   saveReview('c', [1]); // no room at all: must not throw
   assert.ok(!hasReview('c'));
 });
+
+test('what was saved as an object comes back, and missing or damaged ones are empty', async () => {
+  const { readObject } = await import('./store.js');
+  Object.assign(globalThis.localStorage, { good: '{"a":1}', bad: '{oops', none: 'null' });
+  assert.deepEqual(['good', 'bad', 'none', 'missing'].map(readObject), [{ a: 1 }, {}, {}, {}]);
+});

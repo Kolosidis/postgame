@@ -1,13 +1,18 @@
 // What the review page shows around the board. Review.jsx decides which parts, and when.
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { Ellipsis } from 'lucide-react';
-import { CLASSES, isBad, THEMES } from '../chess/analysis.js';
+import { CLASSES, isBad, moveNumber, SIDE, THEMES } from '../chess/analysis.js';
 import { ATTACKS, BASICS, HABITS } from '../content/basics.js';
 import { Badge, COLORS } from '../components/ratings.jsx';
+import Line from '../components/Line.jsx';
 import San from '../components/San.jsx';
 import { saveSettings, useSettings } from '../lib/settings.js';
 import Text from '../components/Text.jsx';
-import { capital, moveInWords } from '../lib/words.js';
+import { useSay } from '../lib/say.js';
+import { capital, plural } from '../lib/words.js';
+
+// A player's name from the PGN's headers. `key` is 'White' or 'Black', which also stands in for a missing name.
+export const playerName = (headers, key) => (headers[key] && headers[key] !== '?' ? headers[key] : key);
 
 // The start of a review: how both players did, and what the game can teach.
 export function Ready({ moves, review, headers, opening, clocks, side, learned, go }) {
@@ -29,10 +34,9 @@ export function Ready({ moves, review, headers, opening, clocks, side, learned, 
 export function LearnTab({ moves, review, headers, lesson, attack }) {
   const settings = useSettings();
   const { simple } = settings;
-  const say = (san) => (simple ? moveInWords(san) : san);
   return (
     <>
-      {attack && <Attack attack={attack} move={moves[attack.i]} say={say} />}
+      {attack && <Attack attack={attack} move={moves[attack.i]} />}
       {lesson && <Learn lesson={lesson} />}
       {simple && (
         <>
@@ -89,22 +93,21 @@ export function More({ children }) {
 
 // One move of the game: how good it was and why, and what was better.
 export function MoveNotes({ move, item, notes, opening, clock, lesson, attack, preview, onPreview }) {
-  const { simple } = useSettings();
-  const say = (san) => (simple ? moveInWords(san) : san);
+  const { simple, say, Say } = useSay();
   const bad = isBad(item.cls);
   const best = item.cls !== 'book' && notes.best;
   // The engine's choice is chosen while the board shows it, or a later move of its line.
   const other = !!best && best.steps.includes(preview);
-  const side = move.color === 'w' ? 'White' : 'Black';
+  const side = SIDE[move.color];
   return (
     <>
       <div>
         <small>
-          Move {move.before.split(' ')[5]}, {side}
+          Move {moveNumber(move)}, {side}
           {opening && ` · ${opening}`}
         </small>
         <h2>
-          {!best && <Badge cls={item.cls} />} {simple ? capital(say(move.san)) : move.san} {CLASSES[item.cls].phrase}
+          {!best && <Badge cls={item.cls} />} {Say(move.san)} {CLASSES[item.cls].phrase}
         </h2>
       </div>
       {best && (
@@ -156,7 +159,7 @@ export function MoveNotes({ move, item, notes, opening, clock, lesson, attack, p
               </a>
             </p>
           )}
-          {attack && <Attack attack={attack} move={move} say={say} />}
+          {attack && <Attack attack={attack} move={move} />}
           {lesson && <Learn lesson={lesson} />}
           {notes.continuation && (
             <Line
@@ -174,7 +177,7 @@ export function MoveNotes({ move, item, notes, opening, clock, lesson, attack, p
 
 // The few things worth remembering from the game, each with its moves and what to do about it.
 function Takeaways({ list, moves, side, onPick }) {
-  const who = side === 'white' ? 'White' : 'Black';
+  const who = capital(side);
   if (!list.length) return <p>No real mistakes by {who} in this game. Well played!</p>;
   return (
     <>
@@ -190,7 +193,7 @@ function Takeaways({ list, moves, side, onPick }) {
             <div className="links">
               {at.map((i) => (
                 <button key={i} onClick={() => onPick(i)}>
-                  Move {moves[i].before.split(' ')[5]}: <San>{moves[i].san}</San>
+                  Move {moveNumber(moves[i])}: <San>{moves[i].san}</San>
                 </button>
               ))}
               {lesson && (
@@ -207,13 +210,14 @@ function Takeaways({ list, moves, side, onPick }) {
 }
 
 // Points from a well-known attack in the game to its lesson.
-function Attack({ attack: { id }, move, say }) {
+function Attack({ attack: { id }, move }) {
+  const { say } = useSay();
   const { name } = [...ATTACKS, ...HABITS].find((x) => x.id === id);
   // c7 and h7 are c2 and h2 when Black attacks.
   const shown = name.replace(/^(The|Falling|Queen)/, (w) => w.toLowerCase()).replace(/7$/, move.to[1]);
   return (
     <p className="learn">
-      Move {move.before.split(' ')[5]}, {say(move.san)}, is about {shown}.{' '}
+      Move {moveNumber(move)}, {say(move.san)}, is about {shown}.{' '}
       <a className="button" href={`#/train/${id}`}>
         Learn to play it and to stop it
       </a>
@@ -232,49 +236,6 @@ function Learn({ lesson: { lesson, ply, played, instead } }) {
         Open the lesson
       </a>
     </p>
-  );
-}
-
-export function Share({ link }) {
-  const [said, setSaid] = useState('');
-  const [copied, setCopied] = useState(false);
-  async function send() {
-    const url = location.href.split('#')[0] + link;
-    try {
-      // Phones get their own share sheet; elsewhere the link is copied.
-      if (navigator.share && matchMedia('(pointer: coarse)').matches)
-        await navigator.share({ title: 'Chess game review', url });
-      else {
-        await navigator.clipboard.writeText(url);
-        setSaid('');
-        setCopied(true);
-      }
-    } catch (e) {
-      if (e.name !== 'AbortError') setSaid(`Copy this link: ${url}`);
-    }
-  }
-  useEffect(() => {
-    if (!copied) return;
-    const timer = setTimeout(() => setCopied(false), 3000);
-    return () => clearTimeout(timer);
-  }, [copied]);
-  // Another position is another link, which can be copied at once.
-  useEffect(() => {
-    setSaid('');
-    setCopied(false);
-  }, [link]);
-  return (
-    <>
-      <button onClick={send} disabled={copied}>
-        {copied ? 'Copied' : 'Share this position'}
-      </button>
-      <span className="unseen" role="status">
-        {copied && 'Link copied'}
-      </span>
-      <span className="said" role="status">
-        {said}
-      </span>
-    </>
   );
 }
 
@@ -302,39 +263,26 @@ function Pace({ moves, items, clocks, color }) {
   if (!bad.length) return null;
   return (
     <p>
-      {color === 'w' ? 'White' : 'Black'} made {bad.length} weak {bad.length === 1 ? 'move' : 'moves'}:{' '}
-      {count('rushed')} played quickly with plenty of time left, and {count('trouble')} in time trouble.
+      {SIDE[color]} made {plural(bad.length, 'weak move')}: {count('rushed')} played quickly with plenty of time left,
+      and {count('trouble')} in time trouble.
     </p>
   );
 }
 
 export function Player({ color, headers, review }) {
-  const key = color === 'w' ? 'White' : 'Black';
+  const key = SIDE[color];
   const elo = headers[`${key}Elo`];
   const accuracy = review?.accuracy[color];
   return (
     <div className="player">
       <i className={`chip ${key.toLowerCase()}`} />
-      <strong>{headers[key] && headers[key] !== '?' ? headers[key] : key}</strong>
+      <strong>{playerName(headers, key)}</strong>
       {elo && <small>({elo})</small>}
       {accuracy != null && (
         <span className="stat" title="Accuracy">
           <span className="unseen">Accuracy</span> {accuracy.toFixed(1)}
         </span>
       )}
-    </div>
-  );
-}
-
-export function Line({ title, steps, active, onPick }) {
-  return (
-    <div className="line">
-      <small>{title} (select a move to see it)</small>
-      {steps.map((s) => (
-        <button key={s.fen} aria-pressed={active?.fen === s.fen} onClick={() => onPick(s)}>
-          <San>{s.label}</San>
-        </button>
-      ))}
     </div>
   );
 }
@@ -352,7 +300,7 @@ export function MoveList({ marked, moves, items, ply, onPick, strip }) {
   }, [ply]);
   const rows = [];
   moves.forEach((m, i) => {
-    if (m.color === 'w' || !rows.length) rows.push({ n: m.before.split(' ')[5], cells: m.color === 'b' ? [null] : [] });
+    if (m.color === 'w' || !rows.length) rows.push({ n: moveNumber(m), cells: m.color === 'b' ? [null] : [] });
     rows.at(-1).cells.push(i);
   });
   return (
@@ -419,7 +367,7 @@ function Overview({ moves, review, headers }) {
         const color = key[0].toLowerCase();
         return (
           <div key={key} className="side">
-            <span>{headers[key] && headers[key] !== '?' ? headers[key] : key}</span>
+            <span>{playerName(headers, key)}</span>
             <p>
               <strong>{review.accuracy[color]?.toFixed(1) ?? '–'}</strong> <small>accuracy</small>
             </p>

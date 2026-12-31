@@ -181,7 +181,7 @@
     background: #0006;
   }
   .brushes {
-    grid-template-columns: repeat(4, 4rem);
+    grid-template-columns: repeat(4, minmax(0, 4rem));
     :is(svg, img) {
       max-width: none;
     }

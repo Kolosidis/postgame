@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { Chess } from 'chess.js';
-import { legalMove, terminalEval, toMove } from '../chess/analysis.js';
+import { legalMove, SIDE, terminalEval, toMove } from '../chess/analysis.js';
 import { LessonHead } from '../components/Back.jsx';
 import { ENDGAMES } from '../content/basics.js';
 import Board from '../components/Board.jsx';
 import { evaluatePosition } from '../chess/engine.js';
 import { PlanNext } from './Plan.jsx';
-import { MoveInput } from '../review/Retry.jsx';
+import MoveInput from '../components/MoveInput.jsx';
 import { playMove } from '../lib/sound.js';
 import { useTitle } from '../lib/title.js';
 import { finish } from '../lib/train.js';
@@ -160,7 +160,7 @@ export default function Endgame({ game }) {
             }{' '}
             <small>{mine > 0 && plural(mine, 'move')}</small>
           </h2>
-          <p>{state === 'play' || state === 'wait' ? `You play ${color === 'w' ? 'White' : 'Black'}. ${goal}` : why}</p>
+          <p>{state === 'play' || state === 'wait' ? `You play ${SIDE[color]}. ${goal}` : why}</p>
           {state === 'play' && <MoveInput fen={fen} label="Type a move" onMove={onMove} />}
           {state === 'won' ? (
             <PlanNext

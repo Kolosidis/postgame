@@ -10,7 +10,7 @@ import Select from '../components/Select.jsx';
 import { fetchRecent } from '../lib/sites.js';
 import { recordGame } from '../lib/train.js';
 import { hasReview, loadReview, saveGame, saveReview } from '../lib/store.js';
-import { plural } from '../lib/words.js';
+import { capital, plural } from '../lib/words.js';
 
 export default function Patterns({ site, user, months, onOpen }) {
   const [amount, setAmount] = useState(10);
@@ -220,7 +220,7 @@ function Results({ r, onOpen }) {
             {r.phases.map((p) => (
               <tr key={p.name}>
                 <th scope="row">
-                  {p.name[0].toUpperCase() + p.name.slice(1)}
+                  {capital(p.name)}
                   {r.phases.length > 1 && p === weakest && <b> Weakest</b>}
                 </th>
                 <td>{p.accuracy.toFixed(1)}</td>

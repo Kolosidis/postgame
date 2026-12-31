@@ -9,11 +9,11 @@ import Puzzle from './Puzzle.jsx';
 import all from '../content/puzzles.json';
 import { answerPuzzle, answerSafe, listOf, nextPuzzle, safeAt, solvedOf, TOPICS } from '../lib/puzzles.js';
 import drill from '../content/safe.json';
-import { useSettings } from '../lib/settings.js';
+import { positionRoute } from '../lib/route.js';
+import { useSay } from '../lib/say.js';
 import { playMove } from '../lib/sound.js';
 import { useTitle } from '../lib/title.js';
 import { solution } from '../lib/train.js';
-import { capital, moveInWords } from '../lib/words.js';
 
 // `topic`: '' for the list, 'safe' for the drill, else a key of TOPICS.
 export default function Puzzles({ topic }) {
@@ -86,6 +86,14 @@ function reasons({ fen, line }) {
   return suggest(start, { score, lines: [{ score, pv: moves.map((m) => m.lan) }] }).reasons.join(' ');
 }
 
+// How the player is doing on this visit: the right answers and the tries.
+const Tally = ({ of: [right, tried] }) =>
+  tried > 0 && (
+    <small>
+      {right} of {tried} right
+    </small>
+  );
+
 function Trainer({ topic }) {
   useTitle(TOPICS[topic].name);
   const list = listOf(all, topic);
@@ -103,12 +111,7 @@ function Trainer({ topic }) {
   return (
     <main className="review lesson">
       <LessonHead to="#/train/puzzles" back="Puzzles">
-        {TOPICS[topic].name}{' '}
-        {tally[1] > 0 && (
-          <small>
-            {tally[0]} of {tally[1]} right
-          </small>
-        )}
+        {TOPICS[topic].name} <Tally of={tally} />
       </LessonHead>
       {puzzle ? (
         <Puzzle key={now[0]} puzzle={puzzle} title={`Level ${now[1]}`} onAnswer={onAnswer}>
@@ -143,7 +146,7 @@ function Trainer({ topic }) {
 
 function Safe() {
   useTitle('Is this move safe?');
-  const { simple } = useSettings();
+  const { say, Say } = useSay();
   const [at, setAt] = useState(safeAt);
   const [said, setSaid] = useState(null); // the player's answer: true for safe
   const [tally, setTally] = useState([0, 0]);
@@ -153,10 +156,10 @@ function Safe() {
     const chess = new Chess(fen);
     return { move: chess.move(toMove(uci)), replies: line.split(' ').map((u) => chess.move(toMove(u))) };
   }, [at]);
-  const say = (m) => (simple ? moveInWords(m.san) : m.san);
+  const [answer, ...rest] = replies.map((m) => say(m.san));
   const right = said === !!isSafe;
   const [me, foe] = move.color === 'w' ? ['White', 'Black'] : ['Black', 'White'];
-  function answer(safe) {
+  function judge(safe) {
     setSaid(safe);
     setTally(([a, b]) => [a + (safe === !!isSafe), b + 1]);
     playMove(move.san);
@@ -166,12 +169,7 @@ function Safe() {
   return (
     <main className="review lesson">
       <LessonHead>
-        Is this move safe?{' '}
-        {tally[1] > 0 && (
-          <small>
-            {tally[0]} of {tally[1]} right
-          </small>
-        )}
+        Is this move safe? <Tally of={tally} />
       </LessonHead>
       <section className="boardcol">
         <Board
@@ -188,14 +186,14 @@ function Safe() {
           {said === null ? (
             <>
               <h2>
-                {me} wants to play {say(move)}
+                {me} wants to play {say(move.san)}
               </h2>
               <p>Would it lose a piece? Look at every check and every capture {foe} would have next.</p>
               <div className="actions">
-                <button className="primary" onClick={() => answer(true)}>
+                <button className="primary" onClick={() => judge(true)}>
                   It is safe
                 </button>
-                <button className="primary" onClick={() => answer(false)}>
+                <button className="primary" onClick={() => judge(false)}>
                   It loses something
                 </button>
               </div>
@@ -207,8 +205,8 @@ function Safe() {
               </h2>
               <p>
                 {isSafe
-                  ? `${capital(say(move))} is a good move here. A likely answer is ${say(replies[0])}, and nothing is lost.`
-                  : `${foe} answers ${say(replies[0])}${replies.length > 1 ? `, and after ${replies.slice(1).map(say).join(', ')} ${me} is short of material` : ' and wins material'}.`}
+                  ? `${Say(move.san)} is a good move here. A likely answer is ${answer}, and nothing is lost.`
+                  : `${foe} answers ${answer}${rest.length ? `, and after ${rest.join(', ')} ${me} is short of material` : ' and wins material'}.`}
               </p>
               <PlanNext
                 kind="safe"
@@ -221,7 +219,7 @@ function Safe() {
                 }}
                 more="More moves"
               >
-                <a className="button" href={`#/analysis/${fen.replaceAll(' ', '_')}`}>
+                <a className="button" href={positionRoute(fen)}>
                   Analyse this position
                 </a>
               </PlanNext>
