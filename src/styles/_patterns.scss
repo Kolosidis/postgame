@@ -1,0 +1,90 @@
+// Patterns across a player's games (Patterns.jsx).
+@use 'mixins' as *;
+
+.patterns {
+  display: grid;
+  gap: 1.6rem;
+  section {
+    display: grid;
+    gap: 0.6rem;
+  }
+  > .actions {
+    margin: 0;
+  }
+}
+.themes {
+  @include list(1rem);
+  li {
+    display: grid;
+    gap: 0.35rem;
+    > :first-child {
+      display: flex;
+      justify-content: space-between;
+    }
+  }
+}
+.bar {
+  height: 10px;
+  border-radius: 3px;
+  background: var(--raised);
+  div {
+    height: 100%;
+    border-radius: 3px;
+    background: var(--accent);
+  }
+}
+
+// Openings in Patterns: each of the player's openings unfolds to the opponent's answers.
+.opening {
+  summary,
+  li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.3rem 0.6rem;
+  }
+  summary::before {
+    margin-right: 0;
+  }
+  h3,
+  h4 {
+    flex: 1;
+    min-width: 10rem;
+    margin: 0;
+    font-size: 1.05rem;
+  }
+  ul {
+    @include list(0.6rem);
+    margin-top: 0.8rem;
+  }
+  li {
+    padding: 0.8rem 1rem;
+    border-radius: 11px;
+    background: var(--bg);
+  }
+}
+.numbers {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  small {
+    color: var(--muted);
+    font-weight: 400;
+    &:not(:first-child) {
+      margin-left: 0.8rem;
+    }
+  }
+}
+.opening .numbers {
+  padding: 0;
+  color: var(--text);
+}
+.improve {
+  display: grid;
+  gap: 0.6rem;
+  width: 100%;
+  p {
+    margin: 0;
+    text-wrap: pretty; // no single word left on the last line
+  }
+}

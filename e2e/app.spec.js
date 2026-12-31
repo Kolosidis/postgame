@@ -133,7 +133,7 @@ test.describe('offline', () => {
     await context.setOffline(true);
     expect(
       await page.evaluate(() =>
-        fetch('./preview.png').then(
+        fetch('./images/social-preview.png').then(
           () => 'online',
           () => 'offline',
         ),
@@ -253,7 +253,7 @@ test('puzzles and the safe-move drill count towards the daily plan', async ({ pa
   await page.addInitScript(() => {
     Math.random = () => 0;
   });
-  const all = Object.values(JSON.parse(readFileSync('src/puzzles.json'))).flat();
+  const all = Object.values(JSON.parse(readFileSync('src/content/puzzles.json'))).flat();
   const [, , , line] = all.sort((a, b) => Math.abs(a[1] - 700) - Math.abs(b[1] - 700))[0];
   await page.goto('/#/train');
   await page.getByRole('link', { name: 'Start today’s plan' }).click();
@@ -519,7 +519,7 @@ test('puzzle rush counts a solved puzzle and moves on after a wrong move', async
   await page.addInitScript(() => {
     Math.random = () => 0;
   }); // always the puzzle closest to the level
-  const all = Object.values(JSON.parse(readFileSync('src/puzzles.json'))).flat();
+  const all = Object.values(JSON.parse(readFileSync('src/content/puzzles.json'))).flat();
   const closest = (level, ...used) =>
     all.filter((p) => !used.includes(p[0])).sort((a, b) => Math.abs(a[1] - level) - Math.abs(b[1] - level))[0];
   const type = async (san) => {
@@ -1069,4 +1069,62 @@ test('another player without games today is one step from games, or from your ow
   await page.getByRole('button', { name: 'Back to Ann' }).click();
   await expect(page.getByRole('heading', { name: 'Ann’s games' })).toBeVisible();
   await expect(page.locator('.other')).toHaveCount(0);
+});
+
+test('a mistyped player leaves the period and the filters as they were', async ({ page, context }) => {
+  await context.route('**/player/nobody/**', (route) => route.fulfill({ status: 404, json: {} }));
+  await remember(page, { username: 'Ann' });
+  await page.goto('/');
+  await expect(page.getByRole('button', { name: /vs Bob/ })).toBeVisible();
+  const period = page.getByRole('button', { name: /^Period/ });
+  await period.click();
+  await page.getByRole('button', { name: 'This year' }).click();
+  await page.getByRole('button', { name: /^Won/ }).first().click();
+  await page.getByRole('button', { name: 'Another player' }).click();
+  await page.getByLabel('Chess.com username').fill('nobody');
+  await page.getByRole('button', { name: 'Find games' }).click();
+  await expect(page.locator('.flash')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Ann’s games' })).toBeVisible();
+  await expect(period).toContainText('This year');
+  await expect(page.getByRole('group', { name: 'Result' }).getByRole('button', { pressed: true })).toContainText('Won');
+});
+
+test('a sync after a month ends brings the last games of that month too', async ({ page, context }) => {
+  await page.clock.setFixedTime(new Date(2026, 11, 1, 12));
+  const game = (foe, month, day) => ({
+    ...GAME,
+    url: `${URL}${month}${day}`,
+    end_time: new Date(2026, month - 1, day, 12) / 1000,
+    black: { ...GAME.black, username: foe },
+  });
+  const months = { '2026/11': [game('Early', 11, 20)] };
+  await context.route('**/player/ann/**', (route) => {
+    const url = route.request().url();
+    return route.fulfill({
+      json: url.endsWith('/archives')
+        ? { archives: Object.keys(months).map((m) => `x/${m}`) }
+        : { games: months[url.slice(-7)] },
+    });
+  });
+  await remember(page, { username: 'Ann' });
+  await page.goto('/');
+  await page.getByRole('button', { name: /^Period/ }).click();
+  await page.getByRole('button', { name: 'This year' }).click();
+  await expect(page.getByRole('button', { name: /vs Early/ })).toBeVisible();
+  months['2026/11'].push(game('Late', 11, 30));
+  months['2026/12'] = [game('New', 12, 1)];
+  await page.getByRole('button', { name: 'Sync games' }).click();
+  for (const foe of ['New', 'Late', 'Early'])
+    await expect(page.getByRole('button', { name: `vs ${foe}` })).toBeVisible();
+});
+
+test('the period already chosen can be chosen again after a first day', async ({ page }) => {
+  await remember(page, { username: 'Ann' });
+  await page.goto('/');
+  const period = page.getByRole('button', { name: /^Period/ });
+  await period.click();
+  await page.locator('.react-datepicker__day--today').click();
+  await expect(period).toContainText('…');
+  await page.getByRole('button', { name: 'Today so far', exact: true }).last().click();
+  await expect(period).toContainText('Today so far');
 });

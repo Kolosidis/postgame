@@ -1,22 +1,22 @@
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Chess } from 'chess.js';
 import { BookOpen, ChartLine, ChessKnight, Code, Flag, History, Swords, Target } from 'lucide-react';
-import { Loading } from './Back.jsx';
-import { viewFrom } from './chesscom.js';
-import { REPORT } from './Crash.jsx';
-import Games from './Games.jsx';
-import { gameRoute, parseRoute, pgnRoute } from './route.js';
-import Settings from './Settings.jsx';
-import { SITES } from './sites.js';
-import { savedGame } from './store.js';
-import Train from './Train.jsx';
+import { Loading } from './components/Back.jsx';
+import { viewFrom } from './lib/chesscom.js';
+import { REPORT } from './components/Crash.jsx';
+import Games from './games/Games.jsx';
+import { gameRoute, parseRoute, pgnRoute } from './lib/route.js';
+import Settings from './components/Settings.jsx';
+import { SITES } from './lib/sites.js';
+import { savedGame } from './lib/store.js';
+import Train from './train/Train.jsx';
 
 // These need the opening lessons, a big part of the app, so they load when first opened.
-const Openings = lazy(() => import('./Openings.jsx'));
-const Analysis = lazy(() => import('./Analysis.jsx'));
-const Review = lazy(() => import('./Review.jsx'));
-const Play = lazy(() => import('./Play.jsx'));
-const Guide = lazy(() => import('./Guide.jsx'));
+const Openings = lazy(() => import('./pages/Openings.jsx'));
+const Analysis = lazy(() => import('./pages/Analysis.jsx'));
+const Review = lazy(() => import('./review/Review.jsx'));
+const Play = lazy(() => import('./pages/Play.jsx'));
+const Guide = lazy(() => import('./pages/Guide.jsx'));
 
 const MENU = {
   openings: ['Openings', BookOpen],

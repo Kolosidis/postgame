@@ -51,7 +51,7 @@ The Postgame logo at the top always brings you back to the first page.
 
 No account on either site? Press **See this example review** on the first page.
 
-![The first page, with the username box and an example](docs/home.png)
+![The first page, with the username box and an example](docs/images/first-page.png)
 
 ## Finding a game
 
@@ -70,7 +70,7 @@ Above the games you see how many you won and lost, your latest results, and your
 
 Press the first button to see other days: **Yesterday**, **This week** (from Monday), **This month** or **This year**, or press the first and the last day you want in the calendar beside them, such as 1 and 31 December. If there is nothing to show, buttons take you to the newest month or to other days. Scroll to the end of the list for more games of a long period (on a phone, press **Show more**). **All**, **Won**, **Lost** and **Drawn** show only those games, and **White** and **Black** only the games you played with that colour. You can combine them, such as **Lost** and **Black**. On a phone, both are menus. **Sync games** checks for games you have just finished. The site can take a while to list a new game, so try again later if it is missing.
 
-![The game list: results, opponents, openings and which games are reviewed](docs/games.png)
+![The game list: results, opponents, openings and which games are reviewed](docs/images/game-list.png)
 
 The first username you look up is remembered as yours, and its games open on your next visit. To look up someone else, press **Another player** at the top. Your practice and progress stay with your own username. If the other account is yours, press **This is me** to switch.
 
@@ -82,11 +82,11 @@ The review sits beside the board, in tabs: **Summary**, **Moves** and **Learn**,
 
 **The summary** comes first: both players' accuracy and how many moves of each rating they made. If the game has clock times, it also says how many weak moves were rushed or made in time trouble. The **Learn** tab explains each rating, and links to lessons that fit the game. **What White can learn from this game** (or Black) picks the three mistakes that cost the most, says what to watch for next time, and links to a short lesson if there is one. Press **Summary** at any time to come back to it, or **All games** above it to go back to the list.
 
-![The summary: accuracy and move ratings for both players](docs/summary.png)
+![The summary: accuracy and move ratings for both players](docs/images/review-summary.png)
 
 **The board** shows the last move in the colour of its rating, with a badge. A gold arrow shows the engine's choice when it was different.
 
-![A review showing the board, the rating of a move and the reason for it](docs/review.png)
+![A review showing the board, the rating of a move and the reason for it](docs/images/review-move.png)
 
 **The bar beside the board** shows who is ahead. The more white it has, the better for White. The number on it says by how much, such as `+1.5` or `-5.3`: plus is good for White, minus for Black. Beginner mode hides the number.
 
@@ -139,7 +139,7 @@ Practice covers mistakes, misses and blunders. It includes inaccuracies only if 
 
 ## Exploring your own ideas
 
-![Exploring: a move tried on the board, with the engine's verdict](docs/explore.png)
+![Exploring: a move tried on the board, with the engine's verdict](docs/images/review-explore.png)
 
 Ask "what if I had played this?" at any point in a finished review. Move any piece for the side to move, or press **…** and then **Explore from here**.
 
@@ -150,13 +150,13 @@ Ask "what if I had played this?" at any point in a finished review. Move any pie
 
 When a pawn reaches the last row, choose the piece it becomes. You can also type the move, for example `a8=N`.
 
-![Choosing between a queen, rook, bishop and knight](docs/promotion.png)
+![Choosing between a queen, rook, bishop and knight](docs/images/analysis-promotion.png)
 
 ## Analysing any position
 
 Press **Analysis** at the top of any page to find the best move in any position, with the reason for it.
 
-![The Analysis page: the best move, the reason and how it could go on](docs/analysis.png)
+![The Analysis page: the best move, the reason and how it could go on](docs/images/analysis.png)
 
 - **Play moves** on the board, for either side. Each move is rated like in a review.
 - **Set up** places pieces by hand. Pick a piece, then tap the squares it should stand on. Drag a piece to move it, or off the board to remove it. Choose who moves next, then press **Find the best move**.
@@ -166,7 +166,7 @@ Press **Analysis** at the top of any page to find the best move in any position,
 
 Use it for finished games, study and practice. Using an engine while you play someone else is cheating, and Chess.com can close your account for it.
 
-![Setting up a position by hand](docs/setup.png)
+![Setting up a position by hand](docs/images/analysis-setup.png)
 
 ## Finding patterns across your games
 
@@ -179,7 +179,7 @@ Open the **Patterns** tab above your game list. Choose 10 or 20 games, a game sp
 
 With **White** chosen, **Last 10 games** means the last 10 games you played as White, and the same goes for **Black**.
 
-![Patterns: what to work on first, and which mistakes cost the most](docs/patterns.png)
+![Patterns: what to work on first, and which mistakes cost the most](docs/images/patterns.png)
 
 Games you haven't reviewed can take up to a minute each, so the first run may take 10 to 20 minutes. Leave the page open while it works. **Stop and show results** uses the games finished so far. Reviewed games are saved, so later runs are much faster.
 
@@ -193,7 +193,7 @@ Press **Openings** at the top of any page. There are 28 openings and 86 variatio
 
 Type in the search box to find an opening, a variation or a trap by name, or by its moves, such as `e4 c5`. You can also show only one side or one level.
 
-![The list of openings with its search box](docs/openings.png)
+![The list of openings with its search box](docs/images/openings.png)
 
 Press "variations" under an opening to see its variations, or switch with the **Variation** menu inside a lesson. A variation is a full lesson, just like the main line.
 
@@ -203,7 +203,7 @@ Each lesson has these parts:
 - **Now you try**: play your side from memory while the app plays the other side. After one wrong move you get a hint, after a second you see the answer. The list remembers your best try and shows **Learned** once you find every move the first time.
 - **Trap to use** and **Trap to avoid**: every lesson has at least one of each. Some come from a related line; the lesson says which.
 
-![An opening lesson: the move, an arrow and the reason for it](docs/lesson.png)
+![An opening lesson: the move, an arrow and the reason for it](docs/images/opening-lesson.png)
 
 If your game followed one of these openings, its review links to the closest lesson, variation included, and shows the move where you left its line. **Patterns** links to lessons too. Leaving the line is not always a mistake: check the move's rating.
 
@@ -211,29 +211,29 @@ If your game followed one of these openings, its review links to the closest les
 
 Press **Train** at the top of any page.
 
-![The Train page: positions to practise, basics, endgames and progress](docs/train.png)
+![The Train page: positions to practise, basics, endgames and progress](docs/images/train.png)
 
 **Today's plan.** About ten minutes a day: up to three of your own mistakes, five puzzles, five "is this move safe?" questions and one endgame. Press **Start today's plan**, or the button next to any part. When a part is done, the main button takes you to the next one, and a second button lets you do more of the same. When your saved mistakes keep pointing to one topic, such as forks, the puzzles are about that. At the end you see the day's results and your streak. Finishing it on several days builds a streak. Missing one day doesn't end it.
 
 **Puzzles.** More than 2,000 positions from real games, by topic or mixed. They start easy, and get harder or easier with your results. Only your first try counts. One you miss comes back on another day. The puzzles come from the free [Lichess collection](https://database.lichess.org/#puzzles), and work without internet.
 
-![The puzzle topics, with how many you have solved](docs/puzzles.png)
+![The puzzle topics, with how many you have solved](docs/images/puzzle-topics.png)
 
-![A puzzle](docs/puzzle.png)
+![A puzzle](docs/images/puzzle.png)
 
 **Is this move safe?** You see a position and a move, and decide whether it loses a piece. Then you see the opponent's best answer. This trains the check that prevents most beginner mistakes.
 
-![The drill: a position, a move and two answers](docs/safe.png)
+![The drill: a position, a move and two answers](docs/images/safe-moves.png)
 
 **Puzzle rush.** As many puzzles as you can in three minutes. They start easy and get harder, and after a wrong move the next one comes. Your best score is kept. It doesn't change your puzzle level or the daily plan.
 
-![Puzzle rush, with the time left and the score](docs/rush.png)
+![Puzzle rush, with the time left and the score](docs/images/puzzle-rush.png)
 
 **Find the square.** The app names a square, such as f7, and you tap it. One minute, for learning to read chess moves.
 
 **How the pieces move.** Nine short lessons for complete beginners: each piece, then check, checkmate and stalemate, castling, and the special pawn moves.
 
-![The lesson about the knight](docs/moves.png)
+![The lesson about the knight](docs/images/lesson-knight.png)
 
 **From your own games.** Every Chess.com or Lichess game you review adds up to three positions where you went wrong. Practise five at a time: find the move you missed. The engine checks your answer, so any strong move counts. Only your first answer decides when a position comes back:
 
@@ -243,25 +243,25 @@ Press **Train** at the top of any page.
 
 To add many positions at once, run **Patterns** next to your game list. You only practise the games of your own username. For a pasted game, press **…** on its summary and then **Save these mistakes for daily practice**. This saves the mistakes of the side you chose.
 
-![Practising a position from your own game](docs/practice.png)
+![Practising a position from your own game](docs/images/practice-own-mistakes.png)
 
 **Lessons.** Five folded lists show how many lessons you have finished. The one you are working on stays open.
 
 **The basics.** Eight short lessons: free pieces, forks, pins, skewers, discovered attacks, back-rank checkmate, checkmate in one, and trades. Each shows the idea on the board, then gives you puzzles. When a mistake in a review fits one of them, the review links to it.
 
-![The first step of the lesson about forks](docs/basics.png)
+![The first step of the lesson about forks](docs/images/lesson-forks.png)
 
 **Beginner mistakes to avoid.** Five short lessons on habits that lose games early: bringing the queen out too early, moving the same piece again and again, leaving the king in the centre, pushing the pawns in front of your king, and falling for Scholar's Mate. Each shows the mistake, says what to do instead, and ends with two puzzles.
 
-![The first step of the lesson about Scholar's Mate](docs/mistakes.png)
+![The first step of the lesson about Scholar's Mate](docs/images/lesson-scholars-mate.png)
 
 **Attacks to aim for and watch out for.** Seven short lessons: the Fried Liver Attack, Légal's Mate, the knight fork on c7, queen and bishop against h7, the Greek gift, the smothered mate, and the free pawn on e5. Each shows what to aim for, how it works, and what to be careful of when your opponent tries it. Then you play it yourself in two puzzles, in most lessons once for each side.
 
-![The first step of the lesson about the Fried Liver Attack](docs/attacks.png)
+![The first step of the lesson about the Fried Liver Attack](docs/images/lesson-fried-liver.png)
 
 **Endgames against the engine.** Checkmate with two rooks, with a queen and with a rook, win with a king and a pawn, and save a draw against a pawn. If a move lets the result slip, the app says so and you can take it back. **Show me a good move** draws an arrow.
 
-![An endgame against the engine: checkmate with a queen](docs/endgame.png)
+![An endgame against the engine: checkmate with a queen](docs/images/endgame.png)
 
 **Your progress.** The first card compares the last seven days with the seven before, and names one thing to work on. After three reviewed games you see your accuracy and serious mistakes (mistakes, misses and blunders) for your last 30 reviewed games. Pick a game in the chart to open it. A second chart shows your puzzle level, from your second day of puzzles.
 
@@ -273,15 +273,15 @@ Choose one of eight bots, from **First steps** (400) to **Full strength** (3000)
 
 **Coach** is on unless you turn it off. After a serious mistake it says what is wrong, before the bot answers. Press **Take it back** to try again, or **Play it anyway**.
 
-![The coach warns that a move allows checkmate](docs/coach.png)
+![The coach warns that a move allows checkmate](docs/images/bot-coach.png)
 
 When the game is over, press **Review this game** to see it analysed like any other. Its worst mistakes then join your daily practice by themselves. A whole game, from the start and with at least ten moves each, also counts in **Your progress**.
 
-![Choosing an opponent](docs/play.png)
+![Choosing an opponent](docs/images/bots.png)
 
 **From any position.** In a review, press **…** and then **Play on against a bot** on any move. You keep your side, and the bot plays at about the rating your opponent had. On your own mistake the button says **Replay from here**, and you get that move again. You can still pick another bot. In **Analysis**, press **Play this against a bot**. Afterwards, **Same position again** gives you another try.
 
-![Starting a game from a position](docs/from.png)
+![Starting a game from a position](docs/images/bot-from-position.png)
 
 ## Beginner mode
 
@@ -293,7 +293,7 @@ Turn it on with **I'm new to chess** on the first page, in **Settings** or on th
 - **Next key moment** shows only the three moments that cost you the most
 - chess terms with a dotted line can be tapped for a short explanation
 
-![The same review in beginner mode, with moves in words and no numbers](docs/beginner.png)
+![The same review in beginner mode, with moves in words and no numbers](docs/images/review-beginner-mode.png)
 
 ## Sharing a position
 
@@ -314,7 +314,7 @@ Press **Settings** at the top of any page.
 | Move sounds | On or off. A move, a capture, a check and a checkmate each sound different |
 | Beginner mode | On or off. See [Beginner mode](#beginner-mode) |
 
-![The Settings menu](docs/settings.png)
+![The Settings menu](docs/images/settings.png)
 
 ## Installing it as an app
 
@@ -326,7 +326,7 @@ This works once the site is online, or on your own computer.
 
 After the first visit and first review, the app also opens without internet. You can analyse pasted games and open the games you have reviewed, but loading new ones from Chess.com or Lichess needs a connection.
 
-<img src="docs/phone.png" alt="A review on a phone, in beginner mode" width="300">
+<img src="docs/images/review-phone.png" alt="A review on a phone, in beginner mode" width="300">
 
 ## Keyboard shortcuts
 

@@ -26,7 +26,7 @@ If you replace the engine files or icons, change `CACHE` in `src/sw.js` so retur
 
 ## Puzzles
 
-`src/puzzles.json` and `src/safe.json` are made by `scripts/puzzles.js` from the [Lichess puzzle database](https://database.lichess.org/#puzzles) (CC0). The script says how to run it.
+`src/content/puzzles.json` and `src/content/safe.json` are made by `scripts/puzzles.js` from the [Lichess puzzle database](https://database.lichess.org/#puzzles) (CC0). The script says how to run it.
 
 ## Tests
 
@@ -34,4 +34,4 @@ If you replace the engine files or icons, change `CACHE` in `src/sw.js` so retur
 
 ## Licence
 
-GPL-3.0-or-later, because the site ships [Stockfish.js 19.0.2](https://github.com/nmrugg/stockfish.js/releases/tag/v19.0.2) (unmodified, in `public/engine`). If you publish the site, keep the source available and the footer link in place. The extra chess pieces have their own free licences, listed in [src/pieces/README.md](src/pieces/README.md). The styles build on [Pico](https://picocss.com) ([MIT](public/licences/pico.txt)), the font is [Figtree](https://github.com/erikdkennedy/figtree) ([OFL](public/licences/figtree.txt)) and the icons are [Lucide](https://lucide.dev) (ISC). Not affiliated with Chess.com or Lichess.
+GPL-3.0-or-later, because the site ships [Stockfish.js 19.0.2](https://github.com/nmrugg/stockfish.js/releases/tag/v19.0.2) (unmodified, in `public/engine`). If you publish the site, keep the source available and the footer link in place. The extra chess pieces have their own free licences, listed in [src/assets/pieces/README.md](src/assets/pieces/README.md). The styles build on [Pico](https://picocss.com) ([MIT](public/licences/pico.txt)), the font is [Figtree](https://github.com/erikdkennedy/figtree) ([OFL](public/licences/figtree.txt)) and the icons are [Lucide](https://lucide.dev) (ISC). Not affiliated with Chess.com or Lichess.

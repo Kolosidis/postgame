@@ -1,5 +1,5 @@
 {
-  "src/Analysis.jsx": {
+  "src/pages/Analysis.jsx": {
     "react-hooks/exhaustive-deps": {
       "count": 1
     }
@@ -9,47 +9,52 @@
       "count": 1
     }
   },
-  "src/Games.jsx": {
+  "src/games/GameList.jsx": {
     "react-hooks/exhaustive-deps": {
-      "count": 2
+      "count": 1
     }
   },
-  "src/Openings.jsx": {
+  "src/games/Games.jsx": {
+    "react-hooks/exhaustive-deps": {
+      "count": 1
+    }
+  },
+  "src/pages/Openings.jsx": {
     "react-hooks/exhaustive-deps": {
       "count": 3
     }
   },
-  "src/Play.jsx": {
+  "src/pages/Play.jsx": {
     "react-hooks/exhaustive-deps": {
       "count": 4
     }
   },
-  "src/Puzzle.jsx": {
+  "src/train/Puzzle.jsx": {
     "react-hooks/exhaustive-deps": {
       "count": 1
     }
   },
-  "src/Puzzles.jsx": {
+  "src/train/Puzzles.jsx": {
     "react-hooks/exhaustive-deps": {
       "count": 1
     }
   },
-  "src/Review.jsx": {
+  "src/review/Review.jsx": {
     "react-hooks/exhaustive-deps": {
       "count": 2
     }
   },
-  "src/Timed.jsx": {
+  "src/train/Timed.jsx": {
     "react-hooks/exhaustive-deps": {
       "count": 1
     }
   },
-  "src/Train.jsx": {
+  "src/train/Train.jsx": {
     "react-hooks/exhaustive-deps": {
       "count": 1
     }
   },
-  "src/reviewHooks.js": {
+  "src/review/reviewHooks.js": {
     "react-hooks/exhaustive-deps": {
       "count": 1
     }

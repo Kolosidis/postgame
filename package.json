@@ -12,7 +12,7 @@
     "lint": "eslint . && prettier --check .",
     "test": "node --test",
     "test:ui": "playwright test",
-    "screenshots": "node docs/screenshots.js"
+    "screenshots": "node scripts/screenshots.js"
   },
   "dependencies": {
     "chess.js": "^1.4.0",

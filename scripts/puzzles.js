@@ -1,4 +1,4 @@
-// Makes src/puzzles.json and src/safe.json from the free (CC0) puzzle set at https://database.lichess.org
+// Makes src/content/puzzles.json and src/content/safe.json from the free (CC0) puzzle set at https://database.lichess.org
 //   curl -r 0-12000000 https://database.lichess.org/lichess_db_puzzle.csv.zst | zstd -dc > puzzles.csv
 //   node scripts/puzzles.js puzzles.csv
 // The start of the file is a fair sample: puzzles are sorted by a random id.
@@ -10,7 +10,7 @@ import { join } from 'node:path';
 import { createInterface } from 'node:readline';
 import { fileURLToPath } from 'node:url';
 import { Chess } from 'chess.js';
-import { parseInfo } from '../src/analysis.js';
+import { parseInfo } from '../src/chess/analysis.js';
 
 const here = (path) => fileURLToPath(new URL(path, import.meta.url));
 // Our topic: Lichess's themes. The first topic that fits gets the puzzle, so rare ones come first.
@@ -83,7 +83,7 @@ for (const p of rows) {
 for (const list of Object.values(topics)) list.sort((a, b) => a[1] - b[1]);
 const lines = (list) => `[\n${list.map((x) => JSON.stringify(x)).join(',\n')}\n]`;
 writeFileSync(
-  here('../src/puzzles.json'),
+  here('../src/content/puzzles.json'),
   `{\n${Object.entries(topics)
     .map(([t, list]) => `"${t}": ${lines(list)}`)
     .join(',\n')}\n}\n`,
@@ -155,5 +155,5 @@ await Promise.all([1, 2, 3, 4].map(() => work(startEngine())));
 rmSync(dir, { recursive: true });
 const mixed = ([fen]) => createHash('md5').update(fen).digest('hex'); // an order that gives no answer away
 drill.sort((a, b) => mixed(a).localeCompare(mixed(b)));
-writeFileSync(here('../src/safe.json'), `${lines(drill)}\n`);
+writeFileSync(here('../src/content/safe.json'), `${lines(drill)}\n`);
 console.log(`safe ${count(1)}, unsafe ${count(0)}`);

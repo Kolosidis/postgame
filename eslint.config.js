@@ -16,7 +16,7 @@ export default [
     rules: { 'react-hooks/rules-of-hooks': 'error', 'react-hooks/exhaustive-deps': 'error' },
   },
   // `use` is a helper there, not the React hook.
-  { files: ['src/more-openings.js'], rules: { 'react-hooks/rules-of-hooks': 'off' } },
+  { files: ['src/content/more-openings.js'], rules: { 'react-hooks/rules-of-hooks': 'off' } },
   // vite.config.js puts the list of files in front of the service worker.
   { files: ['src/sw.js'], languageOptions: { globals: { ...globals.serviceworker, FILES: 'readonly' } } },
 ];

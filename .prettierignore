@@ -4,10 +4,10 @@ test-results
 package-lock.json
 *.md
 # Content, laid out by hand
-src/basics.js
-src/book.js
-src/lessons.js
-src/more-openings.js
-src/variations.js
-src/*.json
+src/content/basics.js
+src/content/book.js
+src/content/lessons.js
+src/content/more-openings.js
+src/content/variations.js
+src/content/*.json
 eslint-suppressions.json

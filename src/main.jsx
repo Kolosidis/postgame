@@ -1,8 +1,8 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App.jsx';
-import Crash from './Crash.jsx';
-import { applySettings } from './settings.js';
+import Crash from './components/Crash.jsx';
+import { applySettings } from './lib/settings.js';
 import '@fontsource-variable/figtree';
 import './styles/index.scss';
 

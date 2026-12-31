@@ -13,7 +13,8 @@ const serviceWorker = {
     handler(_, bundle) {
       const files = [
         'manifest.webmanifest',
-        'icon-192.png',
+        'icons/app-192.png',
+        'icons/favicon.svg',
         ...Object.keys(bundle).filter((f) => f.startsWith('assets/') && !f.endsWith('.png')),
       ];
       this.emitFile({
@@ -47,7 +48,7 @@ const guide = {
       .replaceAll('<table>', '<div class="wide-table"><table>')
       .replaceAll('</table>', '</table></div>')
       // The size is in the file, so the page does not jump while pictures load.
-      .replace(/<img src="(docs\/[\w-]+\.png)"/g, (_, src) => {
+      .replace(/<img src="(docs\/images\/[\w-]+\.png)"/g, (_, src) => {
         const png = readFileSync(new URL(src, import.meta.url));
         return `<img loading="lazy" width="${png.readUInt32BE(16)}" height="${png.readUInt32BE(20)}" src="@@${pictures.push(src) - 1}@@"`;
       })
