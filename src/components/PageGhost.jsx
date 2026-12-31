@@ -232,7 +232,7 @@ const CardsGhost = ({ n, about, even }) => (
     {[...Array(n).keys()].map((i) => (
       <li key={i}>
         <a className="pictured">
-          <span className="art">
+          <span className={even ? 'art' : 'art whole'}>
             <Bone className="mini" />
           </span>
           <span className="foe">

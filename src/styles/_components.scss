@@ -259,7 +259,7 @@ input[type='checkbox'] {
     font-size: 1.1rem;
     font-weight: 700;
   }
-  // An opening, with the position it leads to.
+  // An opening or a kind of puzzle, with a position.
   .pictured {
     display: grid;
     grid-template-columns: 40% minmax(0, 1fr);
@@ -275,6 +275,13 @@ input[type='checkbox'] {
     .mini {
       width: 108%;
       margin-left: -16px;
+    }
+    // All of the board, clear of the text.
+    .whole .mini {
+      width: 86%;
+      max-width: 145px;
+      left: 6px;
+      margin: -8px auto 0;
     }
     .foe {
       align-self: end;

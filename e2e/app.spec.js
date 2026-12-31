@@ -731,6 +731,13 @@ test('the last lesson leads on to the endgames', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Checkmate with two rooks' })).toBeVisible();
 });
 
+test('an opening shows the position its lesson ends with', async ({ page }) => {
+  await page.goto('/#/openings');
+  const board = page.getByRole('link', { name: /^Italian Game/ }).locator('.mini > span');
+  await expect(board).toHaveCount(64);
+  await expect(board.nth(16)).toHaveClass('hot'); // a6, where the last move went
+});
+
 test('the lessons on beginner mistakes can be finished', async ({ page }) => {
   await page.goto('/#/train');
   await page.getByText('Beginner mistakes to avoid').click();

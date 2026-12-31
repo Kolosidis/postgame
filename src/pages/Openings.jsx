@@ -1,7 +1,6 @@
-import { useState } from 'react';
-import { Chess } from 'chess.js';
+import { useMemo, useState } from 'react';
 import { Mini } from '../components/Cards.jsx';
-import { ALL, LESSONS } from '../content/lessons.js';
+import { ALL, LESSONS, lessonSteps } from '../content/lessons.js';
 import Select from '../components/Select.jsx';
 import { usePlace } from '../lib/place.js';
 import { useTitle } from '../lib/title.js';
@@ -18,11 +17,6 @@ const numbered = (line) =>
     .split(' ')
     .map((san, i) => (i % 2 ? san : `${i / 2 + 1}. ${san}`))
     .join(' ');
-const reached = (line) => {
-  const chess = new Chess();
-  line.split(' ').forEach((san) => chess.move(san));
-  return chess.fen();
-};
 const plain = (text) => text.toLowerCase().replace(/[’']/g, '').normalize('NFD').replace(/\p{M}/gu, '');
 // By name or trap anywhere in the text, or by moves from the first one on.
 const fits = (l, asked) =>
@@ -115,12 +109,18 @@ function Index() {
   );
 }
 
+// Where the lesson ends, with its last move lit up.
+function LastMove({ lesson }) {
+  const { fen, to } = useMemo(() => lessonSteps(lesson.moves).at(-1), [lesson]);
+  return <Mini fen={fen} from="a8" to="h1" hot={to} flip={lesson.side === 'black'} />;
+}
+
 function Row({ lesson, name, done, moves }) {
   return (
     <a href={`#/openings/${lesson.id}`} className={moves ? 'pictured' : undefined}>
       {moves && (
-        <span className="art">
-          <Mini fen={reached(lesson.starts[0])} from="b6" to="g3" flip={lesson.side === 'black'} />
+        <span className="art whole">
+          <LastMove lesson={lesson} />
         </span>
       )}
       <span className="foe">
