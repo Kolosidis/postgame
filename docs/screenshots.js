@@ -90,6 +90,7 @@ async function visitor() {
     }),
   );
   const page = await context.newPage();
+  await page.clock.setFixedTime(new Date(2026, 10, 24, 12)); // the day after the last game
   await page.addInitScript(() => {
     Math.random = () => 0;
   }); // the same pictures every time
@@ -123,6 +124,8 @@ async function ownGames() {
 
   await page.getByLabel('Chess.com username').fill(ME);
   await button('Find games').click();
+  await page.getByRole('button', { name: /^Period/ }).click();
+  await button('This month').click();
   await page.getByText('CastleKid').waitFor();
 
   // Patterns reviews every game, which also fills the training page.

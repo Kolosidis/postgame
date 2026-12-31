@@ -271,8 +271,133 @@ details form {
   gap: 0.5rem;
   margin-bottom: 0.7rem;
   .actions {
+    min-width: 0;
     margin: 0;
   }
+}
+.react-datepicker__aria-live,
+.react-datepicker__sr-only {
+  @include unseen;
+}
+// The calendar (DateRange.jsx). None of the library's own styles are used.
+.react-datepicker-popper {
+  z-index: 5;
+  padding-block: 0.4rem;
+}
+.react-datepicker {
+  display: flex;
+  gap: 0.7rem;
+  padding: 0.7rem;
+  box-shadow: 0 8px 24px #0006;
+  @include surface;
+  @include up-to(560px) {
+    flex-direction: column;
+  }
+}
+// The periods with a name, before the calendar.
+.react-datepicker__children-container {
+  display: grid;
+  align-content: start;
+  order: -1;
+  gap: 0.2rem;
+  padding-right: 0.7rem;
+  border-right: 1px solid var(--line);
+  button {
+    border: 0;
+    text-align: left;
+    &:not(:hover, [aria-pressed='true']) {
+      background: none;
+    }
+  }
+  [aria-pressed='true'] {
+    background: var(--accent);
+    color: var(--on-accent);
+    font-weight: 600;
+  }
+  @include up-to(560px) {
+    grid-template-columns: 1fr 1fr;
+    padding: 0 0 0.6rem;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+}
+.react-datepicker__day-names,
+.react-datepicker__week {
+  display: grid;
+  grid-template-columns: repeat(7, 40px);
+  text-align: center;
+}
+.react-datepicker__day-name {
+  padding-block: 0.4rem;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+.react-datepicker__day {
+  height: 38px;
+  margin-block: 1px;
+  border-radius: 8px;
+  line-height: 38px;
+  cursor: pointer;
+  &:hover {
+    background: var(--hover);
+  }
+  &:focus-visible {
+    outline: 2px solid var(--link);
+    outline-offset: -2px;
+  }
+}
+.react-datepicker__day--outside-month {
+  color: var(--muted);
+}
+.react-datepicker__day--today {
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.react-datepicker__day--in-range,
+.react-datepicker__day--in-selecting-range {
+  border-radius: 0;
+  background: var(--hover);
+}
+.react-datepicker__day--range-start,
+.react-datepicker__day--range-end,
+.react-datepicker__day--selecting-range-start {
+  &,
+  &:hover {
+    border-radius: 8px;
+    background: var(--accent);
+    color: var(--on-accent);
+    font-weight: 700;
+  }
+}
+.react-datepicker__day--disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.calhead {
+  display: flex;
+  align-items: center;
+  gap: 0.2rem;
+  strong {
+    flex: 1;
+    text-align: center;
+  }
+  button {
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    border: 0;
+    &:not(:hover) {
+      background: none;
+    }
+  }
+}
+.none {
+  display: grid;
+  justify-items: start;
+  gap: 0.7rem;
 }
 .synced:not(:empty) {
   margin-bottom: 0.7rem;

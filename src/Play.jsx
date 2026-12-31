@@ -8,6 +8,7 @@ import { MoveInput } from './Retry.jsx';
 import { readFen } from './position.js';
 import { pgnRoute, playRoute } from './route.js';
 import { usePieces } from './pieces.jsx';
+import Select from './Select.jsx';
 import { useSettings } from './settings.js';
 import { playMove } from './sound.js';
 import { storage } from './storage.js';
@@ -146,11 +147,12 @@ function Choose({ from, onStart }) {
         </fieldset>
         <label className="turn">
           You play
-          <select value={side} onChange={(e) => setSide(e.target.value)}>
-            <option value="white">White</option>
-            <option value="black">Black</option>
-            <option value="random">Surprise me</option>
-          </select>
+          <Select
+            label="You play"
+            options={{ white: 'White', black: 'Black', random: 'Surprise me' }}
+            value={side}
+            onChange={setSide}
+          />
         </label>
         <label className="toggle">
           <input type="checkbox" name="coach" defaultChecked />{' '}

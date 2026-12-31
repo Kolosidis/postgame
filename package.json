@@ -19,7 +19,9 @@
     "lucide-react": "^1.97.0",
     "react": "^19.3.1",
     "react-chessboard": "^5.12.4",
-    "react-dom": "^19.3.1"
+    "react-datepicker": "^9.1.0",
+    "react-dom": "^19.3.1",
+    "react-select": "^5.10.2"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

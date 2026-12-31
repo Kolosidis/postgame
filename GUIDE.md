@@ -55,7 +55,7 @@ No account on either site? Press **See this example review** on the first page.
 
 ## Finding a game
 
-**From Chess.com or Lichess.** Choose the site next to the username box. The list shows your newest month first. From Lichess you get the latest 100 games of each month. Each game shows:
+**From Chess.com or Lichess.** Choose the site next to the username box. The list opens with the games you finished today. From Lichess you get the latest 100 games of each month. Each game shows:
 
 - whether you won, lost or drew
 - a small square with the colour you played
@@ -64,7 +64,7 @@ No account on either site? Press **See this example review** on the first page.
 - Chess.com's own accuracy score, if it has one
 - **Reviewed**, if you have already reviewed it here
 
-Use the month menu for older games and **Show more** for the rest of the month. The results menu shows only the games you won, lost or drew. **Sync games** checks for games you have just finished. The site can take a while to list a new game, so try again later if it is missing.
+Press the first button to see other days: **Yesterday**, **This week** (from Monday), **This month** or **This year**, or press the first and the last day you want in the calendar beside them, such as 1 and 31 December. If there is nothing to show, a button takes you to your newest month. **Show more** lists the rest of a long period. The results menu shows only the games you won, lost or drew. **Sync games** checks for games you have just finished. The site can take a while to list a new game, so try again later if it is missing.
 
 ![The game list: results, opponents, openings and which games are reviewed](docs/games.png)
 

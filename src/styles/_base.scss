@@ -78,17 +78,8 @@ button > svg,
   }
 }
 input:not([type='checkbox'], [type='radio']),
-select,
 textarea {
   --pico-form-element-border-color: var(--line);
-}
-select {
-  width: auto;
-  background-position:
-    right calc(0.9rem + 5px) center,
-    right 0.9rem center;
-  background-size: 6px 6px;
-  cursor: pointer;
 }
 input:is([type='checkbox'], [type='radio']) {
   flex: none;

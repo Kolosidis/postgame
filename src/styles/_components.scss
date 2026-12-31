@@ -75,6 +75,7 @@
 }
 .turn {
   display: flex;
+  white-space: nowrap;
   align-items: center;
   gap: 0.7rem;
 }
@@ -329,5 +330,78 @@ input[type='checkbox'] {
     &::first-letter {
       text-transform: uppercase;
     }
+  }
+}
+
+// A dropdown (Select.jsx). The library places the parts; these are the looks.
+.select {
+  max-width: 100%;
+  width: calc(var(--widest) + 3.6rem); // as wide as its longest option, so it never jumps
+  font-weight: 400;
+  .select__control {
+    gap: 0.5rem;
+    min-height: 42px;
+    padding: 0 0.8rem;
+    border: 1px solid var(--line);
+    border-radius: 11px;
+    background: var(--raised);
+    color: var(--text);
+    cursor: pointer;
+    &:hover {
+      background: var(--hover);
+    }
+  }
+  .select__control--is-focused {
+    border-color: var(--link);
+    box-shadow: 0 0 0 1px var(--link);
+  }
+  .select__control--is-disabled {
+    opacity: 0.5;
+  }
+  .select__arrow {
+    color: var(--muted);
+    transition: rotate 0.15s;
+  }
+  .select__control--menu-is-open .select__arrow {
+    rotate: 180deg;
+  }
+  // The field that takes the keys is never seen, whatever the form around it does to its own fields.
+  .select__value-container input {
+    position: absolute;
+    width: 1px;
+    min-width: 0;
+    height: 1px;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    outline: 0;
+  }
+  .select__menu {
+    z-index: 5;
+    margin-block: 0.4rem;
+    padding: 0.3rem;
+    box-shadow: 0 8px 24px #0006;
+    @include surface;
+  }
+  .select__option {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    min-height: 40px;
+    padding: 0.3rem 0.6rem;
+    border-radius: 8px;
+    cursor: pointer;
+    svg {
+      flex: none;
+      color: var(--link);
+    }
+  }
+  .select__option--is-focused {
+    background: var(--hover);
+  }
+  .select__option--is-selected {
+    font-weight: 600;
   }
 }

@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { Settings as Cog } from 'lucide-react';
 import { makeBackup, restoreBackup } from './backup.js';
 import { playMove } from './sound.js';
+import Select from './Select.jsx';
 import { BOARDS, PIECES, saveSettings, useSettings } from './settings.js';
 
 export default function Settings() {
@@ -40,38 +41,29 @@ export default function Settings() {
         </a>
         <label>
           Theme
-          <select value={s.theme} onChange={(e) => set({ theme: e.target.value })}>
-            <option value="auto">Same as device</option>
-            <option value="light">Light</option>
-            <option value="dark">Dark</option>
-          </select>
+          <Select
+            label="Theme"
+            options={{ auto: 'Same as device', light: 'Light', dark: 'Dark' }}
+            value={s.theme}
+            onChange={(theme) => set({ theme })}
+          />
         </label>
         <label>
           Board
-          <select value={s.board} onChange={(e) => set({ board: e.target.value })}>
-            {Object.entries(BOARDS).map(([k, v]) => (
-              <option key={k} value={k}>
-                {v}
-              </option>
-            ))}
-          </select>
+          <Select label="Board" options={BOARDS} value={s.board} onChange={(board) => set({ board })} />
         </label>
         <label>
           Pieces
-          <select value={s.pieces} onChange={(e) => set({ pieces: e.target.value })}>
-            {Object.entries(PIECES).map(([k, v]) => (
-              <option key={k} value={k}>
-                {v}
-              </option>
-            ))}
-          </select>
+          <Select label="Pieces" options={PIECES} value={s.pieces} onChange={(pieces) => set({ pieces })} />
         </label>
         <label>
           Analysis
-          <select value={s.deep ? 'deep' : 'normal'} onChange={(e) => set({ deep: e.target.value === 'deep' })}>
-            <option value="normal">Normal</option>
-            <option value="deep">Deep (slower)</option>
-          </select>
+          <Select
+            label="Analysis"
+            options={{ normal: 'Normal', deep: 'Deep (slower)' }}
+            value={s.deep ? 'deep' : 'normal'}
+            onChange={(v) => set({ deep: v === 'deep' })}
+          />
         </label>
         <label className="check">
           <input

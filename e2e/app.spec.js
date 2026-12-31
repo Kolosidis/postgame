@@ -4,11 +4,15 @@ import { expect, test } from '@playwright/test';
 
 const PGN = '[White "Ann"]\n[Black "Bob"]\n[Result "1-0"]\n\n1. e4 e5 2. Nf3 Nc6 1-0';
 const URL = 'https://www.chess.com/game/live/111';
+const month = (ago = 0) => {
+  const d = new Date();
+  return new Date(d.getFullYear(), d.getMonth() - ago, 15).toLocaleDateString('sv').slice(0, 7).replace('-', '/');
+};
 const GAME = {
   url: URL,
   rules: 'chess',
   time_class: 'blitz',
-  end_time: 1.7e9,
+  end_time: Date.now() / 1000, // the list opens with the games of today
   pgn: PGN,
   white: { username: 'Ann', rating: 1500, result: 'win' },
   black: { username: 'Bob', rating: 1500, result: 'resigned' },
@@ -19,7 +23,7 @@ const REPEATED = `#/pgn/${encodeURIComponent('1. Nf3 Nf6 2. Ng1 Ng8 3. Nf3 Nf6 4
 test.beforeEach(({ context }) =>
   context.route('https://api.chess.com/**', (route) =>
     route.fulfill({
-      json: route.request().url().endsWith('/archives') ? { archives: ['x/2024/01'] } : { games: [GAME] },
+      json: route.request().url().endsWith('/archives') ? { archives: [`x/${month()}`] } : { games: [GAME] },
     }),
   ),
 );
@@ -35,6 +39,12 @@ const remember = (page, items) =>
 const square = (page, name) => page.locator(`[data-square="${name}"]`).filter({ visible: true });
 const more = (page) => page.getByLabel('More actions').click(); // in a review: the actions needed less often
 const reviewed = (page) => expect(page.getByText('Your review is ready')).toBeVisible({ timeout: 35000 });
+
+const dropdown = (page, label) => page.locator('.select').filter({ has: page.getByRole('combobox', { name: label }) });
+async function choose(page, label, option) {
+  await dropdown(page, label).click();
+  await page.getByRole('option', { name: option, exact: true }).click();
+}
 
 test('a crash shows a way out instead of a blank page', async ({ page }) => {
   await remember(page, { [`review1:${URL}`]: `${Date.now()}[null,null,null,null,null]` }); // a damaged review
@@ -85,7 +95,7 @@ test('picking a game after a broken link corrects the address', async ({ page })
   await page.goto('/#/game/Ann/2024/01/999');
   await expect(page.getByText('could not be found')).toBeVisible();
   await page.getByRole('button', { name: /vs Bob/ }).click();
-  await expect(page).toHaveURL(/#\/game\/Ann\/2024\/01\/111$/);
+  await expect(page).toHaveURL(new RegExp(`#/game/Ann/${month()}/111$`));
 });
 
 test('data moves from localStorage to IndexedDB, and later changes last', async ({ page }) => {
@@ -154,7 +164,7 @@ test('a game pasted as Black is about Black, also after a reload', async ({ page
   await page.goto('/');
   await page.getByText('Paste a PGN', { exact: true }).click();
   await page.getByLabel('PGN', { exact: true }).fill('1. e4 e5 2. Qh5 Ke7 3. Qxe5# 1-0');
-  await page.getByLabel('Your side').selectOption('black');
+  await choose(page, 'Your side', 'Black');
   await page.getByRole('button', { name: 'Review this game' }).click();
   await reviewed(page);
   await expect(page.getByRole('button', { name: /Practise Black’s mistakes/ })).toBeVisible();
@@ -186,7 +196,7 @@ test('the first page turns on beginner mode, and the review says what to learn',
   await page.getByLabel(/new to chess/).check();
   await page.getByText('Paste a PGN', { exact: true }).click();
   await page.getByLabel('PGN', { exact: true }).fill('1. e4 e5 2. Qh5 Ke7 3. Qxe5# 1-0');
-  await page.getByLabel('Your side').selectOption('black');
+  await choose(page, 'Your side', 'Black');
   await page.getByRole('button', { name: 'Review this game' }).click();
   await reviewed(page);
   await expect(page.getByRole('heading', { name: 'What Black can learn from this game' })).toBeVisible();
@@ -326,6 +336,8 @@ test('Lichess games can be found, reviewed and reopened', async ({ page, context
   await page.getByRole('radio', { name: 'Lichess' }).check();
   await page.getByLabel('Lichess username').fill('Ann');
   await page.getByRole('button', { name: 'Find games' }).click();
+  await expect(page.getByText('No standard chess games today so far.')).toBeVisible();
+  await page.getByRole('button', { name: 'Show Nov 2023' }).click(); // the newest month there is
   await page.getByRole('button', { name: /vs Bob/ }).click();
   await reviewed(page);
   await expect(page).toHaveURL(/#\/lichess\/Ann\/2023\/11\/abcd1234$/);
@@ -333,6 +345,7 @@ test('Lichess games can be found, reviewed and reopened', async ({ page, context
   await expect(page.getByRole('link', { name: 'View this game on Lichess' })).toBeVisible();
   await page.goto('/#/');
   await page.reload();
+  await page.getByRole('button', { name: 'Show Nov 2023' }).click();
   await expect(page.getByRole('button', { name: /vs Bob.*Reviewed/ })).toBeVisible(); // still on Lichess
 });
 
@@ -482,7 +495,7 @@ test('the games against the clock count and keep the best score', async ({ page 
 test('other pieces can be chosen, and a right move lights up', async ({ page }) => {
   await page.goto('/#/train/m-rook');
   await page.getByRole('button', { name: 'Settings' }).click();
-  await page.getByLabel('Pieces').selectOption('merida');
+  await choose(page, 'Pieces', 'Merida');
   await page.keyboard.press('Escape');
   const picture = page.locator('main:not([hidden]) .board img.piece').first();
   await expect.poll(() => picture.evaluate((i) => i.complete && i.naturalWidth > 0)).toBe(true);
@@ -549,18 +562,17 @@ test('patterns can look at the last games played as one colour', async ({ page, 
     ...Array.from({ length: 10 }, (_, i) => game(20 + i, 'Bob', 'Ann', '1. e4 e5 2. Bc4 Nc6 3. Qh5 Nf6 4. Qxf7#')),
   ];
   await context.route('https://api.chess.com/**', (route) =>
-    route.fulfill({ json: route.request().url().endsWith('/archives') ? { archives: ['x/2024/01'] } : { games } }),
+    route.fulfill({ json: route.request().url().endsWith('/archives') ? { archives: [`x/${month()}`] } : { games } }),
   );
   await page.goto('/');
   await page.getByLabel('Chess.com username').fill('Ann');
   await page.getByRole('button', { name: 'Find games' }).click();
   await page.getByRole('button', { name: 'Patterns' }).click();
-  const colour = page.getByLabel('Your colour');
   const find = page.getByRole('button', { name: 'Find my patterns' });
-  await expect(colour).toHaveValue('');
+  await expect(dropdown(page, 'Your colour')).toHaveText(/All colours$/);
   await find.click();
   await expect(page.getByText('Those games were too short')).toBeVisible(); // the last ten are all as Black
-  await colour.selectOption('White');
+  await choose(page, 'Your colour', 'White');
   await find.click();
   await expect(page.getByText(/^1 game, /)).toBeVisible({ timeout: 40000 }); // looks past them
   const opening = page.locator('details.opening').first(); // unfolded, and folds away
@@ -568,7 +580,7 @@ test('patterns can look at the last games played as one colour', async ({ page, 
   await opening.locator('summary').click();
   await expect(opening.getByText(/To improve|No weak moves/).first()).toBeHidden();
   await expect(page.locator('table.stats').first()).toHaveCSS('display', 'table'); // no other style shares its name
-  await colour.selectOption('Black');
+  await choose(page, 'Your colour', 'Black');
   await find.click();
   await expect(page.getByText('Those games were too short')).toBeVisible();
 });
@@ -577,7 +589,9 @@ test('stopping the search for patterns stops it, and says when there is nothing 
   const pgn = '1. e4 e5 2. Nf3 d6 3. Bc4 Bg4 4. Nc3 g6 5. Nxe5 Bxd1 6. Bxf7+ Ke7 7. Nd5# 1-0'; // long enough to be analysed
   await context.route('https://api.chess.com/**', (route) =>
     route.fulfill({
-      json: route.request().url().endsWith('/archives') ? { archives: ['x/2024/01'] } : { games: [{ ...GAME, pgn }] },
+      json: route.request().url().endsWith('/archives')
+        ? { archives: [`x/${month()}`] }
+        : { games: [{ ...GAME, pgn }] },
     }),
   );
   await page.goto('/');
@@ -643,7 +657,7 @@ test('a review rates the game, and a bot plays on at the rating of the opponent'
   await context.route('https://api.chess.com/**', (route) =>
     route.fulfill({
       json: route.request().url().endsWith('/archives')
-        ? { archives: ['x/2024/01'] }
+        ? { archives: [`x/${month()}`] }
         : { games: [{ ...GAME, pgn, black: { ...GAME.black, rating: 1937 } }] },
     }),
   );
@@ -656,7 +670,7 @@ test('a review rates the game, and a bot plays on at the rating of the opponent'
   await more(page);
   await page.getByRole('link', { name: 'Play on against a bot rated 1937' }).click();
   await expect(page.getByRole('radio', { name: /Like your opponent \(1937\)/ })).toBeChecked();
-  await expect(page.getByLabel('You play')).toHaveValue('white');
+  await expect(dropdown(page, 'You play')).toHaveText(/White$/);
   await page.getByRole('button', { name: 'Start the game' }).click();
   await expect(page.getByText(/The bot played/)).toBeVisible({ timeout: 15000 }); // Black was to move
   await expect(page.getByRole('heading', { name: /Rated 1937/ })).toBeVisible();
@@ -819,4 +833,97 @@ test('the meaning of a word opens beside the word', async ({ page }) => {
     expect(box.x + box.width).toBeLessThanOrEqual(width);
     await page.keyboard.press('Escape');
   }
+});
+
+test('a dropdown works with the keys, and inside Settings', async ({ page }) => {
+  await page.goto('/#/play');
+  const side = page.getByRole('combobox', { name: 'You play' });
+  await side.focus();
+  await page.keyboard.press('ArrowDown'); // opens at the current choice
+  await expect(page.getByRole('option')).toHaveText(['White', 'Black', 'Surprise me']);
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('Enter');
+  await expect(dropdown(page, 'You play')).toHaveText(/Black$/);
+  await expect(page.getByRole('option')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Settings' }).click();
+  await choose(page, 'Theme', 'Dark');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await dropdown(page, 'Theme').click();
+  await page.keyboard.press('Escape'); // closes the list only, then Settings
+  await expect(page.getByRole('option')).toHaveCount(0);
+  await expect(page.locator('#settings')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#settings')).toBeHidden();
+});
+
+test('the game list shows a period, or the days between two dates', async ({ page, context }) => {
+  const now = new Date();
+  const [y, m, d] = [now.getFullYear(), now.getMonth(), now.getDate()];
+  const at = (id, ...day) => ({
+    ...GAME,
+    url: URL + id,
+    end_time: new Date(...day, 0, 1) / 1000,
+    black: { ...GAME.black, username: `Foe${id}` },
+  });
+  // Today, yesterday, and the 10th and 20th of the month before last, each in its own month's archive.
+  const games = [at(1, y, m, d), at(2, y, m, d - 1), at(3, y, m - 2, 20), at(4, y, m - 2, 10)];
+  const asked = [];
+  const inMonth = (g) => new Date(g.end_time * 1000).toLocaleDateString('sv').slice(0, 7).replace('-', '/');
+  await context.route('https://api.chess.com/**', (route) => {
+    const url = route.request().url();
+    if (url.endsWith('/archives')) return route.fulfill({ json: { archives: [2, 1, 0].map((n) => `x/${month(n)}`) } });
+    asked.push(url.split('/').slice(-2).join('/'));
+    return route.fulfill({ json: { games: games.filter((g) => inMonth(g) === asked.at(-1)).reverse() } });
+  });
+  await page.goto('/');
+  await page.getByLabel('Chess.com username').fill('Ann');
+  await page.getByRole('button', { name: 'Find games' }).click();
+  const foes = page.locator('.games .foe > span');
+  const opener = page.getByRole('button', { name: /^Period/ });
+  const period = async (name) => {
+    await opener.click();
+    await page.getByRole('button', { name, exact: true }).click();
+    await expect(opener).toHaveText(name);
+  };
+  await expect(opener).toHaveText('Today so far');
+  await expect(foes).toHaveText([/Foe1/]);
+  await period('Yesterday');
+  await expect(foes).toHaveText([/Foe2/]);
+
+  const days = page.locator('.react-datepicker__day:not(.react-datepicker__day--outside-month)');
+  const day = (n) => days.getByText(String(n), { exact: true }).click();
+  await opener.click();
+  await page.getByRole('button', { name: 'Previous month' }).click();
+  await page.getByRole('button', { name: 'Previous month' }).click();
+  await day(1);
+  await day(15); // the calendar closes by itself
+  await expect(days).toHaveCount(0);
+  await expect(foes).toHaveText([/Foe4/]);
+  await opener.focus();
+  await page.keyboard.press('Enter');
+  await day(10);
+  await day(25);
+  await expect(foes).toHaveText([/Foe3/, /Foe4/]);
+  await opener.click(); // half a choice is dropped for a period with a name
+  await day(22);
+  await page.getByRole('button', { name: 'Yesterday', exact: true }).click();
+  await expect(opener).toHaveText('Yesterday');
+  await expect(foes).toHaveText([/Foe2/]);
+  await opener.click(); // one day only, then away: nothing there, and the newest month is one press away
+  await page.getByRole('button', { name: 'Previous month' }).click();
+  await day(15);
+  await page.keyboard.press('Escape');
+  await expect(foes).toHaveCount(0);
+  await page.getByRole('button', { name: /^Show / }).click();
+  await expect(foes.first()).toHaveText(/Foe1/);
+  await expect(page.getByText('Loading more games…')).toHaveCount(0);
+  const before = asked.length;
+  await period('Yesterday');
+  await expect(foes).toHaveText([/Foe2/]);
+  expect(asked.length).toBe(before); // a loaded month is not asked for again
+  await page.setViewportSize({ width: 340, height: 700 });
+  await opener.click();
+  const box = await page.locator('.react-datepicker').boundingBox();
+  expect(Math.min(box.x, box.y)).toBeGreaterThanOrEqual(0);
+  expect(box.x + box.width).toBeLessThanOrEqual(340); // fits on a small phone
 });

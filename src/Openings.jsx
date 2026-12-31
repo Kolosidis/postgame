@@ -6,6 +6,7 @@ import Board from './Board.jsx';
 import { Mini } from './Cards.jsx';
 import { ALL, LESSONS, lessonSteps } from './lessons.js';
 import { MoveInput } from './Retry.jsx';
+import Select from './Select.jsx';
 import { START } from './position.js';
 import { playMove } from './sound.js';
 import { storage } from './storage.js';
@@ -99,17 +100,18 @@ function Index() {
             value={q}
             onChange={(e) => set({ q: e.target.value })}
           />
-          <select aria-label="Side" value={side} onChange={(e) => set({ side: e.target.value })}>
-            <option value="">Both sides</option>
-            <option value="white">You play White</option>
-            <option value="black">You play Black</option>
-          </select>
-          <select aria-label="Level" value={level} onChange={(e) => set({ level: e.target.value })}>
-            <option value="">Any level</option>
-            {LEVELS.map((x) => (
-              <option key={x}>{x}</option>
-            ))}
-          </select>
+          <Select
+            label="Side"
+            options={{ '': 'Both sides', white: 'You play White', black: 'You play Black' }}
+            value={side}
+            onChange={(v) => set({ side: v })}
+          />
+          <Select
+            label="Level"
+            options={{ '': 'Any level', ...Object.fromEntries(LEVELS.map((x) => [x, x])) }}
+            value={level}
+            onChange={(v) => set({ level: v })}
+          />
         </div>
         <p className="unseen" role="status">
           {narrow ? `${list.length} lessons found` : ''}
@@ -196,19 +198,14 @@ function Lesson({ lesson }) {
         <p className="back">
           <Back to="#/openings">All openings</Back>
         </p>
-        <select
-          aria-label="Variation"
+        <Select
+          label="Variation"
+          options={Object.fromEntries(family.map((l) => [l.id, l.label]))}
           value={lesson.id}
-          onChange={(e) => {
-            window.location.hash = `#/openings/${e.target.value}`;
+          onChange={(id) => {
+            window.location.hash = `#/openings/${id}`;
           }}
-        >
-          {family.map((l) => (
-            <option key={l.id} value={l.id}>
-              {l.label}
-            </option>
-          ))}
-        </select>
+        />
         <h1>{lesson.name}</h1>
         <div className="tabs" role="group" aria-label="Parts of the lesson">
           <button aria-pressed={tab === 'learn'} onClick={() => setTab('learn')}>

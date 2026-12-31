@@ -1,10 +1,12 @@
-import { lazy, Suspense, useEffect, useState } from 'react';
-import { ArrowRight, ClipboardPaste, Lightbulb, RefreshCw, Search, User } from 'lucide-react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { ArrowRight, CalendarDays, ClipboardPaste, Lightbulb, RefreshCw, Search, User } from 'lucide-react';
 import Board from './Board.jsx';
 import { BotsArt, Cards, MarksArt, Mini } from './Cards.jsx';
 import { Badge } from './ratings.jsx';
+import Select from './Select.jsx';
 import { openingName, viewFrom } from './chesscom.js';
 import Flash from './Flash.jsx';
+import { dayOf, daysOf, monthDays, monthsOf, PERIODS, within } from './periods.js';
 import { saveSettings, useSettings } from './settings.js';
 import { SITES } from './sites.js';
 import { storage } from './storage.js';
@@ -12,6 +14,7 @@ import { hasReview, save, savedGames } from './store.js';
 import { dueCards } from './train.js';
 
 const Patterns = lazy(() => import('./Patterns.jsx')); // needs the opening lessons, a big part of the app
+const DateRange = lazy(() => import('./DateRange.jsx')); // brings a calendar along
 
 const PAGE = 20;
 const monthName = (m) =>
@@ -146,12 +149,8 @@ export default function Games({ hidden, badLink, onBadLinkSeen, onOpen, onPgn })
       }}
     >
       <textarea name="pgn" aria-label="PGN" rows="7" required placeholder="1. e4 e5 2. Nf3 Nc6 …" />
-      <label>
-        Your side{' '}
-        <select name="side">
-          <option value="white">White</option>
-          <option value="black">Black</option>
-        </select>
+      <label className="turn">
+        Your side <Select label="Your side" name="side" options={{ white: 'White', black: 'Black' }} />
       </label>
       <button className="primary">Review this game</button>
     </form>
@@ -293,56 +292,78 @@ export default function Games({ hidden, badLink, onBadLinkSeen, onOpen, onPgn })
   );
 }
 
-// One player's games, a month at a time, and the patterns across them.
+// One player's games in a period, and the patterns across them.
 function GameList({ player, syncing, setSyncing, onMonths, setError, onOpen }) {
-  const [month, setMonth] = useState(player.months[0]);
-  const [games, setGames] = useState(null);
-  const [failed, setFailed] = useState(false); // this month could not be loaded
+  const [period, setPeriod] = useState('today');
+  const [dates, setDates] = useState(null); // { from, to }, when period is 'dates'
+  const [games, setGames] = useState([]); // of this period, newest first; more may be on their way
+  const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false); // something could not be loaded
   const [view, setView] = useState('games');
   const [synced, setSynced] = useState(''); // result of the last sync
   const [shown, setShown] = useState(PAGE);
   const [only, setOnly] = useState(''); // '', 'Won', 'Lost' or 'Drew'
-  const list = games?.filter((g) => !only || viewFrom(g, player.user).result === only);
+  const loaded = useRef(new Map()); // month → its games, so another period does not ask for them again
+  const list = games.filter((g) => !only || viewFrom(g, player.user).result === only);
+  const newest = player.months[0];
+  const oldest = monthDays(player.months.at(-1)).from;
 
   useEffect(() => {
     const ctl = new AbortController();
-    setGames(null);
-    setFailed(false);
-    setShown(PAGE);
-    setSynced('');
-    SITES[player.site]
-      .fetchGames(player.user, month, ctl.signal)
-      .then((g) => !ctl.signal.aborted && setGames(g))
-      .catch((err) => {
+    const days = daysOf(period, dates);
+    (async () => {
+      const found = [];
+      setGames([]);
+      setLoading(true);
+      setFailed(false);
+      setShown(PAGE);
+      try {
+        // One after the other: the sites refuse many questions at once.
+        for (const month of monthsOf(player.months, days)) {
+          const all =
+            loaded.current.get(month) ?? (await SITES[player.site].fetchGames(player.user, month, ctl.signal));
+          if (ctl.signal.aborted) return;
+          loaded.current.set(month, all);
+          found.push(...all.filter((g) => within(g, days)));
+          setGames([...found]);
+        }
+      } catch (err) {
         if (ctl.signal.aborted) return;
         setFailed(true);
         setError(err.message);
-      });
+      }
+      setLoading(false);
+    })();
     return () => ctl.abort();
-  }, [player, month]);
+  }, [player, period, dates]);
 
-  // Checks Chess.com for newly finished games and shows the latest month.
+  function show(period, dates) {
+    setError('');
+    setSynced('');
+    setPeriod(period);
+    setDates(dates);
+  }
+
+  // Checks the site for newly finished games.
   async function sync() {
     setSyncing(true);
     setSynced('');
     setError('');
     try {
       const months = await SITES[player.site].fetchMonths(player.user);
-      if (months[0] !== month || !games) {
-        onMonths(months);
-        setMonth(months[0]);
-      } else {
-        const latest = await SITES[player.site].fetchGames(player.user, month);
-        const known = new Set(games.map((g) => g.url));
-        const added = latest.filter((g) => !known.has(g.url)).length;
-        setGames(latest);
-        setFailed(false);
+      const latest = await SITES[player.site].fetchGames(player.user, months[0]);
+      const before = loaded.current.get(months[0]);
+      const known = new Set((before ?? loaded.current.get(newest))?.map((g) => g.url));
+      const added = latest.filter((g) => !known.has(g.url)).length;
+      loaded.current.set(months[0], latest);
+      onMonths(months); // shows the period again
+      if (!known.size) setSynced('The list is up to date.');
+      else
         setSynced(
           added
             ? `${added} new ${added === 1 ? 'game' : 'games'} added.`
             : `No new games yet. ${SITES[player.site].name} can take a while to list a game you just finished.`,
         );
-      }
     } catch (err) {
       setError(err.message);
     }
@@ -374,34 +395,24 @@ function GameList({ player, syncing, setSyncing, onMonths, setError, onOpen }) {
         <div className="listhead">
           <h2 className="unseen">Game list</h2>
           <div className="actions">
-            <select
-              aria-label="Month"
-              disabled={syncing}
-              value={month}
-              onChange={(e) => {
-                setError('');
-                setMonth(e.target.value);
-              }}
+            <Suspense
+              fallback={
+                <button disabled>
+                  <CalendarDays size="1.1em" /> {PERIODS[period]}
+                </button>
+              }
             >
-              {player.months.map((m) => (
-                <option key={m} value={m}>
-                  {monthName(m)}
-                </option>
-              ))}
-            </select>
-            <select
-              aria-label="Result"
+              <DateRange period={period} dates={dates} min={oldest} onChange={show} />
+            </Suspense>
+            <Select
+              label="Result"
+              options={{ '': 'All results', Won: 'Won', Lost: 'Lost', Drew: 'Drawn' }}
               value={only}
-              onChange={(e) => {
-                setOnly(e.target.value);
+              onChange={(result) => {
+                setOnly(result);
                 setShown(PAGE);
               }}
-            >
-              <option value="">All results</option>
-              <option value="Won">Won</option>
-              <option value="Lost">Lost</option>
-              <option value="Drew">Drawn</option>
-            </select>
+            />
             <button onClick={sync} disabled={syncing}>
               <RefreshCw size="1em" /> {syncing ? 'Syncing…' : 'Sync games'}
             </button>
@@ -410,18 +421,26 @@ function GameList({ player, syncing, setSyncing, onMonths, setError, onOpen }) {
         <p className="synced" role="status">
           {synced}
         </p>
-        {!games && !failed && <Ghosts />}
-        {!games && failed && !syncing && <p>These games could not be loaded. Press Sync games to try again.</p>}
-        {games?.length === 0 && <p>No standard chess games this month. Try another month.</p>}
-        {games?.length > 0 && !list.length && (
-          <p>No {only === 'Drew' ? 'drawn' : only.toLowerCase()} games this month.</p>
+        {loading && !list.length && <Ghosts />}
+        {failed && !syncing && (
+          <p>{games.length ? 'Some of these' : 'These'} games could not be loaded. Press Sync games to try again.</p>
+        )}
+        {!loading && !failed && !list.length && (
+          <div className="none">
+            <p>
+              No {only === 'Drew' ? 'drawn' : only ? only.toLowerCase() : 'standard chess'} games{' '}
+              {period === 'dates' ? 'between these dates' : PERIODS[period].toLowerCase()}.
+            </p>
+            {!only && <button onClick={() => show('dates', monthDays(newest))}>Show {monthName(newest)}</button>}
+          </div>
         )}
         <ul className="games">
-          {list?.slice(0, shown).map((g) => (
+          {list.slice(0, shown).map((g) => (
             <GameRow key={g.url} game={g} user={player.user} onOpen={onOpen} />
           ))}
         </ul>
-        {list?.length > shown && (
+        {loading && list.length > 0 && <p role="status">Loading more games…</p>}
+        {list.length > shown && (
           <button className="more" onClick={() => setShown(shown + PAGE)}>
             Show more ({list.length - shown} left)
           </button>
@@ -438,6 +457,8 @@ const Ghosts = () => (
     ))}
   </ul>
 );
+
+const thisYear = (game) => dayOf(new Date(game.end_time * 1000)).slice(0, 4) === dayOf(new Date()).slice(0, 4);
 
 function GameRow({ game, user, onOpen }) {
   const { side, foe, result } = viewFrom(game, user);
@@ -459,7 +480,11 @@ function GameRow({ game, user, onOpen }) {
           </span>
           <small>
             {game.time_class},{' '}
-            {new Date(game.end_time * 1000).toLocaleDateString('en', { day: 'numeric', month: 'short' })}
+            {new Date(game.end_time * 1000).toLocaleDateString('en', {
+              day: 'numeric',
+              month: 'short',
+              year: thisYear(game) ? undefined : 'numeric',
+            })}
           </small>
         </span>
       </button>

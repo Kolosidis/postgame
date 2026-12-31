@@ -6,6 +6,7 @@ import { analyseGame } from './engine.js';
 import Flash from './Flash.jsx';
 import { gameReport, summarise } from './patterns.js';
 import { gameRoute } from './route.js';
+import Select from './Select.jsx';
 import { fetchRecent } from './sites.js';
 import { recordGame } from './train.js';
 import { hasReview, loadReview, saveGame, saveReview } from './store.js';
@@ -86,28 +87,34 @@ export default function Patterns({ site, user, months, onOpen }) {
   return (
     <div className="patterns">
       <form className="actions" onSubmit={start}>
-        <select
-          aria-label="Number of games"
+        <Select
+          label="Number of games"
+          options={{ 10: 'Last 10 games', 20: 'Last 20 games' }}
           value={amount}
           disabled={!!run}
-          onChange={(e) => setAmount(+e.target.value)}
-        >
-          <option value="10">Last 10 games</option>
-          <option value="20">Last 20 games</option>
-        </select>
-        <select aria-label="Game speed" value={speed} disabled={!!run} onChange={(e) => setSpeed(e.target.value)}>
-          <option value="">All speeds</option>
-          <option value="bullet">Bullet</option>
-          <option value="blitz">Blitz</option>
-          <option value="rapid">Rapid</option>
-          {site === 'lichess' && <option value="classical">Classical</option>}
-          <option value="daily">Daily</option>
-        </select>
-        <select aria-label="Your colour" value={colour} disabled={!!run} onChange={(e) => setColour(e.target.value)}>
-          <option value="">All colours</option>
-          <option value="white">White</option>
-          <option value="black">Black</option>
-        </select>
+          onChange={(v) => setAmount(+v)}
+        />
+        <Select
+          label="Game speed"
+          options={{
+            '': 'All speeds',
+            bullet: 'Bullet',
+            blitz: 'Blitz',
+            rapid: 'Rapid',
+            ...(site === 'lichess' && { classical: 'Classical' }),
+            daily: 'Daily',
+          }}
+          value={speed}
+          disabled={!!run}
+          onChange={setSpeed}
+        />
+        <Select
+          label="Your colour"
+          options={{ '': 'All colours', white: 'White', black: 'Black' }}
+          value={colour}
+          disabled={!!run}
+          onChange={setColour}
+        />
         {/* The keys matter: without them React turns the pressed Stop button into the submit button, which starts again. */}
         {run ? (
           <button key="stop" type="button" onClick={() => ctl.current.abort()}>

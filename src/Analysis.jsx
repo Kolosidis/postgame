@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Chess } from 'chess.js';
 import { CLASSES, isBad, isOver, legalMove, NAME, reviewGame, suggest } from './analysis.js';
 import Board, { EvalBar } from './Board.jsx';
+import Select from './Select.jsx';
 import { evaluatePosition } from './engine.js';
 import { castlingFor, EMPTY, ending, place, readFen, standing, START, withField } from './position.js';
 import { Badge, COLORS } from './ratings.jsx';
@@ -358,10 +359,12 @@ function Setup({ fen, onChange, orientation, flip, onDone, onCancel }) {
           </p>
           <label className="turn">
             Next to move
-            <select value={turn} onChange={(e) => onChange(withField(fen, 1, e.target.value))}>
-              <option value="w">White</option>
-              <option value="b">Black</option>
-            </select>
+            <Select
+              label="Next to move"
+              options={{ w: 'White', b: 'Black' }}
+              value={turn}
+              onChange={(v) => onChange(withField(fen, 1, v))}
+            />
           </label>
           {possible.length > 0 && (
             <fieldset>

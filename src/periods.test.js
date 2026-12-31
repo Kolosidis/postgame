@@ -1,0 +1,37 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { daysOf, monthDays, monthsOf, within } from './periods.js';
+
+const now = new Date(2026, 11, 31, 12); // a Thursday
+
+test('each period has its first and last day', () => {
+  assert.deepEqual(daysOf('today', null, now), ['2026-12-31', '2026-12-31']);
+  assert.deepEqual(daysOf('yesterday', null, now), ['2026-12-30', '2026-12-30']);
+  assert.deepEqual(daysOf('week', null, now), ['2026-12-28', '2026-12-31']);
+  assert.deepEqual(daysOf('month', null, now), ['2026-12-01', '2026-12-31']);
+  assert.deepEqual(daysOf('year', null, now), ['2026-01-01', '2026-12-31']);
+  assert.deepEqual(daysOf('dates', { from: '2026-12-01', to: '2026-12-31' }, now), ['2026-12-01', '2026-12-31']);
+});
+
+test('yesterday and the week cross a new year, and a week starts on Monday', () => {
+  assert.deepEqual(daysOf('yesterday', null, new Date(2027, 0, 1, 0, 5)), ['2026-12-31', '2026-12-31']);
+  assert.deepEqual(daysOf('week', null, new Date(2027, 0, 3, 23)), ['2026-12-28', '2027-01-03']); // a Sunday
+  assert.deepEqual(daysOf('week', null, new Date(2027, 0, 4, 1)), ['2027-01-04', '2027-01-04']);
+});
+
+test('only the months a period touches are loaded, with a day to spare', () => {
+  const months = ['2026/12', '2026/11', '2026/10', '2025/12', '2025/01'];
+  assert.deepEqual(monthsOf(months, ['2026-12-31', '2026-12-31']), ['2026/12']);
+  assert.deepEqual(monthsOf(months, ['2026-12-01', '2026-12-01']), ['2026/12', '2026/11']);
+  assert.deepEqual(monthsOf(months, ['2026-01-01', '2026-12-31']), ['2026/12', '2026/11', '2026/10', '2025/12']);
+  assert.deepEqual(monthDays('2024/02'), { from: '2024-02-01', to: '2024-02-29' });
+});
+
+test('a game belongs to the day it ended, from midnight to midnight', () => {
+  const at = (...t) => ({ end_time: new Date(2026, 11, ...t) / 1000 });
+  const day = ['2026-12-30', '2026-12-30'];
+  assert.equal(within(at(30, 0, 0), day), true);
+  assert.equal(within(at(30, 23, 59), day), true);
+  assert.equal(within(at(31, 0, 0), day), false);
+  assert.equal(within(at(29, 23, 59), day), false);
+});
