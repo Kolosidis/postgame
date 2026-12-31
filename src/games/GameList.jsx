@@ -34,11 +34,11 @@ export default function GameList({ hidden, player, view, syncing, setSyncing, on
   const [colour, setColour] = useState(''); // '', 'white' or 'black'
   const [speed, setSpeed] = useState(''); // '' or a key of speedsOn()
   const loaded = useRef(new Map()); // month → its games, so another period does not ask for them again
-  const views = games.map((g) => viewFrom(g, player.user));
-  const fits = (g, i, result, side) =>
-    (!result || views[i].result === result) && (!side || views[i].side === side) && (!speed || g.time_class === speed);
-  const count = (result, side) => games.filter((g, i) => fits(g, i, result, side)).length;
-  const list = games.filter((g, i) => fits(g, i, only, colour));
+  const timed = games.filter((g) => !speed || g.time_class === speed); // what the summary counts
+  const views = timed.map((g) => viewFrom(g, player.user));
+  const fits = (v, result, side) => (!result || v.result === result) && (!side || v.side === side);
+  const count = (result, side) => views.filter((v) => fits(v, result, side)).length;
+  const list = timed.filter((g, i) => fits(views[i], only, colour));
   const chosen = list.find((g) => g.url === picked) ?? list[0];
   const oneDay = list.length > 0 && endDay(list[0]) === endDay(list.at(-1)) && endDay(list[0]);
   const days = Object.entries(Object.groupBy(list.slice(0, shown), endDay));
@@ -198,7 +198,7 @@ export default function GameList({ hidden, player, view, syncing, setSyncing, on
         <p className="synced" role="status">
           {synced}
         </p>
-        {games.length > 0 && <Glance games={games} user={player.user} />}
+        {timed.length > 0 && <Glance games={timed} user={player.user} />}
         {loading && !games.length && <Ghosts />}
         {loading && games.length > 0 && !list.length && <p role="status">Loading more games…</p>}
         {failed && !syncing && (

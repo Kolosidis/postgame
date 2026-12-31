@@ -1106,6 +1106,7 @@ test('the game list can show one speed', async ({ page, context }) => {
   await choose(page, 'Game speed', 'Rapid');
   await expect(rows).toHaveCount(2);
   await expect(page.getByRole('button', { name: 'Won 2' })).toBeVisible(); // the counts follow
+  await expect(page.locator('.glance .score')).toHaveText('2 won, 0 lost'); // and so does the summary
   await choose(page, 'Game speed', 'Bullet');
   await expect(page.getByRole('heading', { name: 'No bullet games today' })).toBeVisible();
   await page.getByRole('button', { name: 'Show all games' }).click();
