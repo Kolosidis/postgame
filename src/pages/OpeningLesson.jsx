@@ -8,6 +8,7 @@ import MoveInput from '../components/MoveInput.jsx';
 import Select from '../components/Select.jsx';
 import { ALL, lessonSteps } from '../content/lessons.js';
 import { useMoveKeys } from '../lib/keys.js';
+import { usePlayback } from '../lib/playback.js';
 import { playMove } from '../lib/sound.js';
 import { readObject, save } from '../lib/store.js';
 import { useTitle } from '../lib/title.js';
@@ -74,7 +75,6 @@ export default function OpeningLesson({ lesson }) {
 function Walk({ lesson, moves, trap, onTry }) {
   const steps = useMemo(() => lessonSteps(moves), [moves]);
   const [at, setAt] = useState(0); // number of moves shown
-  const [playing, setPlaying] = useState(false);
   const step = steps[at - 1];
   const end = at === steps.length;
   const go = (n) => {
@@ -83,17 +83,10 @@ function Walk({ lesson, moves, trap, onTry }) {
     setAt(next);
   };
   // Opening moves without a comment (the known start of a trap) go by quickly.
-  useEffect(() => {
-    if (!playing) return;
-    if (end) {
-      setPlaying(false);
-      return;
-    }
-    const t = setTimeout(() => go(at + 1), at === 0 || !step.text ? 900 : PACE);
-    return () => clearTimeout(t);
-  }, [playing, at]);
+  const pace = at === 0 || !step.text ? 900 : PACE;
+  const playback = usePlayback({ at, count: steps.length, show: go, pace });
   const jump = (n) => {
-    setPlaying(false);
+    playback.stop();
     go(n);
   };
   useMoveKeys(at, steps.length, jump);
@@ -102,21 +95,7 @@ function Walk({ lesson, moves, trap, onTry }) {
     <>
       <section className="boardcol">
         <Board id="lesson" fen={step?.fen ?? START} orientation={lesson.side} last={step} arrows={step?.arrows} />
-        <MoveControls
-          at={at}
-          count={steps.length}
-          go={jump}
-          middle={
-            <button
-              onClick={() => {
-                if (end) setAt(0);
-                setPlaying(!playing);
-              }}
-            >
-              {playing ? 'Pause' : 'Play'}
-            </button>
-          }
-        />
+        <MoveControls at={at} count={steps.length} go={jump} playback={playback} />
       </section>
       <section className="panel">
         <div className="card coach" aria-live="polite">

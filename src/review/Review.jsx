@@ -16,6 +16,7 @@ import { useAnalysis, useRetry, useTrail } from './reviewHooks.js';
 import { Graph, LearnTab, More, MoveList, MoveNotes, Player, playerName, Ready } from './ReviewParts.jsx';
 import { toBotRating } from '../chess/opponent.js';
 import { START } from '../chess/position.js';
+import { usePlayback } from '../lib/playback.js';
 import { playRoute } from '../lib/route.js';
 import { useSettings } from '../lib/settings.js';
 import { SITES, siteOf } from '../lib/sites.js';
@@ -24,6 +25,8 @@ import { playedHere, saveGame } from '../lib/store.js';
 import { useTitle } from '../lib/title.js';
 import { recordGame, saveMistakes } from '../lib/train.js';
 import { capital } from '../lib/words.js';
+
+const PACE = 1200; // ms per move when the game plays by itself
 
 const nextKey = (items, ply) => {
   const i = items.findIndex((x, n) => n >= ply && (isBad(x.cls) || x.cls === 'brilliant' || x.cls === 'great'));
@@ -58,12 +61,23 @@ export default function Review({ chess, pgn, side, url, source, share, start = 0
   const { retry } = again;
   const own = useTrail(moves, evals, ply);
   const { trail, here, over } = own;
-  const step = (n) => {
+  const show = (n) => {
     setTab((t) => (t === 'summary' ? 'main' : t));
     setPreview(null);
     again.stop();
     own.close();
     setPly(Math.max(0, Math.min(moves.length, n)));
+  };
+  const playback = usePlayback({
+    at: ply,
+    count: moves.length,
+    show,
+    pace: PACE,
+    busy: !!(retry || trail || preview) || tab === 'summary',
+  });
+  const step = (n) => {
+    playback.stop();
+    show(n);
   };
   // The arrows keep the open tab; everything else that leads to a move shows what there is to say about it.
   const go = (n) => {
@@ -211,7 +225,7 @@ export default function Review({ chess, pgn, side, url, source, share, start = 0
             <button onClick={() => setPreview(null)}>{trail ? 'Back to your line' : 'Back to the game'}</button>
           </p>
         )}
-        <MoveControls at={ply} count={moves.length} go={step}>
+        <MoveControls at={ply} count={moves.length} go={step} playback={playback}>
           <button onClick={() => setFlipped(!flipped)}>Flip</button>
         </MoveControls>
       </section>
@@ -267,7 +281,7 @@ export default function Review({ chess, pgn, side, url, source, share, start = 0
             </div>
             {(tab === 'main' || tab === 'summary') && (
               <>
-                <div key={tab + ply} className="scroll" aria-live="polite">
+                <div key={tab + ply} className="scroll" aria-live={playback.playing ? 'off' : 'polite'}>
                   {noted ? (
                     <MoveNotes
                       move={move}

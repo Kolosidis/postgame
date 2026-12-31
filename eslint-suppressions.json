@@ -16,7 +16,7 @@
   },
   "src/pages/OpeningLesson.jsx": {
     "react-hooks/exhaustive-deps": {
-      "count": 3
+      "count": 2
     }
   },
   "src/pages/Play.jsx": {

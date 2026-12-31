@@ -835,6 +835,29 @@ test('stepping on while a pawn waits for its new piece does no harm', async ({ p
   await expect(page.getByText('Something went wrong')).toHaveCount(0);
 });
 
+test('a reviewed game can play by itself', async ({ page }) => {
+  await page.goto(`/#/pgn/${encodeURIComponent('1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6')}`);
+  await reviewed(page);
+  const [play, pause] = ['Play the moves', 'Pause'].map((name) => page.getByRole('button', { name, exact: true }));
+  await play.click();
+  await expect(square(page, 'e5').locator('[data-piece="bP"]')).toBeVisible();
+  await pause.click();
+  await expect(play).toBeVisible();
+  await page.waitForTimeout(1500); // longer than one move takes
+  await expect(square(page, 'g1').locator('[data-piece="wN"]')).toBeVisible(); // the third move has not come
+
+  await play.click();
+  await page.keyboard.press('ArrowLeft'); // stepping by hand takes over
+  await expect(play).toBeVisible();
+  await play.click();
+  await expect(square(page, 'f6').locator('[data-piece="bN"]')).toBeVisible({ timeout: 12000 });
+  await expect(play).toBeVisible(); // it stopped at the end
+  await play.click(); // and starts over
+  await expect(page.getByRole('heading', { name: /^e4 / })).toBeVisible();
+  await page.getByRole('button', { name: 'Summary', exact: true }).click(); // a page to read stays open
+  await expect(play).toBeVisible();
+});
+
 test('a move, a capture, a check and a checkmate each have one sound of their own', async ({ page }) => {
   await page.addInitScript(() => {
     window.played = [];

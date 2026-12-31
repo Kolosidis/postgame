@@ -218,7 +218,7 @@ const ReviewGhost = () => (
         <Bone className="evalbar" />
         <Squares />
       </div>
-      <Controls n={5} />
+      <Controls n={6} />
     </section>
     <section className="panel">
       <SummaryGhost />

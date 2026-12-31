@@ -47,7 +47,7 @@ The Postgame logo at the top always brings you back to the first page.
 2. New to chess? Turn on **I'm new to chess** first, to get [beginner mode](#beginner-mode).
 3. Pick a game from the list.
 4. Wait for the analysis, usually under a minute.
-5. Press **Start review**, then step through the game with the arrow buttons.
+5. Press **Start review**, then step through the game with the arrow buttons. Or press the **play** button between them to watch the moves go by, and press it again to pause.
 
 No account on either site? Press **See this example review** on the first page.
 
