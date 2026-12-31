@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { LessonHead } from '../components/Back.jsx';
 import Board from '../components/Board.jsx';
-import { ATTACKS, BASICS, HABITS, MOVES } from '../content/basics.js';
+import { ATTACKS, BASICS, ENDGAMES, HABITS, MOVES } from '../content/basics.js';
 import { TOPICS } from '../lib/puzzles.js';
 import { useTitle } from '../lib/title.js';
 import { finish, openPosition } from '../lib/train.js';
@@ -18,7 +18,7 @@ export default function Basic({ lesson }) {
   const total = steps.length + puzzles.length;
   const step = steps[at];
   const puzzle = puzzles[at - steps.length];
-  const following = COURSE[COURSE.indexOf(lesson) + 1];
+  const following = COURSE[COURSE.indexOf(lesson) + 1] ?? ENDGAMES[0];
   useEffect(() => {
     if (at === total) finish(lesson.id);
   }, [at]);
@@ -70,11 +70,9 @@ export default function Basic({ lesson }) {
                           : `Now look for ${lesson.name.toLowerCase()} in your own games.`}
                   </p>
                   <div className="actions">
-                    {following && (
-                      <a className="button primary" href={`#/train/${following.id}`}>
-                        Next: {following.name}
-                      </a>
-                    )}
+                    <a className="button primary" href={`#/train/${following.id}`}>
+                      Next: {following.name}
+                    </a>
                     {TOPICS[lesson.id] && (
                       <a className="button" href={`#/train/puzzles-${lesson.id}`}>
                         More puzzles like these

@@ -714,6 +714,23 @@ test('a mistyped name keeps the games on screen', async ({ page, context }) => {
   await expect(page.getByRole('heading', { name: 'Ann’s games' })).toBeVisible();
 });
 
+test('the last lesson leads on to the endgames', async ({ page }) => {
+  await page.goto('/#/train/a-shilling');
+  await page.getByRole('button', { name: 'Next' }).click();
+  await page.getByRole('button', { name: 'Next' }).click();
+  await page.getByRole('button', { name: 'Try it yourself' }).click();
+  for (const [move, button] of [
+    ['Qg5', 'Next puzzle'],
+    ['Nxd4', 'Finish'],
+  ]) {
+    await page.getByLabel('Type a move').fill(move);
+    await page.getByRole('button', { name: 'Try', exact: true }).click();
+    await page.getByRole('button', { name: button }).click();
+  }
+  await page.getByRole('link', { name: 'Next: Checkmate with two rooks' }).click();
+  await expect(page.getByRole('heading', { name: 'Checkmate with two rooks' })).toBeVisible();
+});
+
 test('the lessons on beginner mistakes can be finished', async ({ page }) => {
   await page.goto('/#/train');
   await page.getByText('Beginner mistakes to avoid').click();
