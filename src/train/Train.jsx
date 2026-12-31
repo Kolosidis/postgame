@@ -1,14 +1,17 @@
+import { RotateCcw } from 'lucide-react';
 import { lazy, Suspense } from 'react';
 import PageGhost from '../components/PageGhost.jsx';
-import { ATTACKS, BASICS, ENDGAMES, HABITS, MOVES } from '../content/basics.js';
+import { Ring } from '../components/Ring.jsx';
+import { ENDGAMES } from '../content/basics.js';
 import Basic, { COURSE } from './Basic.jsx';
 import { BotsArt, Cards, Mini, RushArt, SquaresArt } from '../components/Cards.jsx';
+import Courses from './Courses.jsx';
 import Endgame from './Endgame.jsx';
 import Plan, { Done } from './Plan.jsx';
 import Practice, { DAILY } from './Practice.jsx';
 import Progress from './Progress.jsx';
 import { saveSettings, useSettings } from '../lib/settings.js';
-import { cardStats, dueCards, finished } from '../lib/train.js';
+import { cardStats, dueCards } from '../lib/train.js';
 import { useTitle } from '../lib/title.js';
 import { plural } from '../lib/words.js';
 
@@ -44,24 +47,6 @@ const TAKEN = { fen: '8/5pk1/5n2/4p3/2Q5/8/8/8', from: 'b7', to: 'g4', hot: 'e4'
 function Index() {
   useTitle('Train');
   const settings = useSettings();
-  const due = dueCards().length;
-  const stats = cardStats();
-  const done = finished();
-  const list = (items) => (
-    <ul className="lessons">
-      {items.map((x) => (
-        <li key={x.id}>
-          <a href={`#/train/${x.id}`}>
-            <span className="foe">
-              <strong>{x.name}</strong>
-              <span>{x.about}</span>
-            </span>
-            <span className="meta">{done[x.id] && <b>Done</b>}</span>
-          </a>
-        </li>
-      ))}
-    </ul>
-  );
   return (
     <main className="home openings">
       <div className="trainhead">
@@ -115,90 +100,64 @@ function Index() {
       </section>
       <section>
         <h2>From your own games</h2>
-        <div className="card">
-          {due > 0 ? (
-            <>
-              <p>
-                <strong>{plural(due, 'position')} ready.</strong> Find the move you missed in the game.
-              </p>
-              <a className="button primary" href="#/train/practice">
-                Practise {Math.min(DAILY, due)} now
-              </a>
-            </>
-          ) : stats.total ? (
-            <>
-              <p>
-                <strong>Nothing left for today.</strong>{' '}
-                {stats.next === null
-                  ? 'You have learned every position. Review more games to add new ones.'
-                  : `The next one comes back ${stats.next === 1 ? 'tomorrow' : `in ${stats.next} days`}. Reviewing more games adds new ones.`}
-              </p>
-              <a className="button" href="#/">
-                Review a game
-              </a>
-            </>
-          ) : (
-            <>
-              <p>Review one of your games, and the positions where you went wrong will wait for you here.</p>
-              <a className="button primary" href="#/">
-                Pick a game
-              </a>
-            </>
-          )}
-          {stats.total > 0 && (
-            <p className="odds">
-              {plural(stats.total, 'position')} saved, {stats.learned} learned. Solve one six times in a row and it
-              counts as learned.
-            </p>
-          )}
-        </div>
+        <OwnMistakes />
       </section>
       <section>
         <h2>Lessons</h2>
-        {[
-          ['How the pieces move', 'The rules, one piece at a time.', MOVES],
-          ['The basics', 'The ideas behind most mistakes.', BASICS],
-          ['Beginner mistakes to avoid', 'Habits that lose games early, and what to do instead.', HABITS],
-          [
-            'Attacks to aim for and watch out for',
-            'Famous ones like the Fried Liver: how to play them, and how to stop them.',
-            ATTACKS,
-          ],
-          ['Endgames against the engine', 'Finish the games you are winning.', ENDGAMES],
-        ].map(([name, about, items]) => {
-          const n = items.filter((x) => done[x.id]).length;
-          // Open while under way. A new player in beginner mode starts with the rules.
-          const open = (n > 0 && n < items.length) || (items === MOVES && settings.simple && !n);
-          return (
-            <details key={name} className="course" open={open}>
-              <summary>
-                <strong>{name}</strong>{' '}
-                <small>{n === items.length ? 'All done' : `${n} of ${items.length} done`}</small>
-                <span>{about}</span>
-              </summary>
-              {list(items)}
-              {items === ATTACKS && (
-                <p className="odds">
-                  See also <a href="#/train/h-scholar">Scholar’s Mate</a> and{' '}
-                  <a href="#/train/back-rank">back-rank checkmate</a>. Every <a href="#/openings">opening lesson</a> has
-                  traps to use and to avoid too.
-                </p>
-              )}
-              {items === HABITS && (
-                <p className="odds">
-                  More mistakes to avoid: <a href="#/train/hanging">leaving pieces free to take</a>,{' '}
-                  <a href="#/train/safe">missing what your opponent can take</a>, <a href="#/train/trade">bad trades</a>{' '}
-                  and <a href="#/train/m-check">stalemate when you are winning</a>.
-                </p>
-              )}
-            </details>
-          );
-        })}
+        <Courses />
       </section>
       <section>
         <h2>Your progress</h2>
         <Progress />
       </section>
     </main>
+  );
+}
+
+// The positions saved from the player's own games: what waits today, and how many are learned.
+function OwnMistakes() {
+  const due = dueCards().length;
+  const { total, learned, next } = cardStats();
+  const [title, text, href, action] = due
+    ? [
+        `${plural(due, 'position')} ready.`,
+        'Find the move you missed in the game.',
+        '#/train/practice',
+        `Practise ${Math.min(DAILY, due)} now`,
+      ]
+    : total
+      ? [
+          'Nothing left for today.',
+          next === null
+            ? 'You have learned every position. Review more games to add new ones.'
+            : `The next one comes back ${next === 1 ? 'tomorrow' : `in ${next} days`}. Reviewing more games adds new ones.`,
+          '#/',
+          'Review a game',
+        ]
+      : [
+          'Nothing saved yet.',
+          'Review one of your games, and the positions where you went wrong will wait for you here.',
+          '#/',
+          'Pick a game',
+        ];
+  return (
+    <div className="card wide">
+      <Ring share={total && learned / total}>
+        <RotateCcw />
+      </Ring>
+      <div>
+        <p>
+          <strong>{title}</strong> {text}
+        </p>
+        {total > 0 && (
+          <p className="odds">
+            {plural(total, 'position')} saved, {learned} learned. Solve one six times in a row and it counts as learned.
+          </p>
+        )}
+      </div>
+      <a className={due || !total ? 'button primary' : 'button'} href={href}>
+        {action}
+      </a>
+    </div>
   );
 }

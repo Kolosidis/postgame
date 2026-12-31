@@ -1,5 +1,6 @@
 import { ArrowRight, Check, Flag, RotateCcw, ShieldCheck, Target } from 'lucide-react';
 import Back from '../components/Back.jsx';
+import { Ring } from '../components/Ring.jsx';
 import { TOPICS, weakSpot } from '../lib/puzzles.js';
 import { useTitle } from '../lib/title.js';
 import { dueCards, todaysPlan } from '../lib/train.js';
@@ -66,9 +67,9 @@ function Step({ kind, done, goal, href }) {
   const Icon = over ? Check : STEP[kind][2];
   const inside = (
     <>
-      <span className="ring" style={{ '--share': `${(100 * done) / goal}%` }} aria-hidden="true">
+      <Ring share={done / goal}>
         <Icon />
-      </span>
+      </Ring>
       <span>
         <strong>{nameOf(kind)}</strong>
         <small>

@@ -245,7 +245,7 @@ To add many positions at once, run **Patterns** next to your game list. You only
 
 ![Practising a position from your own game](docs/images/practice-own-mistakes.png)
 
-**Lessons.** Five folded lists show how many lessons you have finished. The one you are working on stays open.
+**Lessons.** There are five courses, each with a ring that fills up as you finish its lessons. Choose one to see its lessons, each with a small board that shows the idea. The course you are working on opens by itself.
 
 **The basics.** Eight short lessons: free pieces, forks, pins, skewers, discovered attacks, back-rank checkmate, checkmate in one, and trades. Each shows the idea on the board, then gives you puzzles. When a mistake in a review fits one of them, the review links to it.
 
@@ -263,7 +263,7 @@ To add many positions at once, run **Patterns** next to your game list. You only
 
 ![An endgame against the engine: checkmate with a queen](docs/images/endgame.png)
 
-**Your progress.** The first card compares the last seven days with the seven before, and names one thing to work on. After three reviewed games you see your accuracy and serious mistakes (mistakes, misses and blunders) for your last 30 reviewed games. Pick a game in the chart to open it. A second chart shows your puzzle level, from your second day of puzzles.
+**Your progress.** Three cards show your accuracy, your serious mistakes a game (mistakes, misses and blunders) and your puzzle level. The first two are about the last seven days, compared with the seven before. After three reviewed games they get a chart of your last 30 reviewed games: pick a game in it to open its review, or press **Show as a table**. The puzzle level gets its chart on your second day of puzzles. Below the cards is one thing to work on, with puzzles about it.
 
 ## Playing bots
 

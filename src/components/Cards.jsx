@@ -19,7 +19,12 @@ export function Mini({ fen, from, to, hot, arrows = [], flip }) {
     .split(' ')[0]
     .split('/')
     .map((r) => r.replace(/\d/g, (n) => '.'.repeat(n)));
-  const middle = (square) => [files.indexOf(square[0]) + 0.5, ranks.indexOf(+square[1]) + 0.5];
+  // Also right for squares outside the picture: such an arrow runs out of it.
+  const way = flip ? -1 : 1;
+  const middle = (square) => [
+    (FILES.indexOf(square[0]) - FILES.indexOf(files[0])) * way + 0.5,
+    (ranks[0] - square[1]) * way + 0.5,
+  ];
   return (
     <span className="mini" aria-hidden="true" style={{ '--files': files.length }}>
       {ranks.flatMap((rank) =>

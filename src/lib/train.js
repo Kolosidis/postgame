@@ -104,11 +104,11 @@ export function weeks(now = today()) {
     ...g,
     ago: Math.max(0, now - Date.parse(g.date.split(' ')[0].replaceAll('.', '-')) / 86400000),
   }));
-  return [0, 1].map((week) => {
-    const list = log.filter((g) => Math.floor(g.ago / 7) === week);
-    const mean = (key) => list.reduce((t, g) => t + g[key], 0) / list.length;
-    return list.length ? { games: list.length, accuracy: mean('accuracy'), serious: mean('serious') } : null;
-  });
+  return [0, 1].map((week) => averages(log.filter((g) => Math.floor(g.ago / 7) === week)));
+}
+export function averages(games) {
+  const mean = (key) => games.reduce((t, g) => t + g[key], 0) / games.length;
+  return games.length ? { games: games.length, accuracy: mean('accuracy'), serious: mean('serious') } : null;
 }
 
 export const own = () =>

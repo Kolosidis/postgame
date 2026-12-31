@@ -196,9 +196,6 @@ input[type='checkbox'] {
 // Lists of lessons: each entry is a link with a name, a line about it and a note on the right.
 .lessons {
   @include list;
-  .course & {
-    margin-top: 0.7rem;
-  }
   &.even li {
     display: grid; // every card in a row as tall as the tallest
   }

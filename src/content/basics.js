@@ -68,6 +68,7 @@ export const MOVES = [
   },
   {
     id: 'm-check', name: 'Check, checkmate and stalemate', about: 'How a game is won, or ends in a draw.',
+    picture: { fen: '4R1k1/5ppp/8/8/8/8/8/4K3 b - - 0 1', arrows: ['e8g8'] },
     steps: [
       { fen: '4k3/8/8/8/8/8/4R3/4K3 b - - 0 1', arrows: ['e2e8'], text: 'Check means the king is attacked. You must answer at once: move the king, put something in between, or take the attacker.' },
       { fen: '4R1k1/5ppp/8/8/8/8/8/4K3 b - - 0 1', arrows: ['e8g8'], text: 'If none of the three is possible, it is checkmate and the game is over. This king is shut in by his own pawns.' },
@@ -296,6 +297,7 @@ export const ATTACKS = [
   },
   {
     id: 'a-legal', name: 'Légal’s Mate', about: 'Give up the queen and checkmate with three small pieces.',
+    picture: { fen: 'e4 e5 Nf3 d6 Bc4 Bg4 Nc3 g6 Nxe5 Bxd1 Bxf7+ Ke7 Nd5#', arrows: ['d5e7'] },
     steps: [
       { fen: 'e4 e5 Nf3 d6 Bc4 Bg4 Nc3 g6', arrows: ['g4d1'], text: 'Black’s bishop pins the knight: if it moves, the bishop can take the queen. But nothing protects that bishop, and Black’s king has few squares.' },
       { fen: 'e4 e5 Nf3 d6 Bc4 Bg4 Nc3 g6 Nxe5 Bxd1 Bxf7+ Ke7 Nd5#', arrows: ['f7e8', 'e5d7', 'd5f6'], text: 'Aim for this: White moves the knight anyway. If Black grabs the queen, a bishop and two knights give checkmate.' },
@@ -373,6 +375,7 @@ export const ENDGAMES = [
   {
     id: 'end-two-rooks', name: 'Checkmate with two rooks', goal: 'mate', fen: '8/8/8/3k4/8/8/8/R3K2R w - - 0 1',
     about: 'The easiest one. The rooks climb the board like a ladder.',
+    picture: { fen: '1k6/3R4/4R3/8/8/8/8/6K1 w - - 0 1', arrows: ['e6e8'] },
     tips: ['Put one rook on a row in front of the king, so he cannot cross it.', 'Give check with the other rook on the next row. The king must step back.', 'If the king comes close to a rook, move that rook to the far side of the same row.'],
   },
   {

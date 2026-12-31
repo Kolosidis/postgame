@@ -295,6 +295,64 @@ test('puzzles and the safe-move drill count towards the daily plan', async ({ pa
   }
 });
 
+test('the lessons of one course are open at a time, and stay chosen', async ({ page }) => {
+  await remember(page, { trained: '{"fork":true}' });
+  await page.goto('/#/train');
+  const course = (name) => page.getByRole('button', { name });
+  await expect(course('The basics')).toHaveAttribute('aria-expanded', 'true'); // the one under way
+  await expect(course('The basics')).toContainText('1 of 8 done');
+  await expect(page.getByRole('link', { name: 'Forks' })).toContainText('Done');
+  await course('Attacks to aim for').click();
+  await expect(page.getByRole('link', { name: 'Forks' })).toBeHidden();
+  const lesson = page.getByRole('link', { name: 'The Greek gift' });
+  await lesson.click();
+  await expect(page.getByRole('heading', { name: 'The Greek gift' })).toBeVisible();
+  await page.goBack();
+  await expect(lesson).toBeVisible();
+  for (const width of [1240, 800, 390, 320]) {
+    await page.setViewportSize({ width, height: 800 });
+    const [name, first] = await Promise.all([course('Attacks to aim for').boundingBox(), lesson.boundingBox()]);
+    expect(width > 860 ? first.x > name.x + name.width : first.y > name.y).toBe(true); // beside it, or below
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  }
+  // On a phone the pressed name stays in sight, although the lessons above it close.
+  await course('Endgames against the engine').click();
+  await expect(course('Endgames against the engine')).toBeInViewport();
+});
+
+test('the progress cards compare two weeks and lead to the games', async ({ page }) => {
+  const game = (ago, accuracy, serious) => ({
+    user: 'ann',
+    side: 'white',
+    route: `#/game/chesscom/${ago}`,
+    accuracy,
+    serious,
+    foe: 'Bob',
+    result: 'Won',
+    date: new Date(Date.now() - ago * 86400000).toISOString().slice(0, 10).replaceAll('-', '.'),
+  });
+  const card = (n) => ({ user: 'ann', idea: 'fork', due: 0, streak: 0, loss: 20, move: { color: 'w', san: `N${n}` } });
+  await remember(page, {
+    username: 'Ann',
+    log: JSON.stringify({ a: game(9, 60, 4), b: game(3, 70, 2), c: game(2, 80, 1) }),
+    cards: JSON.stringify({ 'b#1': card(1), 'c#1': card(2) }),
+  });
+  await page.goto('/#/train');
+  const progress = page.locator('.progress');
+  await expect(progress).toContainText('Your last seven days: 2 games reviewed');
+  await expect(progress).toContainText('75.0');
+  await expect(progress).toContainText('15.0 better than the week before');
+  await expect(progress).toContainText('down from 4.0 the week before');
+  await expect(progress.getByRole('link', { name: 'Practise forks' })).toHaveAttribute('href', '#/train/puzzles-fork');
+  await expect(progress.getByRole('link', { name: 'Won against Bob' })).toHaveCount(3);
+  await progress.getByText('Show as a table').click();
+  await expect(progress.getByRole('row')).toHaveCount(4);
+  for (const width of [1240, 800, 390, 320]) {
+    await page.setViewportSize({ width, height: 800 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  }
+});
+
 test('the last part of the plan ends it', async ({ page }) => {
   await page.goto('/#/train/safe');
   await expect(page.getByRole('button', { name: 'It is safe' })).toBeVisible();
