@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { CalendarDays, RefreshCw } from 'lucide-react';
+import { PatternsGhost } from '../components/PageGhost.jsx';
 import { viewFrom } from '../lib/chesscom.js';
 import GameRow from './GameRow.jsx';
 import Ghosts from './Ghosts.jsx';
@@ -131,7 +132,7 @@ export default function GameList({ hidden, player, view, syncing, setSyncing, on
   return (
     <section hidden={hidden}>
       <div hidden={view !== 'patterns'}>
-        <Suspense fallback={<p>Loading…</p>}>
+        <Suspense fallback={<PatternsGhost />}>
           <Patterns
             site={player.site}
             user={player.user}

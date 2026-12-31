@@ -1,0 +1,78 @@
+// Placeholders (PageGhost.jsx). One soft light passes over all of them together.
+@use 'mixins' as *;
+
+.bone,
+.ghosts .square {
+  --bone: light-dark(#e2dfca, #2a6450);
+  --sheen: light-dark(#fffdf2b0, #ffffff1c);
+  background: linear-gradient(100deg, transparent 40%, var(--sheen) 50%, transparent 60%) 0 0 / 200vw 100% fixed
+    var(--bone);
+  animation: sheen 1.8s linear infinite;
+}
+@keyframes sheen {
+  from {
+    background-position: 150vw 0;
+  }
+  to {
+    background-position: -50vw 0;
+  }
+}
+.bone {
+  display: block;
+  max-width: 100%;
+  border-radius: 8px;
+}
+.ghosts {
+  forced-color-adjust: none; // else high contrast shows the stand-in letters
+  .bone.words {
+    display: inline;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+    color: transparent;
+  }
+  &.answer {
+    display: grid;
+    gap: 0.6rem;
+    width: 100%;
+  }
+  .square {
+    display: grid;
+    flex: 1;
+    grid-template-columns: repeat(8, 1fr);
+    aspect-ratio: 1;
+    overflow: hidden;
+    border-radius: 12px;
+    i:nth-child(16n + 2),
+    i:nth-child(16n + 4),
+    i:nth-child(16n + 6),
+    i:nth-child(16n + 8),
+    i:nth-child(16n + 9),
+    i:nth-child(16n + 11),
+    i:nth-child(16n + 13),
+    i:nth-child(16n + 15) {
+      background: light-dark(#0000000d, #0000001f);
+    }
+  }
+  .bots label .tile {
+    background-color: var(--bone); // not a square of a board
+  }
+  &.game .back > :first-child {
+    @include up-to(640px) {
+      margin-right: 50%; // as in _review.scss
+    }
+  }
+  .controls .bone,
+  .player,
+  .search {
+    flex: 1;
+  }
+  .search {
+    flex-basis: 18rem;
+  }
+  .mini {
+    max-width: none;
+    aspect-ratio: 3 / 2;
+    border-radius: 0;
+    box-shadow: none;
+  }
+}

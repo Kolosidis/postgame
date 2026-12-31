@@ -1,4 +1,4 @@
-const Bone = ({ w, h }) => <i className="bone" style={{ width: w, height: h }} />;
+import { Bone, Squares } from '../components/PageGhost.jsx';
 
 // The page of games before they are here, in the same shape, so nothing jumps when they come.
 // With `bar` also the row of filters, which is there already once the player is found.
@@ -8,7 +8,7 @@ export default function Ghosts({ bar }) {
       <p className="unseen" role="status">
         Loading games…
       </p>
-      <div aria-hidden="true">
+      <div inert>
         {bar && (
           <div className="listhead">
             <div className="actions">
@@ -48,11 +48,7 @@ export default function Ghosts({ bar }) {
             </ul>
           </div>
           <div className="preview">
-            <div className="square">
-              {[...Array(64).keys()].map((n) => (
-                <i key={n} />
-              ))}
-            </div>
+            <Squares />
             <div className="about">
               <Bone w="3.6rem" h="1.6rem" />
               <Bone w="90%" h="1.4rem" />

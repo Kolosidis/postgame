@@ -18,9 +18,3 @@ export const LessonHead = ({ to, back, children }) => (
     <h1>{children}</h1>
   </div>
 );
-
-export const Loading = ({ children = 'Loading…' }) => (
-  <main className="home">
-    <p role="status">{children}</p>
-  </main>
-);

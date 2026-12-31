@@ -523,21 +523,8 @@
     }
   }
 }
-// Placeholders (Ghosts.jsx). One soft light passes over all of them together.
-.bone,
-.ghosts .square {
-  background: linear-gradient(100deg, transparent 40%, var(--sheen) 50%, transparent 60%) 0 0 / 200vw 100% fixed
-    var(--bone);
-  animation: sheen 1.8s linear infinite;
-}
-.bone {
-  display: block;
-  max-width: 100%;
-  border-radius: 8px;
-}
+// The placeholders of the list (Ghosts.jsx).
 .ghosts {
-  --bone: light-dark(#e2dfca, #2a6450);
-  --sheen: light-dark(#fffdf2b0, #ffffff1c);
   // As high as the real ones.
   .glance > div {
     min-height: 135px;
@@ -557,7 +544,7 @@
   .list {
     overflow: hidden;
   }
-  li {
+  .games li {
     display: flex;
     align-items: center;
     gap: 0.9rem;
@@ -580,33 +567,8 @@
       gap: 0.5rem;
     }
   }
-  .square {
-    display: grid;
-    grid-template-columns: repeat(8, 1fr);
-    aspect-ratio: 1;
-    overflow: hidden;
-    border-radius: 12px;
-    i:nth-child(16n + 2),
-    i:nth-child(16n + 4),
-    i:nth-child(16n + 6),
-    i:nth-child(16n + 8),
-    i:nth-child(16n + 9),
-    i:nth-child(16n + 11),
-    i:nth-child(16n + 13),
-    i:nth-child(16n + 15) {
-      background: light-dark(#0000000d, #0000001f);
-    }
-  }
   .about {
     gap: 0.9rem;
-  }
-}
-@keyframes sheen {
-  from {
-    background-position: 150vw 0;
-  }
-  to {
-    background-position: -50vw 0;
   }
 }
 .more {

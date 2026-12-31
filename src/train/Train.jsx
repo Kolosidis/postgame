@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react';
-import { Loading } from '../components/Back.jsx';
+import PageGhost from '../components/PageGhost.jsx';
 import { ATTACKS, BASICS, ENDGAMES, HABITS, MOVES } from '../content/basics.js';
 import Basic, { COURSE } from './Basic.jsx';
 import { BotsArt, Cards, Mini, RushArt, SquaresArt } from '../components/Cards.jsx';
@@ -22,13 +22,13 @@ export default function Train({ id }) {
   if (id === 'done') return <Done />;
   if (id === 'rush' || id === 'squares')
     return (
-      <Suspense fallback={<Loading />}>
+      <Suspense fallback={<PageGhost page={{ name: 'train', id }} />}>
         <Timed key={id} id={id} />
       </Suspense>
     );
   if (id === 'safe' || /^puzzles(-|$)/.test(id))
     return (
-      <Suspense fallback={<Loading />}>
+      <Suspense fallback={<PageGhost page={{ name: 'train', id }} />}>
         <Puzzles topic={id.replace(/^puzzles-?/, '')} />
       </Suspense>
     );

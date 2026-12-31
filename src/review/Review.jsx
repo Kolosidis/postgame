@@ -9,6 +9,7 @@ import { lessonFor } from '../content/lessons.js';
 import { attackIn, takeaways } from '../chess/patterns.js';
 import MoveControls from '../components/MoveControls.jsx';
 import { COLORS } from '../components/ratings.jsx';
+import { SummaryGhost } from '../components/PageGhost.jsx';
 import Retry from '../components/Retry.jsx';
 import Share from '../components/Share.jsx';
 import { useAnalysis, useRetry, useTrail } from './reviewHooks.js';
@@ -216,6 +217,7 @@ export default function Review({ chess, pgn, side, url, source, share, start = 0
 
       <section className={reading ? 'panel level' : 'panel'}>
         {!review && <Analysing {...analysis} />}
+        {!review && !analysis.error && <SummaryGhost />}
         {review && retry && (
           <Retry
             key={retry.i}

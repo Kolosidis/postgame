@@ -12,6 +12,7 @@
 @use 'review';
 @use 'train';
 @use 'guide';
+@use 'ghosts';
 
 // Pico sits in a layer of its own, so the app's rules above always win over it.
 @layer pico {

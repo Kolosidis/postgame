@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from 'react';
 import { Chess } from 'chess.js';
 import { BookOpen, ChartLine, ChessKnight, Code, Flag, History, Swords, Target } from 'lucide-react';
-import { Loading } from './components/Back.jsx';
+import PageGhost from './components/PageGhost.jsx';
 import { viewFrom } from './lib/chesscom.js';
 import { REPORT } from './components/Crash.jsx';
 import Games from './games/Games.jsx';
@@ -158,13 +158,13 @@ export default function App() {
         </nav>
       </header>
 
-      <Suspense fallback={<Loading />}>
+      <Suspense fallback={<PageGhost page={page} />}>
         {page?.name === 'openings' && <Openings id={page.id} />}
         {page?.name === 'train' && <Train id={page.id} />}
         {page?.name === 'analysis' && <Analysis key={page.id} text={page.id} />}
         {page?.name === 'play' && <Play key={page.id} from={page.id} />}
         {page?.name === 'guide' && <Guide at={page} />}
-        {loading && <Loading>Opening the shared game…</Loading>}
+        {loading && <PageGhost page={null} label="Opening the shared game…" />}
         {game && <Review key={game.share + game.start} {...game} />}
       </Suspense>
       <Games

@@ -1203,3 +1203,45 @@ test('the choice of a new piece fits a narrow phone', async ({ page }) => {
   await expect(pieces).toBeVisible();
   expect(await pieces.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0);
 });
+
+for (const [name, address, file] of [
+  ['the openings', '#/openings', 'Openings'],
+  ['an opening', '#/openings/italian-game', 'Openings'],
+  ['the bots', '#/play', 'Play'],
+  ['the analysis', '#/analysis', 'Analysis'],
+  ['the guide', '#/guide', 'Guide'],
+  ['the puzzles', '#/train/puzzles', 'Puzzles'],
+  ['a puzzle', '#/train/puzzles-fork', 'Puzzles'],
+  ['a timed game', '#/train/rush', 'Timed'],
+  ['a review', `#/pgn/${encodeURIComponent('1. e4 e5 2. Nf3 Nc6 1-0')}`, 'Review'],
+])
+  for (const width of [1240, 390])
+    test(`the placeholder of ${name} has the shape of the page at ${width}px`, async ({ page, context }) => {
+      let answer;
+      const held = new Promise((done) => (answer = done));
+      await context.route(`**/assets/${file}-*.js`, async (route) => {
+        await held;
+        await route.continue();
+      });
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto(`/${address}`, { waitUntil: 'commit' });
+      const ghost = page.locator('main.ghosts').last();
+      await expect(ghost).toBeVisible();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+      const places = () =>
+        page.evaluate(() =>
+          ['h1:not(.unseen)', '.lead', '.boardrow, .boardcol > .board', '.lessons a, .bots label'].map((part) =>
+            [...document.querySelectorAll('main')]
+              .flatMap((main) => [...main.querySelectorAll(part)])
+              .find((el) => el.offsetHeight)
+              ?.getBoundingClientRect()
+              .top.toFixed(),
+          ),
+        );
+      const before = await places();
+      expect(before.some(Boolean)).toBe(true);
+      answer();
+      await expect(page.locator('main.ghosts')).toHaveCount(0);
+      const after = await places();
+      for (const [i, top] of after.entries()) if (top) expect(Math.abs(top - before[i])).toBeLessThan(12);
+    });

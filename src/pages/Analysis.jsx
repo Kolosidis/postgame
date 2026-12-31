@@ -6,6 +6,7 @@ import Select from '../components/Select.jsx';
 import { evaluatePosition } from '../chess/engine.js';
 import { castlingFor, EMPTY, ending, place, readFen, standing, START, withField } from '../chess/position.js';
 import { Badge, COLORS } from '../components/ratings.jsx';
+import { AnswerGhost } from '../components/PageGhost.jsx';
 import MoveInput from '../components/MoveInput.jsx';
 import Line from '../components/Line.jsx';
 import Share from '../components/Share.jsx';
@@ -161,6 +162,7 @@ export default function Analysis({ text }) {
           {!now ? (
             <>
               <h2>{error ? 'No answer yet' : 'Looking for the best move…'}</h2>
+              {!error && <AnswerGhost />}
               {error && (
                 <div className="actions">
                   <button
