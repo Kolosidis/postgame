@@ -15,6 +15,8 @@ export default function Ghosts({ bar }) {
               <Bone w="8.5rem" h="42px" />
               <Bone w="19rem" h="45px" />
               <Bone w="18rem" h="45px" />
+              <Bone w="9.5rem" h="42px" />
+              <Bone w="8.5rem" h="42px" />
             </div>
           </div>
         )}

@@ -10,7 +10,7 @@ import { gameReport, summarise } from '../chess/patterns.js';
 import { gameRoute } from '../lib/route.js';
 import Select from '../components/Select.jsx';
 import { PICTURES } from './kinds.js';
-import { fetchRecent } from '../lib/sites.js';
+import { fetchRecent, speedsOn } from '../lib/sites.js';
 import { recordGame } from '../lib/train.js';
 import { hasReview, loadReview, saveGame, saveReview } from '../lib/store.js';
 import { capital, plural } from '../lib/words.js';
@@ -97,20 +97,7 @@ export default function Patterns({ site, user, months, onOpen }) {
           disabled={!!run}
           onChange={(v) => setAmount(+v)}
         />
-        <Select
-          label="Game speed"
-          options={{
-            '': 'All speeds',
-            bullet: 'Bullet',
-            blitz: 'Blitz',
-            rapid: 'Rapid',
-            ...(site === 'lichess' && { classical: 'Classical' }),
-            daily: 'Daily',
-          }}
-          value={speed}
-          disabled={!!run}
-          onChange={setSpeed}
-        />
+        <Select label="Game speed" options={speedsOn(site)} value={speed} disabled={!!run} onChange={setSpeed} />
         <Select
           label="Your colour"
           options={{ '': 'All colours', white: 'White', black: 'Black' }}

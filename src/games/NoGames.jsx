@@ -12,13 +12,16 @@ const WHEN = {
 };
 
 // In place of the list when no game fits: the way to some. `filtered` is how many games the filters hide.
-export default function NoGames({ player, period, dates, only, colour, filtered, onShowAll, onPeriod }) {
+export default function NoGames({ player, period, dates, only, colour, speed, filtered, onShowAll, onPeriod }) {
   const newest = monthDays(player.months[0]);
   const month = monthName(noon(newest.from));
   const [from, to] = daysOf(period, dates);
   const covered = from <= newest.from && to >= upToToday(newest.to); // the newest month is on screen
   const result = only === 'Drew' ? 'drawn' : only.toLowerCase();
-  const kind = filtered > 0 ? [result, 'games', colour && `as ${capital(colour)}`].filter(Boolean).join(' ') : 'games';
+  const kind =
+    filtered > 0
+      ? [result, speed.toLowerCase(), 'games', colour && `as ${capital(colour)}`].filter(Boolean).join(' ')
+      : 'games';
   return (
     <div className="nothing">
       <span className="art" aria-hidden="true">

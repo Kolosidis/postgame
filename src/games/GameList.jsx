@@ -9,7 +9,7 @@ import NoGames from './NoGames.jsx';
 import { dayName, daysOf, endDay, monthDays, monthsOf, periodOf, PERIODS, within } from '../lib/periods.js';
 import Preview from './Preview.jsx';
 import Select from '../components/Select.jsx';
-import { SITES } from '../lib/sites.js';
+import { SITES, speedsOn } from '../lib/sites.js';
 import { plural } from '../lib/words.js';
 
 const Patterns = lazy(() => import('./Patterns.jsx')); // needs the opening lessons, a big part of the app
@@ -32,11 +32,13 @@ export default function GameList({ hidden, player, view, syncing, setSyncing, on
   const [only, setOnly] = useState(''); // '', 'Won', 'Lost' or 'Drew'
   const [picked, setPicked] = useState(''); // address of the game in the preview
   const [colour, setColour] = useState(''); // '', 'white' or 'black'
+  const [speed, setSpeed] = useState(''); // '' or a key of speedsOn()
   const loaded = useRef(new Map()); // month → its games, so another period does not ask for them again
   const views = games.map((g) => viewFrom(g, player.user));
-  const fits = (v, result, side) => (!result || v.result === result) && (!side || v.side === side);
-  const count = (result, side) => views.filter((v) => fits(v, result, side)).length;
-  const list = games.filter((g, i) => fits(views[i], only, colour));
+  const fits = (g, i, result, side) =>
+    (!result || views[i].result === result) && (!side || views[i].side === side) && (!speed || g.time_class === speed);
+  const count = (result, side) => games.filter((g, i) => fits(g, i, result, side)).length;
+  const list = games.filter((g, i) => fits(g, i, only, colour));
   const chosen = list.find((g) => g.url === picked) ?? list[0];
   const oneDay = list.length > 0 && endDay(list[0]) === endDay(list.at(-1)) && endDay(list[0]);
   const days = Object.entries(Object.groupBy(list.slice(0, shown), endDay));
@@ -177,6 +179,15 @@ export default function GameList({ hidden, player, view, syncing, setSyncing, on
                     setShown(PAGE);
                   }}
                 />
+                <Select
+                  label="Game speed"
+                  options={speedsOn(player.site)}
+                  value={speed}
+                  onChange={(k) => {
+                    setSpeed(k);
+                    setShown(PAGE);
+                  }}
+                />
               </>
             )}
             <button onClick={sync} disabled={syncing}>
@@ -200,10 +211,12 @@ export default function GameList({ hidden, player, view, syncing, setSyncing, on
             dates={dates}
             only={only}
             colour={colour}
+            speed={speed}
             filtered={games.length}
             onShowAll={() => {
               setOnly('');
               setColour('');
+              setSpeed('');
             }}
             onPeriod={show}
           />
@@ -222,7 +235,14 @@ export default function GameList({ hidden, player, view, syncing, setSyncing, on
           <div className="browse">
             <div
               className="list"
-              /* another choice starts at the top again */ key={[period, dates?.from, dates?.to, only, colour].join()}
+              /* another choice starts at the top again */ key={[
+                period,
+                dates?.from,
+                dates?.to,
+                only,
+                colour,
+                speed,
+              ].join()}
             >
               {days.map(([day, played]) => (
                 <section key={day} className="day">

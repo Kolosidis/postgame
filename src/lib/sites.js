@@ -5,6 +5,17 @@ import * as lichess from './lichess.js';
 export const SITES = { chesscom: { name: 'Chess.com', ...chesscom }, lichess: { name: 'Lichess', ...lichess } };
 export const siteOf = (url) => (url.startsWith('https://lichess.org/') ? 'lichess' : 'chesscom');
 
+// The choices of game speed on a site, by the `time_class` of its games.
+export const speedsOn = (site) => ({
+  '': 'All speeds',
+  ...(site === 'lichess' && { ultraBullet: 'UltraBullet' }),
+  bullet: 'Bullet',
+  blitz: 'Blitz',
+  rapid: 'Rapid',
+  ...(site === 'lichess' && { classical: 'Classical' }),
+  daily: 'Daily',
+});
+
 // The newest `amount` games of one speed and played as one `side` ('' for any), looking back at most a year of play.
 export async function fetchRecent(site, user, months, amount, { speed, side }, signal) {
   const found = [];

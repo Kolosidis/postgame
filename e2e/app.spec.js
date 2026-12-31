@@ -1094,6 +1094,24 @@ test('the game list sums up the period, and its cards and buttons work', async (
   await page.goBack();
 });
 
+test('the game list can show one speed', async ({ page, context }) => {
+  const games = ['rapid', 'blitz', 'rapid'].map((time_class, i) => ({ ...GAME, time_class, url: `${URL}${i}` }));
+  await context.route('https://api.chess.com/**', (route) =>
+    route.fulfill({ json: route.request().url().endsWith('/archives') ? { archives: [`x/${month()}`] } : { games } }),
+  );
+  await remember(page, { username: 'Ann' });
+  await page.goto('/');
+  const rows = page.locator('.games li');
+  await expect(rows).toHaveCount(3);
+  await choose(page, 'Game speed', 'Rapid');
+  await expect(rows).toHaveCount(2);
+  await expect(page.getByRole('button', { name: 'Won 2' })).toBeVisible(); // the counts follow
+  await choose(page, 'Game speed', 'Bullet');
+  await expect(page.getByRole('heading', { name: 'No bullet games today' })).toBeVisible();
+  await page.getByRole('button', { name: 'Show all games' }).click();
+  await expect(rows).toHaveCount(3);
+});
+
 test('the game list scrolls beside the preview, and its end brings more games', async ({ page, context }) => {
   const games = Array.from({ length: 50 }, (_, i) => ({ ...GAME, url: `${URL}${i}` }));
   await context.route('https://api.chess.com/**', (route) =>
