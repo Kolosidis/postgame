@@ -371,15 +371,23 @@ function Overview({ moves, review, headers }) {
             <p>
               <strong>{review.accuracy[color]?.toFixed(1) ?? '–'}</strong> <small>accuracy</small>
             </p>
-            <div className="share" aria-hidden="true">
-              {rows.map((r) => r[color] > 0 && <i key={r.c} style={{ flex: r[color], background: COLORS[r.c] }} />)}
+            <div className="parts share" aria-hidden="true">
+              {rows
+                .filter((r) => r[color])
+                .map((r) => (
+                  <i
+                    key={r.c}
+                    style={{ flexGrow: r[color], background: COLORS[r.c] }}
+                    data-tip={`${r[color]} ${CLASSES[r.c].label}`}
+                  />
+                ))}
             </div>
           </div>
         );
       })}
       <ul className="counts" aria-label="Moves of each rating, White against Black">
         {rows.map(({ c, w, b }) => (
-          <li key={c}>
+          <li key={c} data-tip={CLASSES[c].about}>
             <Badge cls={c} />
             <span>{CLASSES[c].label}</span>
             <strong>

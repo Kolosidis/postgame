@@ -87,6 +87,7 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.9rem;
   width: 100%;
+  container-type: inline-size;
   .side {
     min-width: 0;
     > span {
@@ -104,23 +105,49 @@
   }
 }
 .share {
-  display: flex;
-  gap: 2px;
-  height: 10px;
   margin-top: 0.3rem;
-  overflow: hidden;
-  border-radius: 5px;
+  // White's tooltips open to the right and Black's to the left, so they stay inside the card.
+  i:hover::after {
+    left: 0;
+    transform: none;
+  }
+  .side + .side & i:hover::after {
+    right: 0;
+    left: auto;
+  }
+}
+// The last column's tooltips open to the left, so they stay inside the card.
+@mixin columns($n) {
+  grid-template-columns: repeat($n, minmax(0, 1fr));
+  li:nth-child(#{$n}n)::after {
+    right: 0;
+  }
 }
 .counts {
   @include list(0.6rem 0.5rem);
   grid-column: 1 / -1;
-  grid-template-columns: repeat(auto-fill, minmax(6.4rem, 1fr));
+  @container (width < 20.2rem) {
+    @include columns(2);
+  }
+  @container (20.2rem <= width < 27.1rem) {
+    @include columns(3);
+  }
+  @container (width >= 27.1rem) {
+    @include columns(4);
+  }
   li {
+    position: relative;
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
     align-items: center;
     column-gap: 0.5rem;
     line-height: 1.25;
+    &:hover::after {
+      @include tooltip;
+      box-sizing: border-box;
+      max-width: 13.2rem; // two columns, the least room there is
+      pointer-events: none;
+    }
   }
   .badge {
     grid-row: 1 / 3;

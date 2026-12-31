@@ -211,37 +211,7 @@
   gap: 0.8rem;
 }
 .tallybar {
-  display: flex;
-  gap: 2px;
-  height: 10px;
-  border-radius: 5px;
   background: var(--line);
-  i {
-    position: relative;
-    flex-basis: 0;
-    &:first-child {
-      border-radius: 5px 0 0 5px;
-    }
-    &:last-child {
-      border-radius: 0 5px 5px 0;
-    }
-    &:only-child {
-      border-radius: 5px;
-    }
-    // Easier to point at than a thin bar.
-    &::before {
-      content: '';
-      position: absolute;
-      inset: -10px 0;
-    }
-    &:hover::after {
-      @include tooltip;
-      left: 50%;
-      font-style: normal;
-      transform: translateX(-50%);
-      pointer-events: none;
-    }
-  }
   .Won {
     background: light-dark(#3f9465, #5fbf88);
   }

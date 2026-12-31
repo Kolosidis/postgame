@@ -80,7 +80,7 @@ The first username you look up is remembered as yours, and its games open on you
 
 The review sits beside the board, in tabs: **Summary**, **Moves** and **Learn**, and **This move** once you step into the game. Both players and their accuracy are above the board. The **…** button at the bottom right holds the actions you need less often.
 
-**The summary** comes first: both players' accuracy and how many moves of each rating they made. If the game has clock times, it also says how many weak moves were rushed or made in time trouble. The **Learn** tab explains each rating, and links to lessons that fit the game. **What White can learn from this game** (or Black) picks the three mistakes that cost the most, says what to watch for next time, and links to a short lesson if there is one. Press **Summary** at any time to come back to it, or **All games** above it to go back to the list.
+**The summary** comes first: both players' accuracy and how many moves of each rating they made. Point at a rating to see what it means, or at a part of the bars to see how many moves it stands for. If the game has clock times, it also says how many weak moves were rushed or made in time trouble. The **Learn** tab explains each rating, and links to lessons that fit the game. **What White can learn from this game** (or Black) picks the three mistakes that cost the most, says what to watch for next time, and links to a short lesson if there is one. Press **Summary** at any time to come back to it, or **All games** above it to go back to the list.
 
 ![The summary: accuracy and move ratings for both players](docs/images/review-summary.png)
 

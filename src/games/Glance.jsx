@@ -34,7 +34,7 @@ export default function Glance({ games, user }) {
               <span>
                 <i className={`chip ${side}`} /> {capital(side)}
               </span>
-              <span className="tallybar" aria-hidden="true">
+              <span className="parts tallybar" aria-hidden="true">
                 {share.map(([r, n]) => (
                   <i key={r} className={r} style={{ flexGrow: n }} data-tip={`${n} ${NAMES[r][n === 1 ? 0 : 1]}`} />
                 ))}

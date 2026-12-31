@@ -1291,3 +1291,32 @@ test('a message is at the top right for five seconds, or longer while the pointe
   await page.mouse.move(0, 700); // leaving it must not bring it back
   await faded();
 });
+
+test('the summary of a review explains its bars and ratings where you point', async ({ page }) => {
+  await page.goto(
+    `/#/pgn/${encodeURIComponent('[White "Ann"]\n[Black "Bob"]\n\n1. e4 e5 2. Nf3 Nc6 3. Bc4 Nd4 4. Nxe5 Qg5 5. Nxf7 Qxg2 6. Rf1 Qxe4+ 7. Be2 Nf3# 0-1')}`,
+  );
+  await reviewed(page);
+  const overview = page.locator('.overview');
+  const tip = (el) => el.evaluate((node) => getComputedStyle(node, '::after').content);
+  await expect(overview.locator('.parts')).toHaveCount(2);
+  for (const width of [1240, 900, 390, 320]) {
+    await page.setViewportSize({ width, height: 800 });
+    for (const el of await overview.locator('[data-tip]').all()) {
+      await el.hover();
+      expect(await tip(el)).toBe(JSON.stringify(await el.getAttribute('data-tip')));
+      const [left, right] = await el.evaluate((node) => {
+        const at = getComputedStyle(node, '::after');
+        const { x } = node.getBoundingClientRect();
+        const card = node.closest('.overview').getBoundingClientRect();
+        const start = x + parseFloat(at.left);
+        const size = node.offsetWidth - parseFloat(at.left) - parseFloat(at.right);
+        return [start - card.x, card.right - start - size];
+      });
+      expect(left).toBeGreaterThan(-16);
+      expect(right).toBeGreaterThan(-16);
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  }
+  await expect(overview.locator('.counts li').filter({ hasText: 'Best' })).toHaveAttribute('data-tip', /first choice/);
+});

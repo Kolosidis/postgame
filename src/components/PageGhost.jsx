@@ -176,7 +176,7 @@ export function SummaryGhost() {
               <strong>
                 <Words n={4} />
               </strong>
-              <Bone w="100%" h="10px" />
+              <Bone className="share" w="100%" h="10px" />
             </div>
           ))}
           <ul className="counts">
