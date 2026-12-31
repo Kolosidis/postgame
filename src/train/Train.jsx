@@ -64,11 +64,13 @@ function Index() {
   );
   return (
     <main className="home openings">
-      <div className="start">
-        <h1>Train</h1>
-        <p className="lead">
-          Practise your own mistakes, learn the ideas behind them, and finish the games you are winning.
-        </p>
+      <div className="trainhead">
+        <div className="start">
+          <h1>Train</h1>
+          <p className="lead">
+            Practise your own mistakes, learn the ideas behind them, and finish the games you are winning.
+          </p>
+        </div>
         <label className="toggle">
           <input
             type="checkbox"
@@ -82,7 +84,6 @@ function Index() {
         </label>
       </div>
       <section>
-        <h2>Today’s plan</h2>
         <Plan />
       </section>
       <section>

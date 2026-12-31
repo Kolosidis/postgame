@@ -1,14 +1,14 @@
-import { Check } from 'lucide-react';
+import { ArrowRight, Check, Flag, RotateCcw, ShieldCheck, Target } from 'lucide-react';
 import Back from '../components/Back.jsx';
 import { TOPICS, weakSpot } from '../lib/puzzles.js';
 import { useTitle } from '../lib/title.js';
 import { dueCards, todaysPlan } from '../lib/train.js';
 
 const STEP = {
-  mistakes: ['Your own mistakes', '#/train/practice'],
-  puzzles: ['Puzzles', '#/train/puzzles-mix'],
-  safe: ['Is this move safe?', '#/train/safe'],
-  endgame: ['An endgame against the engine', null],
+  mistakes: ['Your own mistakes', '#/train/practice', RotateCcw],
+  puzzles: ['Puzzles', '#/train/puzzles-mix', Target],
+  safe: ['Is this move safe?', '#/train/safe', ShieldCheck],
+  endgame: ['An endgame against the engine', null, Flag],
 };
 // Puzzles are about the player's weak spot, when there is one.
 const spot = (kind) => kind === 'puzzles' && weakSpot();
@@ -17,60 +17,75 @@ const link = (plan, kind = plan.next.kind) =>
   (spot(kind) ? `#/train/puzzles-${weakSpot()}` : STEP[kind][1]) ?? `#/train/${plan.endgame}`;
 const days = (n) => (n === 1 ? 'Your first day in a row.' : `${n} days in a row.`);
 
-// The daily plan at the top of the training page.
+// The daily plan at the top of the training page: its parts on a line, each with a ring that fills up.
 export default function Plan() {
   const plan = todaysPlan();
+  const { next, steps, streak } = plan;
   return (
-    <div className="card">
-      <p>
-        {plan.next ? (
-          'About ten minutes, a bit of everything.'
-        ) : (
-          <>
-            <strong>Done for today. Well played!</strong> A new plan is ready tomorrow.
-          </>
-        )}{' '}
-        {plan.streak > 0 && days(plan.streak)}
-      </p>
-      <ul className="plan">
-        {plan.steps.map(({ kind, done, goal }) => {
-          const over = done === goal;
-          return (
-            <li key={kind} className={over ? 'done' : undefined}>
-              <span aria-hidden="true">{over && <Check size="1em" strokeWidth={3} />}</span>
-              <div>
-                {nameOf(kind)}{' '}
-                <small>
-                  {done} of {goal}
-                </small>
-              </div>
-              {(kind !== 'mistakes' || dueCards().length > 0) && (
-                <a
-                  className="button"
-                  href={link(plan, kind)}
-                  aria-label={`${nameOf(kind)}: ${over ? 'do more' : done ? 'continue' : 'start'}`}
-                >
-                  {over ? 'Do more' : done ? 'Continue' : 'Start'}
-                </a>
-              )}
+    <div className="plan">
+      <div className="card">
+        <div>
+          <h2>Today’s plan</h2>
+          <p>
+            {next ? (
+              'About ten minutes, a bit of everything.'
+            ) : (
+              <>
+                <strong>Done for today. Well played!</strong> A new plan is ready tomorrow.
+              </>
+            )}{' '}
+            {streak > 0 && days(streak)}
+          </p>
+        </div>
+        <ol>
+          {steps.map((step) => (
+            <li key={step.kind} className={step === next ? 'next' : undefined}>
+              <Step {...step} href={step.kind !== 'mistakes' || dueCards().length > 0 ? link(plan, step.kind) : null} />
             </li>
-          );
-        })}
-      </ul>
-      {weakSpot() && plan.next && (
-        <p className="odds">The puzzles are about what goes wrong most often in your games.</p>
-      )}
-      {!plan.next && (
-        <a className="button" href="#/train/done">
-          See today’s results
-        </a>
-      )}
-      {plan.next && (
-        <a className="button primary" href={link(plan)}>
-          {plan.steps.some((s) => s.done) ? 'Continue' : 'Start'} today’s plan
-        </a>
-      )}
+          ))}
+        </ol>
+        {next ? (
+          <a className="button primary" href={link(plan)}>
+            {steps.some((s) => s.done) ? 'Continue' : 'Start'}
+            <span className="unseen"> today’s plan</span> <ArrowRight size="1.1em" />
+          </a>
+        ) : (
+          <a className="button" href="#/train/done">
+            See today’s results
+          </a>
+        )}
+      </div>
+      {weakSpot() && next && <p className="odds">The puzzles are about what goes wrong most often in your games.</p>}
     </div>
+  );
+}
+
+// One part of the plan. Without `href` there is nothing more to do in it today.
+function Step({ kind, done, goal, href }) {
+  const over = done === goal;
+  const Icon = over ? Check : STEP[kind][2];
+  const inside = (
+    <>
+      <span className="ring" style={{ '--share': `${(100 * done) / goal}%` }} aria-hidden="true">
+        <Icon />
+      </span>
+      <span>
+        <strong>{nameOf(kind)}</strong>
+        <small>
+          {done} of {goal}
+          {over && href && ', do more'}
+        </small>
+      </span>
+    </>
+  );
+  if (!href) return <div>{inside}</div>;
+  return (
+    <a
+      href={href}
+      aria-label={`${nameOf(kind)}: ${over ? 'do more' : done ? 'continue' : 'start'}, ${done} of ${goal}`}
+    >
+      {inside}
+    </a>
   );
 }
 

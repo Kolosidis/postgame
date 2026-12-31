@@ -280,9 +280,19 @@ test('puzzles and the safe-move drill count towards the daily plan', async ({ pa
   await page.getByRole('link', { name: 'Next: Puzzles' }).click();
   await expect(page.getByRole('heading', { name: 'Mixed puzzles' })).toBeVisible();
   await page.goto('/#/train');
-  await expect(page.getByText('Continue today’s plan')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Continue today’s plan' })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Puzzles: continue' })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Is this move safe?: do more' })).toBeVisible();
+  const plan = page.locator('.plan');
+  await expect(plan.locator('.next')).toContainText('Puzzles');
+  const lefts = () => plan.locator('li strong').evaluateAll((all) => all.map((el) => el.getBoundingClientRect().x));
+  for (const width of [1240, 800, 390, 320]) {
+    await page.setViewportSize({ width, height: 800 });
+    const [first, ...others] = await lefts();
+    // Side by side, and below each other on a phone.
+    expect(others.every((x) => (width < 500 ? x === first : x > first + 100))).toBe(true);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  }
 });
 
 test('the last part of the plan ends it', async ({ page }) => {
