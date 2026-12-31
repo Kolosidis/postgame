@@ -335,7 +335,8 @@ export default function Review({ chess, pgn, side, url, source, share, start = 0
                 )}
                 {item && (redo || !over) && (
                   <a className="button" href={botRoute}>
-                    {redo ? 'Replay from here' : 'Play on'} against a bot{+rival > 0 && ` rated ${toBotRating(+rival)}`}
+                    {redo ? 'Replay from here' : 'Play on'} against a bot
+                    {+rival > 0 && ` rated about ${toBotRating(+rival)}`}
                   </a>
                 )}
                 {!item && key !== null && !simple && <button onClick={() => go(key)}>Jump to first key moment</button>}

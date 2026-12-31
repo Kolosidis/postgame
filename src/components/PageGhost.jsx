@@ -1,3 +1,4 @@
+import { BOTS } from '../chess/opponent.js';
 import { useSettings } from '../lib/settings.js';
 import { storage } from '../lib/storage.js';
 
@@ -303,8 +304,8 @@ const BotsGhost = ({ from }) => (
       )}
       <div className="choose">
         <fieldset className="bots">
-          {[...Array(8).keys()].map((n) => (
-            <label key={n}>
+          {BOTS.map(({ rating }) => (
+            <label key={rating}>
               <Bone className="tile" />
               <span>
                 <strong>

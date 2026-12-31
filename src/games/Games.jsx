@@ -38,7 +38,7 @@ const ITALIAN = {
   arrows: ['c4f7'],
 };
 const FIRST = [
-  ['#/play', <BotsArt />, 'Play a bot', 'Eight to choose from. The first one leaves its pieces lying about.'],
+  ['#/play', <BotsArt />, 'Play a bot', 'Twelve to choose from. The first one leaves its pieces lying about.'],
   ['#/train', <Mini {...FORK} />, 'Learn the basics', 'How each piece moves, then tricks like this one: a fork.'],
   ['#/openings', <Mini {...ITALIAN} />, 'Learn an opening', '28 of them, with a plain reason for every move.'],
   ['#/guide', <MarksArt />, 'Read the guide', 'What the marks on your moves mean, and everything else.'],

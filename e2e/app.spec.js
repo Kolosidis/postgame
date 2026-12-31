@@ -657,27 +657,27 @@ test('the lessons on beginner mistakes can be finished', async ({ page }) => {
 test('a review rates the game, and a bot plays on at the rating of the opponent', async ({ page, context }) => {
   const moves =
     '1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. c3 Nf6 5. d3 d6 6. O-O O-O 7. Re1 a6 8. Bb3 Ba7 9. h3 h6 10. Nbd2 Re8 11. Nf1 Be6';
-  const pgn = `[White "Ann"]\n[Black "Bob"]\n[Result "1-0"]\n[WhiteElo "1500"]\n[BlackElo "1937"]\n\n${moves} 1-0`;
+  const pgn = `[White "Ann"]\n[Black "Bob"]\n[Result "1-0"]\n[WhiteElo "1500"]\n[BlackElo "1737"]\n\n${moves} 1-0`;
   await context.route('https://api.chess.com/**', (route) =>
     route.fulfill({
       json: route.request().url().endsWith('/archives')
         ? { archives: [`x/${month()}`] }
-        : { games: [{ ...GAME, pgn, black: { ...GAME.black, rating: 1937 } }] },
+        : { games: [{ ...GAME, pgn, black: { ...GAME.black, rating: 1737 } }] },
     }),
   );
   await page.goto('/#/game/Ann/2024/01/111/3');
   await page.getByLabel('More actions').click({ timeout: 40000 });
-  await expect(page.getByRole('link', { name: /against a bot rated 1937/ })).toBeVisible();
+  await expect(page.getByRole('link', { name: /against a bot rated about 1700/ })).toBeVisible();
   await page.getByRole('button', { name: 'First position' }).click();
   await expect(page.locator('.evalbar span')).toHaveText(/^(0\.0|[+-]\d+\.\d)$/);
   for (let i = 0; i < 3; i++) await page.getByRole('button', { name: 'Next move' }).click();
   await more(page);
-  await page.getByRole('link', { name: 'Play on against a bot rated 1937' }).click();
-  await expect(page.getByRole('radio', { name: /Like your opponent \(1937\)/ })).toBeChecked();
+  await page.getByRole('link', { name: 'Play on against a bot rated about 1700' }).click();
+  await expect(page.getByRole('radio', { name: /Like your opponent \(1700\)/ })).toBeChecked();
   await expect(dropdown(page, 'You play')).toHaveText(/White$/);
   await page.getByRole('button', { name: 'Start the game' }).click();
   await expect(page.getByText(/The bot played/)).toBeVisible({ timeout: 15000 }); // Black was to move
-  await expect(page.getByRole('heading', { name: /Rated 1937/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /Rated 1700/ })).toBeVisible();
 });
 
 test('an attack is taught from both sides', async ({ page }) => {

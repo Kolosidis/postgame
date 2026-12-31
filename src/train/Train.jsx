@@ -107,7 +107,7 @@ function Index() {
               '#/play',
               <BotsArt />,
               'Play bots',
-              'Eight bots, rated from 400 to full strength. Review the game afterwards.',
+              'Twelve bots, rated from 400 to full strength. Review the game afterwards.',
             ],
           ]}
         />

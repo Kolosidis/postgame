@@ -269,7 +269,7 @@ To add many positions at once, run **Patterns** next to your game list. You only
 
 Press **Play** at the top of any page.
 
-Choose one of eight bots, from **First steps** (400) to **Full strength** (3000), and your colour. The ratings are approximate, on Chess.com's scale. There is no clock. **Take back** undoes your last move, and **Resign** ends the game. You can close the page and continue later.
+Choose one of twelve bots and your colour. They go from **First steps** (400) to **Master** (2400) in steps of 200, and then there is **Full strength** (3000). The ratings are approximate, on Chess.com's scale. There is no clock. **Take back** undoes your last move, and **Resign** ends the game. You can close the page and continue later.
 
 **Coach** is on unless you turn it off. After a serious mistake it says what is wrong, before the bot answers. Press **Take it back** to try again, or **Play it anyway**.
 
@@ -279,7 +279,7 @@ When the game is over, press **Review this game** to see it analysed like any ot
 
 ![Choosing an opponent](docs/images/bots.png)
 
-**From any position.** In a review, press **…** and then **Play on against a bot** on any move. You keep your side, and the bot plays at about the rating your opponent had. On your own mistake the button says **Replay from here**, and you get that move again. You can still pick another bot. In **Analysis**, press **Play this against a bot**. Afterwards, **Same position again** gives you another try.
+**From any position.** In a review, press **…** and then **Play on against a bot** on any move. You keep your side, and the bot plays at about the rating your opponent had, rounded to the nearest hundred. On your own mistake the button says **Replay from here**, and you get that move again. You can still pick another bot. In **Analysis**, press **Play this against a bot**. Afterwards, **Same position again** gives you another try.
 
 ![Starting a game from a position](docs/images/bot-from-position.png)
 

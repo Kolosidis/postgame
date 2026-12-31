@@ -13,7 +13,7 @@ import {
   terminalEval,
 } from './analysis.js';
 import { isBook } from '../content/book.js';
-import { choose, ratingOf, strength } from './opponent.js';
+import { choose, ratingOf, strength, toBotRating } from './opponent.js';
 import { takeaways } from './patterns.js';
 
 const game = (sans) => {
@@ -200,4 +200,5 @@ test('a stronger bot gives away less', () => {
     'a',
   );
   assert.deepEqual([ratingOf('medium'), ratingOf(1437), ratingOf('x')], [1300, 1437, null]); // old saved games
+  assert.deepEqual([90, 778, 1737, 3400].map(toBotRating), [200, 800, 1700, 3000]);
 });
