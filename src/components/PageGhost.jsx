@@ -341,14 +341,42 @@ const TimedGhost = ({ lead }) => (
 );
 const GuideGhost = () => (
   <main className="home guide ghosts" inert>
-    <h1>
-      <Words n={14} />
-    </h1>
-    {[150, 210, 180, 320, 260, 190].map((n) => (
-      <p key={n}>
-        <Words n={n} />
+    <header>
+      <h1>
+        <Words n={19} />
+      </h1>
+      <p>
+        <Words n={200} />
       </p>
-    ))}
+    </header>
+    <Bone h="54px" className="picker" />
+    <div className="topics">
+      <Bone h="42px" />
+      <div className="groups">
+        {[3, 5, 5, 4, 4].map((n, i) => (
+          <div key={i}>
+            <h2>
+              <Words n={10} />
+            </h2>
+            {[...Array(n).keys()].map((k) => (
+              <a key={k}>
+                <Words n={16 + ((k * 5) % 12)} />
+              </a>
+            ))}
+          </div>
+        ))}
+      </div>
+    </div>
+    <article>
+      <h2>
+        <Words n={17} />
+      </h2>
+      {[150, 210, 180, 320, 260, 190].map((n) => (
+        <p key={n}>
+          <Words n={n} />
+        </p>
+      ))}
+    </article>
   </main>
 );
 export const PatternsGhost = () => (

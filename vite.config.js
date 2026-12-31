@@ -27,13 +27,20 @@ const serviceWorker = {
 };
 
 // Turns GUIDE.md into HTML for the guide page, so the app and GitHub show the same text.
+// Its list of contents, the first list in it, becomes data for the menu instead: [group, [[section, title], …]], …
 const guide = {
   name: 'guide',
   transform(md, id) {
     if (!id.endsWith('.md')) return;
     const pictures = [];
+    const tokens = marked.lexer(md);
+    const list = tokens.find((t) => t.type === 'list');
+    const contents = list.items.map(({ tokens: [group, topics] }) => [
+      group.text,
+      topics.items.map((topic) => topic.tokens[0].tokens[0]).map((link) => [link.href.slice(1), link.text]),
+    ]);
     const html = marked
-      .parse(md)
+      .parser(tokens.filter((t) => t !== list && t.text !== '**Contents**'))
       // The same section names as on GitHub. The g- keeps them apart from the app's own ids.
       .replace(
         /<h2>(.*?)<\/h2>/g,
@@ -55,6 +62,7 @@ const guide = {
       .replace(/( width="\d+" height="\d+" src="[^"]+" alt="[^"]*") width="\d+"/g, '$1');
     return {
       code: `${pictures.map((src, i) => `import p${i} from './${src}';`).join('\n')}
+export const contents = ${JSON.stringify(contents)};
 export default ${JSON.stringify(html)}.replace(/@@(\\d+)@@/g, (_, i) => [${pictures.map((_, i) => `p${i}`)}][i]);`,
       moduleType: 'js',
     };

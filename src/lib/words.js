@@ -61,3 +61,5 @@ export function findTerm(text) {
   return [text.slice(0, m.index), m[0], text.slice(m.index + m[0].length), meaning];
 }
 export const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+// Text as it is compared in a search: without capitals, accents and apostrophes.
+export const plain = (text) => text.toLowerCase().replace(/[’']/g, '').normalize('NFD').replace(/\p{M}/gu, '');

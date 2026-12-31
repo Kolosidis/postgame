@@ -486,12 +486,52 @@ test('the guide opens in the app, with working links and pictures', async ({ pag
     ).filter(Boolean),
   ]);
   expect(broken).toEqual([]);
-  const link = page.locator('.guide ol').first().getByRole('link', { name: 'Playing bots' });
+  const topics = page.getByRole('navigation', { name: 'Guide' });
+  // The menu has every section, in the order of the page.
+  expect(await topics.getByRole('link').allTextContents()).toEqual(
+    await page.locator('.guide article h2').allTextContents(),
+  );
+  await expect(topics.getByRole('link').first()).toBeInViewport({ ratio: 1 });
+  const link = topics.getByRole('link', { name: 'Playing bots' });
   for (let i = 0; i < 2; i++) {
     // the second time the address stays the same
     await link.click();
     await expect(page.getByRole('heading', { name: 'Playing bots' })).toBeInViewport();
+    await expect(link).toHaveAttribute('aria-current', 'true');
+    await page.keyboard.press('Home');
+    await expect(topics.getByRole('link', { name: "What's in the app" })).toHaveAttribute('aria-current', 'true');
   }
+  // Near the end of the page there is no room to bring a short section to the top.
+  await topics.getByRole('link', { name: 'Limits' }).click();
+  await expect(topics.getByRole('link', { name: 'Limits' })).toHaveAttribute('aria-current', 'true');
+  await page.getByRole('searchbox', { name: 'Search the guide' }).fill('Backup file');
+  await expect(topics.getByRole('link', { name: 'Privacy and saved data' })).toBeVisible();
+  await expect(topics.getByRole('link', { name: 'Limits' })).toHaveCount(0);
+  await page.getByRole('searchbox').fill('zzz');
+  await expect(topics.getByRole('status')).toHaveText('No topic has these words.');
+});
+
+test('on a phone the topics of the guide open from a button that stays in view', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto('/#/guide/training');
+  const button = page.getByRole('button', { name: 'You are reading' });
+  await expect(button).toContainText('Training');
+  await expect(button).toBeInViewport();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  const topics = page.getByRole('navigation', { name: 'Guide' });
+  await expect(topics).toBeHidden();
+  await button.click();
+  await topics.getByRole('link', { name: 'Keyboard shortcuts' }).click();
+  await expect(topics).toBeHidden();
+  const heading = page.getByRole('heading', { name: 'Keyboard shortcuts' });
+  await expect(heading).toBeInViewport();
+  await expect(button).toContainText('Keyboard shortcuts');
+  const [title, bar] = [await heading.boundingBox(), await button.boundingBox()];
+  expect(title.y).toBeGreaterThanOrEqual(bar.y + bar.height); // not under the button
+  await button.click();
+  await expect(topics.getByRole('link', { name: 'Keyboard shortcuts' })).toBeInViewport({ ratio: 1 });
+  await page.keyboard.press('Escape');
+  await expect(topics).toBeHidden();
 });
 
 test('after three of your own mistakes the plan moves on', async ({ page }) => {

@@ -16,28 +16,36 @@ Postgame reviews your chess games for free. It rates every move, shows what you 
 
 The player in the pictures is invented, and the games are famous short ones and opening traps.
 
+In the app, the guide has these contents in a menu beside the text, or behind a button at the top on a phone. Its search box finds the topics that contain your words.
+
 **Contents**
 
-1. [Quick start](#quick-start)
-2. [Finding a game](#finding-a-game)
-3. [Reading a review](#reading-a-review)
-4. [What the move ratings mean](#what-the-move-ratings-mean)
-5. [Practising your mistakes](#practising-your-mistakes)
-6. [Exploring your own ideas](#exploring-your-own-ideas)
-7. [Analysing any position](#analysing-any-position)
-8. [Finding patterns across your games](#finding-patterns-across-your-games)
-9. [Learning an opening](#learning-an-opening)
-10. [Training](#training)
-11. [Playing bots](#playing-bots)
-12. [Beginner mode](#beginner-mode)
-13. [Sharing a position](#sharing-a-position)
-14. [Settings](#settings)
-15. [Installing it as an app](#installing-it-as-an-app)
-16. [Keyboard shortcuts](#keyboard-shortcuts)
-17. [Privacy and saved data](#privacy-and-saved-data)
-18. [Limits](#limits)
-19. [Troubleshooting](#troubleshooting)
-20. [Running it yourself](#running-it-yourself)
+- Start here
+  - [What's in the app](#whats-in-the-app)
+  - [Quick start](#quick-start)
+  - [Beginner mode](#beginner-mode)
+- Your games
+  - [Finding a game](#finding-a-game)
+  - [Reading a review](#reading-a-review)
+  - [What the move ratings mean](#what-the-move-ratings-mean)
+  - [Exploring your own ideas](#exploring-your-own-ideas)
+  - [Finding patterns across your games](#finding-patterns-across-your-games)
+- Getting better
+  - [Practising your mistakes](#practising-your-mistakes)
+  - [Training](#training)
+  - [Learning an opening](#learning-an-opening)
+  - [Playing bots](#playing-bots)
+  - [Analysing any position](#analysing-any-position)
+- The app
+  - [Settings](#settings)
+  - [Sharing a position](#sharing-a-position)
+  - [Installing it as an app](#installing-it-as-an-app)
+  - [Keyboard shortcuts](#keyboard-shortcuts)
+- Help
+  - [Troubleshooting](#troubleshooting)
+  - [Limits](#limits)
+  - [Privacy and saved data](#privacy-and-saved-data)
+  - [Running it yourself](#running-it-yourself)
 
 ## Quick start
 
@@ -52,6 +60,18 @@ The Postgame logo at the top always brings you back to the first page.
 No account on either site? Press **See this example review** on the first page.
 
 ![The first page, with the username box and an example](docs/images/first-page.png)
+
+## Beginner mode
+
+Turn it on with **I'm new to chess** on the first page, in **Settings** or on the **Train** page. In reviews and practice:
+
+- moves are written as words, such as "knight to f3" instead of `Nf3`, and buttons show a picture of the piece instead of its name. The move list keeps the short form, so you can learn it
+- evaluation numbers and percentages are hidden
+- the summary starts with what you can learn from the game, and keeps the ratings folded away
+- **Next key moment** shows only the three moments that cost you the most
+- chess terms with a dotted line can be tapped for a short explanation
+
+![The same review in beginner mode, with moves in words and no numbers](docs/images/review-beginner-mode.png)
 
 ## Finding a game
 
@@ -131,14 +151,6 @@ Most ratings depend on how much a move lowers your chance of winning.
 
 **Accuracy** is a score out of 100 for the whole game. It is tuned to be close to Chess.com's, but it won't be identical: in testing it was about 6 points away on average. Move ratings can differ too, because Chess.com doesn't publish its full method.
 
-## Practising your mistakes
-
-Press **Practise White's mistakes** (or Black's, if you played Black) on the summary, or **Try it yourself** on any weak move.
-
-The board goes back to the position before the mistake, and you look for something better. Drag a piece, tap it and then its square, or type the move. Dots show where a piece can go, and a ring marks a piece it can take. The engine checks your answer, so any strong move counts, not only its first choice. If you're wrong, you see the reply that refutes your move. You can then try again. **Give me a hint** says which piece to look at and lights up its square, and **Show the answer** shows the move.
-
-Practice covers mistakes, misses and blunders. It includes inaccuracies only if there is nothing worse.
-
 ## Exploring your own ideas
 
 ![Exploring: a move tried on the board, with the engine's verdict](docs/images/review-explore.png)
@@ -153,22 +165,6 @@ Ask "what if I had played this?" at any point in a finished review. Move any pie
 When a pawn reaches the last row, choose the piece it becomes. You can also type the move, for example `a8=N`.
 
 ![Choosing between a queen, rook, bishop and knight](docs/images/analysis-promotion.png)
-
-## Analysing any position
-
-Press **Analysis** at the top of any page to find the best move in any position, with the reason for it.
-
-![The Analysis page: the best move, the reason and how it could go on](docs/images/analysis.png)
-
-- **Play moves** on the board, for either side. Each move is rated like in a review.
-- **Set up** places pieces by hand. Pick a piece, then tap the squares it should stand on. Drag a piece to move it, or off the board to remove it. Choose who moves next, then press **Find the best move**.
-- **Position as text (FEN)** loads a position copied from another site or a book. The same box lets you copy yours.
-- **Look deeper** gives the engine more time. With **Analysis** set to **Deep** in Settings, this happens by itself.
-- **Share this position** makes a link to the position on the board.
-
-Use it for finished games, study and practice. Using an engine while you play someone else is cheating, and Chess.com can close your account for it.
-
-![Setting up a position by hand](docs/images/analysis-setup.png)
 
 ## Finding patterns across your games
 
@@ -186,29 +182,13 @@ With **White** chosen, **Last 10 games** means the last 10 games you played as W
 
 Games you haven't reviewed can take up to a minute each, so the first run may take 10 to 20 minutes. Leave the page open while it works. **Stop and show results** uses the games finished so far. Reviewed games are saved, so later runs are much faster.
 
-## Learning an opening
+## Practising your mistakes
 
-Press **Openings** at the top of any page. There are 28 openings and 86 variations:
+Press **Practise White's mistakes** (or Black's, if you played Black) on the summary, or **Try it yourself** on any weak move.
 
-- **For White**: Italian Game, London System, Queen’s Gambit, Ruy Lopez, Scotch Game, Vienna Game, King’s Gambit, English Opening, King’s Indian Attack, Catalan Opening, Colle System
-- **For Black, against 1. e4**: Caro-Kann Defence, Sicilian Defence, French Defence, Scandinavian Defence, Pirc Defence, Alekhine Defence, Petrov Defence
-- **For Black, against 1. d4**: Queen’s Gambit Declined, King’s Indian Defence, Nimzo-Indian Defence, Slav Defence, Grünfeld Defence, Dutch Defence, Benko Gambit, Budapest Gambit, Queen’s Indian Defence, Modern Benoni
+The board goes back to the position before the mistake, and you look for something better. Drag a piece, tap it and then its square, or type the move. Dots show where a piece can go, and a ring marks a piece it can take. The engine checks your answer, so any strong move counts, not only its first choice. If you're wrong, you see the reply that refutes your move. You can then try again. **Give me a hint** says which piece to look at and lights up its square, and **Show the answer** shows the move.
 
-Type in the search box to find an opening, a variation or a trap by name, or by its moves, such as `e4 c5`. You can also show only one side or one level.
-
-![The list of openings with its search box](docs/images/openings.png)
-
-Press "variations" under an opening to see its variations, or switch with the **Variation** menu inside a lesson. A variation is a full lesson, just like the main line.
-
-Each lesson has these parts:
-
-- **Learn**: press **Play** to watch the main moves, or use the arrow buttons to go at your own speed. Every move says why it is played, with arrows on the board. The last move shows the plan for both sides.
-- **Now you try**: play your side from memory while the app plays the other side. After one wrong move you get a hint, after a second you see the answer. The list remembers your best try and shows **Learned** once you find every move the first time.
-- **Trap to use** and **Trap to avoid**: every lesson has at least one of each. Some come from a related line; the lesson says which.
-
-![An opening lesson: the move, an arrow and the reason for it](docs/images/opening-lesson.png)
-
-If your game followed one of these openings, its review links to the closest lesson, variation included, and shows the move where you left its line. **Patterns** links to lessons too. Leaving the line is not always a mistake: check the move's rating.
+Practice covers mistakes, misses and blunders. It includes inaccuracies only if there is nothing worse.
 
 ## Training
 
@@ -268,6 +248,30 @@ To add many positions at once, run **Patterns** next to your game list. You only
 
 **Your progress.** Three cards show your accuracy, your serious mistakes a game (mistakes, misses and blunders) and your puzzle level. The first two are about the last seven days, compared with the seven before. After three reviewed games they get a chart of your last 30 reviewed games: pick a game in it to open its review, or press **Show as a table**. The puzzle level gets its chart on your second day of puzzles. Below the cards is one thing to work on, with puzzles about it.
 
+## Learning an opening
+
+Press **Openings** at the top of any page. There are 28 openings and 86 variations:
+
+- **For White**: Italian Game, London System, Queen’s Gambit, Ruy Lopez, Scotch Game, Vienna Game, King’s Gambit, English Opening, King’s Indian Attack, Catalan Opening, Colle System
+- **For Black, against 1. e4**: Caro-Kann Defence, Sicilian Defence, French Defence, Scandinavian Defence, Pirc Defence, Alekhine Defence, Petrov Defence
+- **For Black, against 1. d4**: Queen’s Gambit Declined, King’s Indian Defence, Nimzo-Indian Defence, Slav Defence, Grünfeld Defence, Dutch Defence, Benko Gambit, Budapest Gambit, Queen’s Indian Defence, Modern Benoni
+
+Type in the search box to find an opening, a variation or a trap by name, or by its moves, such as `e4 c5`. You can also show only one side or one level.
+
+![The list of openings with its search box](docs/images/openings.png)
+
+Press "variations" under an opening to see its variations, or switch with the **Variation** menu inside a lesson. A variation is a full lesson, just like the main line.
+
+Each lesson has these parts:
+
+- **Learn**: press **Play** to watch the main moves, or use the arrow buttons to go at your own speed. Every move says why it is played, with arrows on the board. The last move shows the plan for both sides.
+- **Now you try**: play your side from memory while the app plays the other side. After one wrong move you get a hint, after a second you see the answer. The list remembers your best try and shows **Learned** once you find every move the first time.
+- **Trap to use** and **Trap to avoid**: every lesson has at least one of each. Some come from a related line; the lesson says which.
+
+![An opening lesson: the move, an arrow and the reason for it](docs/images/opening-lesson.png)
+
+If your game followed one of these openings, its review links to the closest lesson, variation included, and shows the move where you left its line. **Patterns** links to lessons too. Leaving the line is not always a mistake: check the move's rating.
+
 ## Playing bots
 
 Press **Play** at the top of any page.
@@ -286,23 +290,21 @@ When the game is over, press **Review this game** to see it analysed like any ot
 
 ![Starting a game from a position](docs/images/bot-from-position.png)
 
-## Beginner mode
+## Analysing any position
 
-Turn it on with **I'm new to chess** on the first page, in **Settings** or on the **Train** page. In reviews and practice:
+Press **Analysis** at the top of any page to find the best move in any position, with the reason for it.
 
-- moves are written as words, such as "knight to f3" instead of `Nf3`, and buttons show a picture of the piece instead of its name. The move list keeps the short form, so you can learn it
-- evaluation numbers and percentages are hidden
-- the summary starts with what you can learn from the game, and keeps the ratings folded away
-- **Next key moment** shows only the three moments that cost you the most
-- chess terms with a dotted line can be tapped for a short explanation
+![The Analysis page: the best move, the reason and how it could go on](docs/images/analysis.png)
 
-![The same review in beginner mode, with moves in words and no numbers](docs/images/review-beginner-mode.png)
+- **Play moves** on the board, for either side. Each move is rated like in a review.
+- **Set up** places pieces by hand. Pick a piece, then tap the squares it should stand on. Drag a piece to move it, or off the board to remove it. Choose who moves next, then press **Find the best move**.
+- **Position as text (FEN)** loads a position copied from another site or a book. The same box lets you copy yours.
+- **Look deeper** gives the engine more time. With **Analysis** set to **Deep** in Settings, this happens by itself.
+- **Share this position** makes a link to the position on the board.
 
-## Sharing a position
+Use it for finished games, study and practice. Using an engine while you play someone else is cheating, and Chess.com can close your account for it.
 
-Press **…** and then **Share this position**. On a computer the link is copied, and the button says **Copied** for three seconds; on a phone the share menu opens. The link opens the same game at the same move.
-
-Whoever opens it waits for their own device to analyse the game. Links to Chess.com and Lichess games contain the username and game number. Links to pasted games contain the game itself, including the players' names.
+![Setting up a position by hand](docs/images/analysis-setup.png)
 
 ## Settings
 
@@ -318,6 +320,12 @@ Press **Settings** at the top of any page.
 | Beginner mode | On or off. See [Beginner mode](#beginner-mode) |
 
 ![The Settings menu](docs/images/settings.png)
+
+## Sharing a position
+
+Press **…** and then **Share this position**. On a computer the link is copied, and the button says **Copied** for three seconds; on a phone the share menu opens. The link opens the same game at the same move.
+
+Whoever opens it waits for their own device to analyse the game. Links to Chess.com and Lichess games contain the username and game number. Links to pasted games contain the game itself, including the players' names.
 
 ## Installing it as an app
 
@@ -342,21 +350,6 @@ After the first visit and first review, the app also opens without internet. You
 
 When practising or exploring you can type moves, for example `Nf3`, `exd5`, `O-O` or `e8=Q`. Small letters work too, such as `nf3`.
 
-## Privacy and saved data
-
-- The analysis runs on your device. There is no account and no tracking.
-- The app contacts Chess.com or Lichess only to read public games. As with any website you visit, they see your internet address and the username you look up. GitHub, which hosts the site, sees your address too.
-- On a shared computer, the next person in the same browser can see your username and reviews. Use a private window there, or clear the site's data when you are done.
-- Your last username, settings, latest 300 reviews with their games, practice positions, solved puzzles, training progress and your game against a bot are saved in your browser. Clearing the browser's site data removes them.
-- To keep them safe or move them to another device, open **Settings** and press **Save a backup**. On the other device, press **Restore a backup** and pick that file. Restoring adds to what is already there. The file holds your username, settings, practice positions, solved puzzles, progress and learned lessons, but not full reviews.
-
-## Limits
-
-- Standard chess only. Chess960 and other variants are not supported.
-- The explanations are written by rules, not by a person. They are clearest for tactics such as unprotected pieces, forks, pins and checkmates. Subtle positional moves sometimes get only a general reason.
-- The engine is a smaller version of Stockfish. It is far stronger than any human, but can prefer different moves from Chess.com's engine.
-- It needs a fairly recent browser, from about 2024 or newer.
-
 ## Troubleshooting
 
 | Problem | What to do |
@@ -370,6 +363,21 @@ When practising or exploring you can type moves, for example `Nf3`, `exd5`, `O-O
 | No sound | Check **Settings**, then your device's volume. |
 | Something else is broken | Press **Report a problem** at the bottom of any page. You need a free GitHub account. |
 | Reviews aren't remembered | The browser may be blocking site storage, or you may be in a private window. |
+
+## Limits
+
+- Standard chess only. Chess960 and other variants are not supported.
+- The explanations are written by rules, not by a person. They are clearest for tactics such as unprotected pieces, forks, pins and checkmates. Subtle positional moves sometimes get only a general reason.
+- The engine is a smaller version of Stockfish. It is far stronger than any human, but can prefer different moves from Chess.com's engine.
+- It needs a fairly recent browser, from about 2024 or newer.
+
+## Privacy and saved data
+
+- The analysis runs on your device. There is no account and no tracking.
+- The app contacts Chess.com or Lichess only to read public games. As with any website you visit, they see your internet address and the username you look up. GitHub, which hosts the site, sees your address too.
+- On a shared computer, the next person in the same browser can see your username and reviews. Use a private window there, or clear the site's data when you are done.
+- Your last username, settings, latest 300 reviews with their games, practice positions, solved puzzles, training progress and your game against a bot are saved in your browser. Clearing the browser's site data removes them.
+- To keep them safe or move them to another device, open **Settings** and press **Save a backup**. On the other device, press **Restore a backup** and pick that file. Restoring adds to what is already there. The file holds your username, settings, practice positions, solved puzzles, progress and learned lessons, but not full reviews.
 
 ## Running it yourself
 

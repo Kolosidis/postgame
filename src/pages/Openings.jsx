@@ -4,6 +4,7 @@ import { ALL, LESSONS, lessonSteps } from '../content/lessons.js';
 import Select from '../components/Select.jsx';
 import { usePlace } from '../lib/place.js';
 import { useTitle } from '../lib/title.js';
+import { plain } from '../lib/words.js';
 import OpeningLesson, { bestTries, ownMoves } from './OpeningLesson.jsx';
 
 export default function Openings({ id }) {
@@ -17,7 +18,6 @@ const numbered = (line) =>
     .split(' ')
     .map((san, i) => (i % 2 ? san : `${i / 2 + 1}. ${san}`))
     .join(' ');
-const plain = (text) => text.toLowerCase().replace(/[’']/g, '').normalize('NFD').replace(/\p{M}/gu, '');
 // By name or trap anywhere in the text, or by moves from the first one on.
 const fits = (l, asked) =>
   plain(`${l.name} ${l.traps.map((t) => t.name ?? '').join(' ')}`).includes(asked) ||
