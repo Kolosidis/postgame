@@ -6,6 +6,7 @@ import { BASICS } from '../content/basics.js';
 import { DEFAULTS, settings } from './settings.js';
 import { storage } from './storage.js';
 import { readObject, save } from './store.js';
+import { queensOf } from './train.js';
 
 const isObject = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
 const read = (key) => {
@@ -39,7 +40,7 @@ const VALID = {
   puzzles: Number.isInteger,
   levels: Number.isInteger,
   best: Number.isInteger,
-  plan: (x, id) => ['streak', 'last'].includes(id) && Number.isInteger(x),
+  plan: (x, id) => ['streak', 'last', 'queens'].includes(id) && Number.isInteger(x) && x >= 0,
 };
 // When both sides have an entry, the one with more practice behind it stays.
 const BETTER = {
@@ -47,6 +48,9 @@ const BETTER = {
   lessons: (a, b) => a >= b,
   best: (a, b) => a >= b,
   puzzles: (a, b) => a === 0 || b !== 0,
+  // An older part of the same streak would count its last days, and their queen, twice.
+  plan: (a, b, id, mine, theirs) =>
+    id === 'queens' ? a >= b : mine.last > theirs.last && mine.streak >= theirs.streak,
 };
 
 export const makeBackup = () =>
@@ -69,14 +73,17 @@ export async function restoreBackup(text) {
   if (!isObject(data) || data.app !== 'postgame') throw new Error('That file is not a Postgame backup.');
   let ok = true;
   for (const [key, valid] of Object.entries(VALID)) {
-    const all = read(key);
-    for (const [id, x] of Object.entries(isObject(data[key]) ? data[key] : {})) {
+    const mine = read(key);
+    const theirs = isObject(data[key]) ? data[key] : {};
+    if (key === 'plan') for (const p of [mine, theirs]) p.queens = queensOf(p);
+    const all = { ...mine };
+    for (const [id, x] of Object.entries(theirs)) {
       try {
         if (!valid(x, id)) continue;
       } catch {
         continue;
       }
-      if (!Object.hasOwn(all, id) || !BETTER[key]?.(all[id], x)) all[id] = x;
+      if (!Object.hasOwn(all, id) || !BETTER[key]?.(mine[id], x, id, mine, theirs)) all[id] = x;
     }
     ok = (await save(key, JSON.stringify(all))) && ok;
   }

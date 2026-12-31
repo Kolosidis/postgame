@@ -378,8 +378,10 @@ test('the last part of the plan ends it', async ({ page }) => {
   await page.getByRole('button', { name: 'It is safe' }).click();
   await expect(page.getByText('Today’s plan is done. Well played! 3 days in a row.')).toBeVisible();
   await page.getByRole('link', { name: 'Finish' }).click();
-  await expect(page.getByRole('heading', { name: 'Done for today. Well played!' })).toBeVisible();
-  await expect(page.getByText('3 days in a row')).toBeVisible();
+  await expect(page.getByRole('heading', { name: '3 days in a row. Well played!' })).toBeVisible();
+  await expect(page.getByText('5 more days and it becomes a queen.')).toBeVisible();
+  await expect(page.locator('.walk .now')).toHaveText('Day 3');
+  await expect(page.getByRole('link', { name: /^Puzzle rush/ })).toBeVisible();
 });
 
 test('a complete beginner can learn how the pieces move', async ({ page }) => {

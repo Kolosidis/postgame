@@ -4,10 +4,12 @@ import PageGhost from '../components/PageGhost.jsx';
 import { Ring } from '../components/Ring.jsx';
 import { ENDGAMES } from '../content/basics.js';
 import Basic, { COURSE } from './Basic.jsx';
-import { BotsArt, Cards, Mini, RushArt, SquaresArt } from '../components/Cards.jsx';
+import { Cards } from '../components/Cards.jsx';
 import Courses from './Courses.jsx';
+import Done from './Done.jsx';
 import Endgame from './Endgame.jsx';
-import Plan, { Done } from './Plan.jsx';
+import { PLAY, PUZZLES, RUSH, SAFE, SQUARES } from './links.jsx';
+import Plan from './Plan.jsx';
 import Practice, { DAILY } from './Practice.jsx';
 import Progress from './Progress.jsx';
 import { usePlace } from '../lib/place.js';
@@ -41,10 +43,6 @@ export default function Train({ id }) {
   return <Index />;
 }
 
-// The pictures on the cards: a back-rank checkmate, and a queen about to step where a knight can take it.
-const MATE = { fen: '6k1/5ppp/8/3R4/8/8/8/6K1', from: 'c8', to: 'h5', hot: 'd5', arrows: ['d5d8'] };
-const TAKEN = { fen: '8/5pk1/5n2/4p3/2Q5/8/8/8', from: 'b7', to: 'g4', hot: 'e4', arrows: ['c4e4'] };
-
 function Index() {
   useTitle('Train');
   const settings = useSettings();
@@ -75,30 +73,7 @@ function Index() {
       </section>
       <section>
         <h2>Practise and play</h2>
-        <Cards
-          items={[
-            [
-              '#/train/puzzles',
-              <Mini {...MATE} />,
-              'Puzzles',
-              'Thousands of positions from real games, by topic or mixed.',
-            ],
-            [
-              '#/train/safe',
-              <Mini {...TAKEN} />,
-              'Is this move safe?',
-              'Spot the move that loses a piece, before you play it.',
-            ],
-            ['#/train/rush', <RushArt />, 'Puzzle rush', 'As many puzzles as you can in three minutes.'],
-            ['#/train/squares', <SquaresArt />, 'Find the square', 'Learn names like e4 and f7, one minute at a time.'],
-            [
-              '#/play',
-              <BotsArt />,
-              'Play bots',
-              'Twelve bots, rated from 400 to full strength. Review the game afterwards.',
-            ],
-          ]}
-        />
+        <Cards items={[PUZZLES, SAFE, RUSH, SQUARES, PLAY]} />
       </section>
       <section>
         <h2>From your own games</h2>

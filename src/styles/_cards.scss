@@ -1,6 +1,46 @@
 // Links with a small tilted board on them, made like the big board on the first page.
 @use 'mixins' as *;
 
+// The picture beside the text, not above it.
+@mixin lying {
+  a {
+    display: grid;
+    grid-template-columns: 44% 1fr;
+    align-items: center;
+  }
+  .art {
+    height: 138px;
+  }
+  .mini {
+    width: 100%;
+    margin: 12px 0 0 -14px;
+  }
+  .text {
+    padding: 0.8rem 1rem 0.8rem 1.3rem;
+    font-size: 0.95rem;
+  }
+  strong {
+    font-size: 1.15rem;
+  }
+}
+// What stands on a small board.
+@mixin small {
+  .badge {
+    width: 1.7rem;
+    height: 1.7rem;
+    font-size: 0.8rem;
+  }
+  b {
+    font-size: 1.1rem;
+  }
+  small {
+    font-size: 0.6rem;
+  }
+  .mark small {
+    display: none;
+  }
+}
+
 .cards {
   @include list(1.1rem);
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 215px), 1fr));
@@ -39,24 +79,13 @@
     }
   }
   @include up-to(560px) {
-    a {
-      display: grid;
-      grid-template-columns: 44% 1fr;
-      align-items: center;
-    }
-    .art {
-      height: 138px;
-    }
+    @include lying;
+  }
+  &.slim {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+    @include lying;
     .mini {
-      width: 100%;
-      margin: 12px 0 0 -14px;
-    }
-    .text {
-      padding: 0.8rem 1rem 0.8rem 1.3rem;
-      font-size: 0.95rem;
-    }
-    strong {
-      font-size: 1.15rem;
+      @include small;
     }
   }
 }
@@ -152,19 +181,6 @@
     gap: 0.25rem;
   }
   @include up-to(560px) {
-    .badge {
-      width: 1.7rem;
-      height: 1.7rem;
-      font-size: 0.8rem;
-    }
-    b {
-      font-size: 1.1rem;
-    }
-    small {
-      font-size: 0.6rem;
-    }
-    .mark small {
-      display: none;
-    }
+    @include small;
   }
 }

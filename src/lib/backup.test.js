@@ -35,12 +35,14 @@ test('a backup comes back, merges with newer work, and damaged entries stay out'
     cards: JSON.stringify({ a: card(), b: card({ due: 5 }) }),
     lessons: '{"italian":3}',
     trained: '{"fork":true}',
+    plan: '{"streak":4,"last":9,"queens":1}',
   });
   const file = makeBackup();
   for (const k in kept) delete kept[k];
   Object.assign(kept, {
     cards: JSON.stringify({ a: card({ due: 20 }), b: card({ due: 1 }), c: card() }),
     lessons: '{"italian":5}',
+    plan: '{"streak":2,"last":8,"queens":3}',
   });
   await restoreBackup(file);
   const cards = JSON.parse(kept.cards);
@@ -49,6 +51,29 @@ test('a backup comes back, merges with newer work, and damaged entries stay out'
     [kept.username, JSON.parse(kept.settings).theme, kept.lessons, kept.trained],
     ['Ann', 'dark', '{"italian":5}', '{"fork":true}'],
   );
+
+  assert.deepEqual(JSON.parse(kept.plan), { streak: 4, last: 9, queens: 3 }); // queens are never lost
+  for (const [mine, theirs, after] of [
+    [
+      { streak: 8, last: 9, queens: 1 },
+      { streak: 7, last: 8, queens: 0 },
+      { streak: 8, last: 9, queens: 1 },
+    ],
+    [
+      { streak: 1, last: 9, queens: 0 },
+      { streak: 20, last: 8 },
+      { streak: 20, last: 8, queens: 2 },
+    ], // an old backup
+    [
+      { streak: 16, last: 5 },
+      { streak: 3, last: 9, queens: 0 },
+      { streak: 3, last: 9, queens: 2 },
+    ],
+  ]) {
+    kept.plan = JSON.stringify(mine);
+    await restoreBackup(JSON.stringify({ app: 'postgame', username: 'Ann', plan: theirs }));
+    assert.deepEqual(JSON.parse(kept.plan), after);
+  }
 
   const before = kept.cards;
   await restoreBackup(

@@ -1,11 +1,9 @@
 import { ArrowRight, Check, Flag, RotateCcw, ShieldCheck, Target } from 'lucide-react';
-import Back from '../components/Back.jsx';
 import { Ring } from '../components/Ring.jsx';
 import { TOPICS, weakSpot } from '../lib/puzzles.js';
-import { useTitle } from '../lib/title.js';
 import { dueCards, todaysPlan } from '../lib/train.js';
 
-const STEP = {
+export const STEP = {
   mistakes: ['Your own mistakes', '#/train/practice', RotateCcw],
   puzzles: ['Puzzles', '#/train/puzzles-mix', Target],
   safe: ['Is this move safe?', '#/train/safe', ShieldCheck],
@@ -87,51 +85,6 @@ function Step({ kind, done, goal, href }) {
     >
       {inside}
     </a>
-  );
-}
-
-// The end of the plan: what was done today, and the streak.
-export function Done() {
-  useTitle('Today’s results');
-  const plan = todaysPlan();
-  return (
-    <main className="home">
-      <div className="start">
-        <p className="back">
-          <Back />
-        </p>
-        <h1>{plan.next ? 'Today’s plan is not finished yet' : 'Done for today. Well played!'}</h1>
-        {plan.next ? (
-          <Plan />
-        ) : (
-          <>
-            <p className="streak">
-              <b>{plan.streak}</b> {plan.streak === 1 ? 'day' : 'days'} in a row
-            </p>
-            <ul className="results">
-              {plan.steps.map(({ kind, count, right }) => (
-                <li key={kind}>
-                  <span>{STEP[kind][0]}</span>{' '}
-                  <strong>{right === undefined ? 'Done' : `${right} of ${count} right`}</strong>
-                </li>
-              ))}
-            </ul>
-            <p className="lead">A new plan is ready tomorrow. What you missed today comes back too.</p>
-            <div className="actions">
-              <a className="button primary" href="#/play">
-                Play bots
-              </a>
-              <a className="button" href="#/train/rush">
-                Puzzle rush
-              </a>
-              <a className="button" href="#/train">
-                Back to Train
-              </a>
-            </div>
-          </>
-        )}
-      </div>
-    </main>
   );
 }
 

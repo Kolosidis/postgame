@@ -119,8 +119,8 @@ export const SquaresArt = () => (
 );
 
 // Links with a small tilted board on them: [address, picture, name, a line about it].
-export const Cards = ({ items }) => (
-  <ul className="cards">
+export const Cards = ({ items, slim }) => (
+  <ul className={slim ? 'cards slim' : 'cards'}>
     {items.map(([to, art, name, about]) => (
       <li key={to}>
         <a href={to}>

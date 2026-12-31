@@ -90,6 +90,18 @@ test('the plan counts up, and the streak forgives one missed day', () => {
     assert.equal(todaysPlan().steps[0].extra, false); // exactly the goal
     assert.equal(todaysPlan().streak, streak, `${ago} days`);
   }
+  // Every eighth day in a row brings a queen, and she stays when the streak ends.
+  for (const [ago, before, after] of [
+    [1, { streak: 7 }, 1],
+    [1, { streak: 15, queens: 1 }, 2],
+    [1, { streak: 14 }, 1], // from before the queens were counted
+    [5, { streak: 12, queens: 3 }, 3],
+  ]) {
+    kept.plan = JSON.stringify({ day: today() - ago, last: today() - ago, ...before });
+    run();
+    run();
+    assert.equal(todaysPlan().queens, after, JSON.stringify(before));
+  }
 });
 
 test('weak opponents err more, and full strength never does', () => {

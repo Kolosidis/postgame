@@ -150,8 +150,12 @@ export function finish(id) {
 }
 
 // ---------- Today's plan ----------
-// { day, mistakes, puzzles, safe, endgame: what was done that day, puzzlesRight and so on, streak, last: the last finished day }
+// { day, mistakes, puzzles, safe, endgame: what was done that day, puzzlesRight and so on, streak, last: the last finished day,
+// queens: one for every WALK days in a row, kept when the streak ends }
 
+export const WALK = 8;
+// Streaks from before the queens were counted have earned theirs too.
+export const queensOf = (p) => p.queens ?? Math.floor((p.streak ?? 0) / WALK);
 const GOALS = { mistakes: 3, puzzles: 5, safe: 5, endgame: 1 };
 
 // What to do today, about ten minutes. Own mistakes appear only when there are any.
@@ -174,6 +178,7 @@ export function todaysPlan() {
     steps,
     next: steps.find((s) => s.done < s.goal),
     streak: today() - p.last <= 2 ? p.streak : 0,
+    queens: queensOf(p),
     endgame: endgameOf(today()),
   };
 }
@@ -186,7 +191,7 @@ function endgameOf(day) {
 // Counts one position, puzzle or endgame towards today.
 export function tick(kind, right) {
   const old = readObject('plan');
-  const kept = { streak: old.streak ?? 0, ...(old.last !== undefined && { last: old.last }) };
+  const kept = { streak: old.streak ?? 0, queens: queensOf(old), ...(old.last !== undefined && { last: old.last }) };
   const p = old.day === today() ? old : { day: today(), ...kept };
   write('plan', {
     ...p,
@@ -194,7 +199,9 @@ export function tick(kind, right) {
     ...(right !== undefined && { [`${kind}Right`]: (p[`${kind}Right`] ?? 0) + right }),
   });
   if (p.last === today() || todaysPlan().next) return;
-  write('plan', { ...readObject('plan'), streak: today() - p.last <= 2 ? p.streak + 1 : 1, last: today() });
+  const streak = today() - p.last <= 2 ? p.streak + 1 : 1;
+  const queens = queensOf(p) + (streak % WALK === 0);
+  write('plan', { ...readObject('plan'), streak, queens, last: today() });
 }
 
 // A puzzle's starting position and its solution as verbose moves. Puzzles from Lichess (`line`) begin with
