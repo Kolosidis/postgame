@@ -1350,3 +1350,32 @@ test('the summary of a review explains its bars and ratings where you point', as
   }
   await expect(overview.locator('.counts li').filter({ hasText: 'Best' })).toHaveAttribute('data-tip', /first choice/);
 });
+
+test('long moves in words stay inside their cards in beginner mode', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('settings', JSON.stringify({ simple: true })));
+  await page.goto(`/#/pgn/${encodeURIComponent('1. e4 e5 2. Qh5 Nc6 3. Bc4 Nf6 4. Bxf7+ Ke7 *')}`);
+  await reviewed(page);
+  await page.keyboard.press('End');
+  await page.keyboard.press('ArrowLeft');
+  const moves = page.locator('.versus .san');
+  await expect(moves.first()).toHaveAccessibleName('bishop takes on f7 (check)');
+  await expect(moves.last()).toHaveAccessibleName('queen takes on f7 (checkmate)');
+  for (const width of [1240, 900, 390, 320]) {
+    await page.setViewportSize({ width, height: 800 });
+    for (const move of await moves.all()) {
+      const room = await move.evaluate((el) => {
+        const card = el.closest('button').getBoundingClientRect();
+        return card.right - Math.max(...[...el.getClientRects()].map((r) => r.right));
+      });
+      expect(room).toBeGreaterThan(8);
+      const lines = await move.evaluate((el) => {
+        const text = el.lastChild;
+        const word = document.createRange();
+        word.setStart(text, text.data.indexOf('('));
+        word.setEnd(text, text.data.length);
+        return word.getClientRects().length;
+      });
+      expect(lines).toBe(1); // "(checkmate)" is not cut in two
+    }
+  }
+});

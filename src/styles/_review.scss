@@ -189,6 +189,9 @@
     font-weight: 800;
     line-height: 1.25;
     overflow-wrap: anywhere;
+    @include up-to(380px) {
+      font-size: 1.1rem; // "(checkmate)" fits on one line
+    }
   }
   i {
     height: 7px;
