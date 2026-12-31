@@ -1,0 +1,170 @@
+// Links with a small tilted board on them, made like the big board on the first page.
+@use 'mixins' as *;
+
+.cards {
+  @include list(1.1rem);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 215px), 1fr));
+  a {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    overflow: hidden;
+    @include glass;
+    @include lifts;
+  }
+  .art {
+    height: 190px;
+  }
+  .mini {
+    width: 108%;
+    margin: -10px 0 0 24px;
+  }
+  .text {
+    position: relative; // above the board's shadow
+    display: grid;
+    gap: 0.25rem;
+    padding: 1.1rem 1.25rem 1.35rem;
+    color: var(--muted);
+  }
+  strong {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--text);
+    font-size: 1.25rem;
+    font-weight: 700;
+    svg {
+      flex: none;
+      color: var(--link);
+    }
+  }
+  @include up-to(560px) {
+    a {
+      display: grid;
+      grid-template-columns: 44% 1fr;
+      align-items: center;
+    }
+    .art {
+      height: 138px;
+    }
+    .mini {
+      width: 100%;
+      margin: 12px 0 0 -14px;
+    }
+    .text {
+      padding: 0.8rem 1rem 0.8rem 1.3rem;
+      font-size: 0.95rem;
+    }
+    strong {
+      font-size: 1.15rem;
+    }
+  }
+}
+.art {
+  display: block;
+  perspective: 900px;
+}
+
+.mini {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--files), 1fr);
+  transform: rotateX(26deg) rotateZ(-11deg) rotateY(3deg);
+  box-shadow:
+    -2px 3px 0 var(--wood-1),
+    -4px 6px 0 var(--wood-2),
+    -7px 11px 0 var(--wood-3),
+    -20px 34px 36px var(--shade);
+  > span {
+    position: relative;
+    display: grid;
+    aspect-ratio: 1;
+    min-width: 0;
+    place-items: center;
+  }
+  .light {
+    background: var(--sq-light);
+    color: var(--sq-note);
+  }
+  .dark {
+    background: var(--sq-dark);
+    color: var(--sq-light);
+  }
+  .hot {
+    background: #88d3c0;
+    color: #0f3327;
+  }
+  :is(svg, img):not(.arrows, .badge svg) {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .arrows {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 0.13;
+    stroke-linecap: round;
+  }
+  .tip {
+    fill: var(--accent);
+    stroke: none;
+  }
+  b {
+    display: grid;
+    width: 100%;
+    height: 100%;
+    place-items: center;
+    font-size: 1.5rem;
+  }
+  small {
+    color: inherit;
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+  .badge {
+    width: 2.4rem;
+    height: 2.4rem;
+    font-size: 1.05rem;
+    box-shadow: 0 2px 5px #0004;
+  }
+  .bot {
+    display: grid;
+    place-items: end center;
+    width: 100%;
+    height: 100%;
+    small {
+      position: absolute;
+      top: 0.15rem;
+      left: 0.35rem;
+    }
+    :is(svg, img) {
+      width: 70% !important; // some piece sets carry a size of their own
+      height: auto !important;
+    }
+  }
+  .mark {
+    display: grid;
+    justify-items: center;
+    gap: 0.25rem;
+  }
+  @include up-to(560px) {
+    .badge {
+      width: 1.7rem;
+      height: 1.7rem;
+      font-size: 0.8rem;
+    }
+    b {
+      font-size: 1.1rem;
+    }
+    small {
+      font-size: 0.6rem;
+    }
+    .mark small {
+      display: none;
+    }
+  }
+}

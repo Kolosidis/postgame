@@ -44,7 +44,7 @@ The player in the pictures is invented, and the games are famous short ones and 
 The Postgame logo at the top always brings you back to the first page.
 
 1. Choose Chess.com or Lichess, type your username and press **Find games**. You don't need a password.
-2. New to chess? Tick **I'm new to chess** first, to get [beginner mode](#beginner-mode).
+2. New to chess? Turn on **I'm new to chess** first, to get [beginner mode](#beginner-mode).
 3. Pick a game from the list.
 4. Wait for the analysis, usually under a minute.
 5. Press **Start review**, then step through the game with the arrow buttons.
@@ -70,15 +70,17 @@ Use the month menu for older games and **Show more** for the rest of the month. 
 
 The first username you look up is remembered as yours, and its games open on your next visit. To look up someone else, open **Another player, or paste a PGN** at the top. Your practice and progress stay with your own username. If the other account is yours, press **… is me** to switch.
 
-**From a PGN.** Open **Or paste a PGN** (with games on screen: **Another player, or paste a PGN**), paste the game's text and press **Review this game**. PGN is the standard text format for chess games, and most chess sites can export it. Set **Your side** to the colour you played, so the review and practice are about your moves.
+**From a PGN.** Open **Paste a PGN** (with games on screen: **Another player, or paste a PGN**), paste the game's text and press **Review this game**. PGN is the standard text format for chess games, and most chess sites can export it. Set **Your side** to the colour you played, so the review and practice are about your moves.
 
 ## Reading a review
 
-**The summary** comes first: both players' accuracy and how many moves of each rating they made. If the game has clock times, it also says how many weak moves were rushed or made in time trouble. **What do these ratings mean?** explains each one. **What White can learn from this game** (or Black) picks the three mistakes that cost the most, says what to watch for next time, and links to a short lesson if there is one. Press the first arrow button below the board at any time to come back to the summary, or **All games** above it to go back to the list.
+The review sits beside the board, in tabs: **Summary**, **Moves** and **Learn**, and **This move** once you step into the game. Both players and their accuracy are above the board. The **…** button at the bottom right holds the actions you need less often.
+
+**The summary** comes first: both players' accuracy and how many moves of each rating they made. If the game has clock times, it also says how many weak moves were rushed or made in time trouble. The **Learn** tab explains each rating, and links to lessons that fit the game. **What White can learn from this game** (or Black) picks the three mistakes that cost the most, says what to watch for next time, and links to a short lesson if there is one. Press **Summary** at any time to come back to it, or **All games** above it to go back to the list.
 
 ![The summary: accuracy and move ratings for both players](docs/summary.png)
 
-**The board** shows the last move in the colour of its rating, with a badge. A green arrow shows the engine's choice when it was different.
+**The board** shows the last move in the colour of its rating, with a badge. A gold arrow shows the engine's choice when it was different.
 
 ![A review showing the board, the rating of a move and the reason for it](docs/review.png)
 
@@ -87,7 +89,7 @@ The first username you look up is remembered as yours, and its games open on you
 **The coach card** explains the current move:
 
 - the rating and the evaluation. `+1.5` means White is ahead by about a pawn and a half, `-1.5` means Black is. `M3` means White can force checkmate in 3 moves, `-M3` means Black can
-- for weak moves, how much the player's winning chances dropped
+- the move played beside the engine's choice, each with the player's winning chances after it. Select the engine's choice to see it on the board and read why it is better, and the move played to go back
 - how long the move took and how much time was left
 - why the move is good or bad
 - what was better, and why
@@ -97,9 +99,9 @@ The first username you look up is remembered as yours, and its games open on you
 
 **The graph** shows White's winning chances through the game. Click it to jump to that point. Dots mark the most important moves.
 
-**The move list** shows every move with its rating. Click one to go there.
+**The moves** are in a row below the graph, each with its rating. Drag the bar under them to reach any part of the game, and click a move to go there. The **Moves** tab shows them all as a list.
 
-**Analyse deeper**, on the summary, repeats the analysis of this game with more time per move. To always do that, set **Analysis** to **Deep** in Settings. **Stop and use the normal analysis** ends a deep analysis early. **Patterns** and practice always use the normal speed.
+**Analyse deeper**, under **…** on the summary, repeats the analysis of this game with more time per move. To always do that, set **Analysis** to **Deep** in Settings. **Stop and use the normal analysis** ends a deep analysis early. **Patterns** and practice always use the normal speed.
 
 ## What the move ratings mean
 
@@ -119,7 +121,7 @@ Most ratings depend on how much a move lowers your chance of winning.
 | `✕` | Miss | Fails to punish the opponent's mistake |
 | `??` | Blunder | Loses more than 20% |
 
-**Famous attacks.** When a game has one, such as the Fried Liver Attack or the Greek gift, the summary and that move link to its short lesson, so you can learn to play it and to stop it.
+**Famous attacks.** When a game has one, such as the Fried Liver Attack or the Greek gift, the **Learn** tab and that move link to its short lesson, so you can learn to play it and to stop it.
 
 **Accuracy** is a score out of 100 for the whole game. It is tuned to be close to Chess.com's, but it won't be identical: in testing it was about 6 points away on average. Move ratings can differ too, because Chess.com doesn't publish its full method.
 
@@ -135,7 +137,7 @@ Practice covers mistakes, misses and blunders. It includes inaccuracies only if 
 
 ![Exploring: a move tried on the board, with the engine's verdict](docs/explore.png)
 
-Ask "what if I had played this?" at any point in a finished review. Move any piece for the side to move, or press **Explore from here**.
+Ask "what if I had played this?" at any point in a finished review. Move any piece for the side to move, or press **…** and then **Explore from here**.
 
 - The engine rates your move and explains it
 - Keep playing moves for both sides to follow a line as far as you like
@@ -235,7 +237,7 @@ Press **Train** at the top of any page.
 - solved: after 1, 3, 7, 16 and then 35 days
 - solved six times in a row: learned, and it doesn't come back
 
-To add many positions at once, run **Patterns** next to your game list. You only practise the games of your own username. For a pasted game, press **Save these mistakes for daily practice** on its summary. This saves the mistakes of the side you chose.
+To add many positions at once, run **Patterns** next to your game list. You only practise the games of your own username. For a pasted game, press **…** on its summary and then **Save these mistakes for daily practice**. This saves the mistakes of the side you chose.
 
 ![Practising a position from your own game](docs/practice.png)
 
@@ -265,7 +267,7 @@ Press **Play** at the top of any page.
 
 Choose one of eight bots, from **First steps** (400) to **Full strength** (3000), and your colour. The ratings are approximate, on Chess.com's scale. There is no clock. **Take back** undoes your last move, and **Resign** ends the game. You can close the page and continue later.
 
-**Coach** is on unless you untick it. After a serious mistake it says what is wrong, before the bot answers. Press **Take it back** to try again, or **Play it anyway**.
+**Coach** is on unless you turn it off. After a serious mistake it says what is wrong, before the bot answers. Press **Take it back** to try again, or **Play it anyway**.
 
 ![The coach warns that a move allows checkmate](docs/coach.png)
 
@@ -273,7 +275,7 @@ When the game is over, press **Review this game** to see it analysed like any ot
 
 ![Choosing an opponent](docs/play.png)
 
-**From any position.** In a review, press **Play on against a bot** on any move. You keep your side, and the bot plays at about the rating your opponent had. On your own mistake the button says **Replay from here**, and you get that move again. You can still pick another bot. In **Analysis**, press **Play this against a bot**. Afterwards, **Same position again** gives you another try.
+**From any position.** In a review, press **…** and then **Play on against a bot** on any move. You keep your side, and the bot plays at about the rating your opponent had. On your own mistake the button says **Replay from here**, and you get that move again. You can still pick another bot. In **Analysis**, press **Play this against a bot**. Afterwards, **Same position again** gives you another try.
 
 ![Starting a game from a position](docs/from.png)
 
@@ -291,7 +293,7 @@ Turn it on with **I'm new to chess** on the first page, in **Settings** or on th
 
 ## Sharing a position
 
-Press **Share this position** below the move list. On a computer the link is copied, and the button says **Copied** for ten seconds; on a phone the share menu opens. The link opens the same game at the same move.
+Press **…** and then **Share this position**. On a computer the link is copied, and the button says **Copied** for three seconds; on a phone the share menu opens. The link opens the same game at the same move.
 
 Whoever opens it waits for their own device to analyse the game. Links to Chess.com and Lichess games contain the username and game number. Links to pasted games contain the game itself, including the players' names.
 
@@ -302,7 +304,7 @@ Press **Settings** at the top of any page.
 | Setting | Choices |
 |---|---|
 | Theme | Same as device, Light, Dark |
-| Board | Slate, Wood, Green, High contrast |
+| Board | Green, Slate, Wood, High contrast |
 | Pieces | Classic, Merida or Chessnut |
 | Analysis | Normal, or Deep: the engine thinks up to 8 seconds per position instead of 3. More accurate, but several times slower |
 | Move sounds | On or off. A move, a capture, a check and a checkmate each sound different |

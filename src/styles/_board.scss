@@ -9,6 +9,10 @@
   position: relative;
   flex: 1;
   min-width: 0;
+  .boardcol & {
+    margin-bottom: 10px;
+    @include wood;
+  }
   [role='button'] {
     all: unset;
     display: block;
@@ -37,7 +41,8 @@
   width: 2rem;
   overflow: hidden;
   outline: 1px solid var(--line);
-  border-radius: 3px;
+  margin-bottom: 10px;
+  border-radius: 6px;
   background: var(--ink);
   div {
     width: 100%;
@@ -79,14 +84,18 @@
     background: var(--ink);
   }
 }
-.player .stat {
-  margin-left: auto;
-}
 .player {
   display: flex;
-  flex-wrap: wrap;
+  flex: 0 1 auto;
   align-items: center;
   gap: 0.5rem;
+  min-width: 0;
+  strong {
+    @include one-line;
+  }
+  > :not(strong) {
+    flex: none;
+  }
 }
 // A number worth noticing: the accuracy.
 .stat {
@@ -123,7 +132,7 @@
     z-index: 10;
     padding: 0.5rem 0.6rem max(0.5rem, env(safe-area-inset-bottom));
     border-top: 1px solid var(--line);
-    background: var(--bg);
+    background: var(--card);
     button {
       min-height: 44px;
     }
@@ -145,8 +154,8 @@
   justify-content: space-between;
   gap: 0.5rem;
   padding: 0.4rem 0.4rem 0.4rem 0.8rem;
-  border-radius: 6px;
-  background: light-dark(#f7e6b8, #4a3d1c);
+  border-radius: 11px;
+  background: light-dark(#fbe7ae, #5a4c1a);
 }
 
 // Pieces to pick from: setting up a position, and promotion.

@@ -1,5 +1,8 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
+import { ArrowRight, ClipboardPaste, Lightbulb, RefreshCw, Search, User } from 'lucide-react';
 import Board from './Board.jsx';
+import { BotsArt, Cards, MarksArt, Mini } from './Cards.jsx';
+import { Badge } from './ratings.jsx';
 import { openingName, viewFrom } from './chesscom.js';
 import Flash from './Flash.jsx';
 import { saveSettings, useSettings } from './settings.js';
@@ -21,6 +24,28 @@ const EXAMPLE = `[White "Paul Morphy"]
 [Result "1-0"]
 
 1. e4 e5 2. Nf3 d6 3. d4 Bg4 4. dxe5 Bxf3 5. Qxf3 dxe5 6. Bc4 Nf6 7. Qb3 Qe7 8. Nc3 c6 9. Bg5 b5 10. Nxb5 cxb5 11. Bxb5+ Nbd7 12. O-O-O Rd8 13. Rxd7 Rxd7 14. Rd1 Qe6 15. Bxd7+ Nxd7 16. Qb8+ Nxb8 17. Rd8# 1-0`;
+
+// Where to go without a game of your own.
+const FORK = {
+  fen: 'r3k3/ppN2ppp/8/8/8/8/PPP2PPP/6K1',
+  from: 'a8',
+  to: 'f5',
+  hot: 'c7',
+  arrows: ['c7e8', 'c7a8'],
+};
+const ITALIAN = {
+  fen: 'r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R',
+  from: 'b7',
+  to: 'g4',
+  hot: 'c4',
+  arrows: ['c4f7'],
+};
+const FIRST = [
+  ['#/play', <BotsArt />, 'Play a bot', 'Eight to choose from. The first one leaves its pieces lying about.'],
+  ['#/train', <Mini {...FORK} />, 'Learn the basics', 'How each piece moves, then tricks like this one: a fork.'],
+  ['#/openings', <Mini {...ITALIAN} />, 'Learn an opening', '28 of them, with a plain reason for every move.'],
+  ['#/guide', <MarksArt />, 'Read the guide', 'What the marks on your moves mean, and everything else.'],
+];
 
 // The first page: finding a player, and their games. It stays in place, `hidden`, while something else is open,
 // so lists and patterns are still there afterwards. `onOpen(game, user, start?)` and `onPgn(pgn, side)` open a
@@ -83,17 +108,19 @@ export default function Games({ hidden, badLink, onBadLinkSeen, onOpen, onPgn })
         findPlayer(name.trim(), site);
       }}
     >
-      <label htmlFor="user">{SITES[site].name} username</label>
-      <div>
-        <select aria-label="Chess site" value={site} onChange={(e) => setSite(e.target.value)}>
-          {Object.entries(SITES).map(([k, s]) => (
-            <option key={k} value={k}>
-              {s.name}
-            </option>
-          ))}
-        </select>
+      <div className="segments" role="radiogroup" aria-label="Chess site">
+        {Object.entries(SITES).map(([k, s]) => (
+          <label key={k}>
+            <input type="radio" name="site" value={k} checked={site === k} onChange={() => setSite(k)} />
+            {s.name}
+          </label>
+        ))}
+      </div>
+      <div className="field">
+        <User size="1.2em" />
         <input
-          id="user"
+          aria-label={`${SITES[site].name} username`}
+          placeholder={`${SITES[site].name} username`}
           value={name}
           onChange={(e) => setName(e.target.value)}
           required
@@ -105,7 +132,7 @@ export default function Games({ hidden, badLink, onBadLinkSeen, onOpen, onPgn })
           spellCheck="false"
         />
         <button className="primary" disabled={busy || syncing}>
-          {busy ? 'Finding…' : 'Find games'}
+          <Search size="1.1em" /> <span>{busy ? 'Finding…' : 'Find games'}</span>
         </button>
       </div>
     </form>
@@ -189,37 +216,24 @@ export default function Games({ hidden, badLink, onBadLinkSeen, onOpen, onPgn })
               and why.
             </p>
             {search}
-            <details>
-              <summary>Or paste a PGN</summary>
-              {paste}
-            </details>
-            <label className="toggle">
-              <input
-                type="checkbox"
-                checked={settings.simple}
-                onChange={(e) => saveSettings({ ...settings, simple: e.target.checked })}
-              />{' '}
-              <span>
-                <strong>I’m new to chess</strong> Explain moves in words, without engine numbers. You can change this
-                later in Settings.
-              </span>
-            </label>
-            <div>
-              <p>No games yet? Start here:</p>
-              <div className="actions">
-                <a className="button" href="#/play">
-                  Play bots
-                </a>
-                <a className="button" href="#/train">
-                  Learn the basics
-                </a>
-                <a className="button" href="#/openings">
-                  Learn an opening
-                </a>
-                <a className="button" href="#/guide">
-                  Read the guide
-                </a>
-              </div>
+            <div className="options">
+              <label className="toggle">
+                <Lightbulb size="1.25em" />
+                <span>
+                  <strong>I’m new to chess</strong> <small>Explain moves in words, without engine numbers</small>
+                </span>
+                <input
+                  type="checkbox"
+                  checked={settings.simple}
+                  onChange={(e) => saveSettings({ ...settings, simple: e.target.checked })}
+                />
+              </label>
+              <details>
+                <summary>
+                  <ClipboardPaste size="1.1em" /> Paste a PGN
+                </summary>
+                {paste}
+              </details>
             </div>
           </>
         )}
@@ -236,21 +250,33 @@ export default function Games({ hidden, badLink, onBadLinkSeen, onOpen, onPgn })
         </section>
       )}
       {!known && !offline.length && (
-        <section className="example">
-          <div inert>
-            <Board
-              id="example"
-              fen="1Q2kb1r/p2n1ppp/4q3/4p1B1/4P3/8/PPP2PPP/2KR4 b k - 1 16"
-              last={{ from: 'b3', to: 'b8' }}
-              tint="#1fb8a6"
-              badge="brilliant"
-            />
-          </div>
-          <p>
-            <strong>Qb8+ is brilliant.</strong> It gives up the queen to force checkmate on the next move.
-          </p>
-          <button onClick={() => openPgn(EXAMPLE)}>See this example review</button>
-        </section>
+        <>
+          <section className="example" aria-label="An example">
+            <div className="stage" inert>
+              <Board
+                id="example"
+                fen="1Q2kb1r/p2n1ppp/4q3/4p1B1/4P3/8/PPP2PPP/2KR4 b k - 1 16"
+                last={{ from: 'b3', to: 'b8' }}
+                tint="#1fb8a6"
+                badge="brilliant"
+              />
+            </div>
+            <div className="note">
+              <Badge cls="brilliant" />
+              <p>
+                <strong>Qb8+ is brilliant.</strong> It gives up the queen to force checkmate on the next move.
+              </p>
+              <button onClick={() => openPgn(EXAMPLE)}>
+                See this example review <ArrowRight size="1.1em" />
+              </button>
+            </div>
+          </section>
+          <section className="first">
+            <h2>No game to review yet?</h2>
+            <p className="lead">Play one, or learn something first.</p>
+            <Cards items={FIRST} />
+          </section>
+        </>
       )}
       {player && (
         <GameList
@@ -377,7 +403,7 @@ function GameList({ player, syncing, setSyncing, onMonths, setError, onOpen }) {
               <option value="Drew">Drawn</option>
             </select>
             <button onClick={sync} disabled={syncing}>
-              {syncing ? 'Syncing…' : 'Sync games'}
+              <RefreshCw size="1em" /> {syncing ? 'Syncing…' : 'Sync games'}
             </button>
           </div>
         </div>

@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Chess } from 'chess.js';
 import Back, { LessonHead } from './Back.jsx';
+import { Mini } from './Cards.jsx';
 import { makeScore, suggest, toMove } from './analysis.js';
 import Board from './Board.jsx';
 import { PlanNext } from './Plan.jsx';
@@ -20,6 +21,19 @@ export default function Puzzles({ topic }) {
   return TOPICS[topic] ? <Trainer key={topic} topic={topic} /> : <Index />;
 }
 
+// A puzzle as a small picture: the part of the board where its first move lands, seen by whoever has to find it.
+function scene([, , fen, line]) {
+  const { start, moves } = solution({ fen, line });
+  const file = Math.min(2, Math.max(0, moves[0].to.charCodeAt(0) - 97 - 3));
+  const rank = Math.min(8, Math.max(4, +moves[0].to[1] + 2));
+  return {
+    fen: start,
+    from: 'abc'[file] + rank,
+    to: 'fgh'[file] + (rank - 3),
+    flip: moves[0].color === 'b',
+  };
+}
+
 function Index() {
   useTitle('Puzzles');
   return (
@@ -34,12 +48,15 @@ function Index() {
           your level. One you miss comes back another day.
         </p>
       </div>
-      <ul className="lessons">
+      <ul className="lessons even">
         {Object.entries(TOPICS).map(([id, t]) => {
           const list = listOf(all, id);
           return (
             <li key={id}>
-              <a href={`#/train/puzzles-${id}`}>
+              <a className="pictured" href={`#/train/puzzles-${id}`}>
+                <span className="art">
+                  <Mini {...scene(list[id === 'mix' ? 7 : 0])} />
+                </span>
                 <span className="foe">
                   <strong>{t.name}</strong>
                   <span>{t.about}</span>

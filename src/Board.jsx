@@ -7,9 +7,10 @@ import { Badge, COLORS } from './ratings.jsx';
 import { useSettings } from './settings.js';
 
 // Where a piece can go: a dot on empty squares, a ring around a piece it can take.
-const DOT = { background: 'radial-gradient(circle, #1b5e20b0 21%, transparent 23%)' };
-const RING = { background: 'radial-gradient(circle, transparent 62%, #1b5e20b0 64%)' };
-const HINT = '#e8b84ab0';
+const DOT = { background: 'radial-gradient(circle, #0b3324a8 21%, transparent 23%)' };
+const RING = { background: 'radial-gradient(circle, transparent 62%, #0b3324a8 64%)' };
+const ARROW = '#ffb01f';
+const HINT = '#ffd15cb0';
 
 const LOOK = {
   darkSquareStyle: { backgroundColor: 'var(--sq-dark)' },
@@ -31,7 +32,7 @@ export default function Board({
   onMove,
   arrows = [],
   last,
-  tint = '#e8b84a',
+  tint = '#ffd15c',
   badge,
   flash,
   mark,
@@ -115,13 +116,13 @@ export default function Board({
           onPieceDragCancel: () => setPicked(null),
           onSquareClick: tap,
           allowDrawingArrows: false,
-          arrows: arrows.map((a) => ({ startSquare: a.slice(0, 2), endSquare: a.slice(2, 4), color: COLORS.best })),
+          arrows: arrows.map((a) => ({ startSquare: a.slice(0, 2), endSquare: a.slice(2, 4), color: ARROW })),
           animationDurationInMs: 180,
           showAnimations: !onEdit, // a placed piece is there at once
           ...LOOK,
           squareStyles: picked
             ? Object.fromEntries([
-                [picked, { boxShadow: `inset 0 0 0 100px ${COLORS.best}80` }],
+                [picked, { boxShadow: `inset 0 0 0 100px ${COLORS.brilliant}a0` }],
                 ...hints.map((m) => [m.to, m.captured ? RING : DOT]),
               ])
             : mark

@@ -3,6 +3,7 @@ import Back, { LessonHead, Loading } from './Back.jsx';
 import { legalMove } from './analysis.js';
 import { ATTACKS, BASICS, ENDGAMES, HABITS, MOVES } from './basics.js';
 import Board from './Board.jsx';
+import { BotsArt, Cards, Mini, RushArt, SquaresArt } from './Cards.jsx';
 import Endgame from './Endgame.jsx';
 import Plan, { Done, PlanNext } from './Plan.jsx';
 import Progress from './Progress.jsx';
@@ -43,6 +44,10 @@ export default function Train({ id }) {
   if (endgame) return <Endgame key={id} game={endgame} />;
   return <Index />;
 }
+
+// The pictures on the cards: a back-rank checkmate, and a queen about to step where a knight can take it.
+const MATE = { fen: '6k1/5ppp/8/3R4/8/8/8/6K1', from: 'c8', to: 'h5', hot: 'd5', arrows: ['d5d8'] };
+const TAKEN = { fen: '8/5pk1/5n2/4p3/2Q5/8/8/8', from: 'b7', to: 'g4', hot: 'e4', arrows: ['c4e4'] };
 
 function Index() {
   useTitle('Train');
@@ -90,24 +95,30 @@ function Index() {
       </section>
       <section>
         <h2>Practise and play</h2>
-        <ul className="lessons">
-          {[
-            ['#/train/puzzles', 'Puzzles', 'Thousands of positions from real games, by topic or mixed.'],
-            ['#/train/safe', 'Is this move safe?', 'Spot the move that loses a piece, before you play it.'],
-            ['#/train/rush', 'Puzzle rush', 'As many puzzles as you can in three minutes.'],
-            ['#/train/squares', 'Find the square', 'Learn names like e4 and f7, one minute at a time.'],
-            ['#/play', 'Play bots', 'Eight bots, rated from 400 to full strength. Review the game afterwards.'],
-          ].map(([to, name, about]) => (
-            <li key={to}>
-              <a href={to}>
-                <span className="foe">
-                  <strong>{name}</strong>
-                  <span>{about}</span>
-                </span>
-              </a>
-            </li>
-          ))}
-        </ul>
+        <Cards
+          items={[
+            [
+              '#/train/puzzles',
+              <Mini {...MATE} />,
+              'Puzzles',
+              'Thousands of positions from real games, by topic or mixed.',
+            ],
+            [
+              '#/train/safe',
+              <Mini {...TAKEN} />,
+              'Is this move safe?',
+              'Spot the move that loses a piece, before you play it.',
+            ],
+            ['#/train/rush', <RushArt />, 'Puzzle rush', 'As many puzzles as you can in three minutes.'],
+            ['#/train/squares', <SquaresArt />, 'Find the square', 'Learn names like e4 and f7, one minute at a time.'],
+            [
+              '#/play',
+              <BotsArt />,
+              'Play bots',
+              'Eight bots, rated from 400 to full strength. Review the game afterwards.',
+            ],
+          ]}
+        />
       </section>
       <section>
         <h2>From your own games</h2>

@@ -139,6 +139,7 @@ async function ownGames() {
   await open(`#/game/${ME}/2026/11/106/18`); // 9... b5
   await heading(/^.*b5 is/);
   await shot('review');
+  await page.getByLabel('More actions').click();
   await button('Explore from here').click();
   await play('c4', 'd3');
   await heading(/^.*Bd3 is/); // the verdict on the move

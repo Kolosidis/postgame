@@ -1,5 +1,6 @@
 // What the review page shows around the board. Review.jsx decides which parts, and when.
 import { useEffect, useRef, useState } from 'react';
+import { Ellipsis } from 'lucide-react';
 import { CLASSES, isBad, THEMES } from './analysis.js';
 import { ATTACKS, BASICS, HABITS } from './basics.js';
 import { Badge, COLORS } from './ratings.jsx';
@@ -7,127 +8,164 @@ import { saveSettings, useSettings } from './settings.js';
 import Text from './Text.jsx';
 import { capital, moveInWords } from './words.js';
 
-// The start of a review: both players' ratings and what the game can teach.
-export function Ready({
-  moves,
-  review,
-  headers,
-  clocks,
-  side,
-  practice,
-  learned,
-  lesson,
-  attack,
-  saved,
-  onSave,
-  onPractise,
-  go,
-}) {
+// The start of a review: how both players did, and what the game can teach.
+export function Ready({ moves, review, headers, opening, clocks, side, learned, go }) {
+  const { simple } = useSettings();
+  const say = (san) => (simple ? moveInWords(san) : san);
+  return (
+    <>
+      <div>
+        {opening && <small>{opening}</small>}
+        <h2>Your review is ready</h2>
+      </div>
+      {!simple && <Overview moves={moves} review={review} headers={headers} />}
+      {clocks && !simple && <Pace moves={moves} items={review.items} clocks={clocks} color={side[0]} />}
+      <Takeaways list={learned} moves={moves} side={side} say={say} onPick={(i) => go(i + 1)} />
+    </>
+  );
+}
+
+// Lessons that fit the game, and what the ratings mean.
+export function LearnTab({ moves, review, headers, lesson, attack }) {
   const settings = useSettings();
   const { simple } = settings;
   const say = (san) => (simple ? moveInWords(san) : san);
   return (
     <>
-      <h2>Your review is ready</h2>
-      <div className="actions">
-        <button className="primary" onClick={() => go(1)}>
-          Start review
-        </button>
-        {practice.length > 0 && (
-          <button onClick={onPractise}>
-            Practise {side === 'white' ? 'White' : 'Black'}’s mistakes ({practice.length})
-          </button>
-        )}
-      </div>
-      {!simple && <Overview moves={moves} review={review} headers={headers} />}
-      <Takeaways list={learned} moves={moves} side={side} say={say} onPick={(i) => go(i + 1)} />
-      <details>
-        <summary>{simple ? 'Accuracy and move ratings' : 'What do these ratings mean?'}</summary>
-        {simple && <Overview moves={moves} review={review} headers={headers} />}
-        <dl className="key">
-          {Object.entries(CLASSES).map(([k, c]) => (
-            <div key={k}>
-              <dt>
-                <Badge cls={k} /> {c.label}
-              </dt>
-              <dd>{c.about}</dd>
-            </div>
-          ))}
-        </dl>
-        {!simple && (
-          <p>
-            New to chess?{' '}
-            <button onClick={() => saveSettings({ ...settings, simple: true })}>Turn on beginner mode</button>
-          </p>
-        )}
-      </details>
-      {clocks && !simple && <Pace moves={moves} items={review.items} clocks={clocks} color={side[0]} />}
       {attack && <Attack attack={attack} move={moves[attack.i]} say={say} />}
       {lesson && <Learn lesson={lesson} />}
-      {onSave && (
-        <button disabled={saved} onClick={onSave}>
-          {saved ? 'Saved in Train' : 'Save these mistakes for daily practice'}
-        </button>
+      {simple && (
+        <>
+          <h2>Accuracy and move ratings</h2>
+          <Overview moves={moves} review={review} headers={headers} />
+        </>
+      )}
+      <h2>What the ratings mean</h2>
+      <dl className="key">
+        {Object.entries(CLASSES).map(([k, c]) => (
+          <div key={k}>
+            <dt>
+              <Badge cls={k} /> {c.label}
+            </dt>
+            <dd>{c.about}</dd>
+          </div>
+        ))}
+      </dl>
+      {!simple && (
+        <p>
+          New to chess?{' '}
+          <button onClick={() => saveSettings({ ...settings, simple: true })}>Turn on beginner mode</button>
+        </p>
       )}
     </>
   );
 }
 
-// One move of the game: how good it was, why, and what was better.
-export function MoveNotes({ move, item, notes, score, clock, lesson, attack, preview, onPreview }) {
+// The actions that are needed less often. Closes on a click elsewhere and on Escape.
+export function More({ children }) {
+  const box = useRef(null);
+  useEffect(() => {
+    const close = (e) => {
+      if (!box.current.open || (e.key ? e.key !== 'Escape' : box.current.contains(e.target))) return;
+      box.current.open = false;
+      if (e.key) box.current.firstChild.focus();
+    };
+    document.addEventListener('pointerdown', close);
+    document.addEventListener('keydown', close);
+    return () => {
+      document.removeEventListener('pointerdown', close);
+      document.removeEventListener('keydown', close);
+    };
+  }, []);
+  return (
+    <details className="extra" ref={box}>
+      <summary aria-label="More actions" title="More actions">
+        <Ellipsis />
+      </summary>
+      <div>{children}</div>
+    </details>
+  );
+}
+
+// One move of the game: how good it was and why, and what was better.
+export function MoveNotes({ move, item, notes, opening, clock, lesson, attack, preview, onPreview }) {
   const { simple } = useSettings();
   const say = (san) => (simple ? moveInWords(san) : san);
+  const bad = isBad(item.cls);
+  const best = item.cls !== 'book' && notes.best;
+  // The engine's choice is chosen while the board shows it, or a later move of its line.
+  const other = !!best && best.steps.includes(preview);
+  const side = move.color === 'w' ? 'White' : 'Black';
   return (
     <>
-      <h2>
-        <Badge cls={item.cls} /> {simple ? capital(say(move.san)) : move.san} {CLASSES[item.cls].phrase}
-        {!simple && <span className="score">{score.text}</span>}
-      </h2>
-      {!simple && isBad(item.cls) && (
-        <p className="odds">
-          {move.color === 'w' ? 'White' : 'Black'}’s winning chances: {Math.round(item.winBefore)}% →{' '}
-          {Math.round(item.winAfter)}%
-        </p>
+      <div>
+        <small>
+          Move {move.before.split(' ')[5]}, {side}
+          {opening && ` · ${opening}`}
+        </small>
+        <h2>
+          {!best && <Badge cls={item.cls} />} {simple ? capital(say(move.san)) : move.san} {CLASSES[item.cls].phrase}
+        </h2>
+      </div>
+      {best && (
+        <div className="versus">
+          {[
+            ['Played', move.san, item.cls, item.winAfter],
+            [bad ? 'Better' : 'First choice', best.san, 'best', item.winBefore],
+          ].map(([label, san, cls, win], i) => (
+            <button
+              key={label}
+              aria-pressed={other === !!i}
+              style={{ '--tone': COLORS[cls], '--win': `${win}%` }}
+              onClick={() => onPreview(i ? best.steps[0] : null)}
+            >
+              <small>{label}</small>
+              <strong>
+                <Badge cls={cls} /> {say(san)}
+              </strong>
+              {!simple && (
+                <>
+                  <i />
+                  <small>
+                    <b>{Math.round(win)}%</b> chance for {side}
+                  </small>
+                </>
+              )}
+            </button>
+          ))}
+        </div>
       )}
-      {clock && <Clock clock={clock} bad={isBad(item.cls)} />}
-      {isBad(item.cls) && <h3>Why it’s a problem</h3>}
-      {notes.played.map((t) => (
-        <Text key={t}>{t}</Text>
-      ))}
-      {notes.idea && (
-        <p className="learn">
-          This is about {BASICS.find((b) => b.id === notes.idea).name.toLowerCase()}.{' '}
-          <a className="button" href={`#/train/${notes.idea}`}>
-            Learn the idea
-          </a>
-        </p>
-      )}
-      {attack && <Attack attack={attack} move={move} say={say} />}
-      {lesson && <Learn lesson={lesson} />}
-      {notes.continuation && (
-        <Line
-          title={isBad(item.cls) ? 'How it can go wrong' : 'What could come next'}
-          steps={notes.continuation}
-          active={preview}
-          onPick={onPreview}
-        />
-      )}
-      {notes.best && item.cls !== 'book' && (
+      {clock && <Clock clock={clock} bad={bad} />}
+      {best && other ? (
         <>
-          <h3>
-            {isBad(item.cls)
-              ? `Better was ${say(notes.best.san)}`
-              : `The engine’s first choice was ${say(notes.best.san)}`}
-          </h3>
-          {notes.best.reasons.map((t) => (
+          {best.reasons.map((t) => (
             <Text key={t}>{t}</Text>
           ))}
-          <Line
-            title={`How ${say(notes.best.san)} could continue`}
-            steps={notes.best.steps}
-            active={preview}
-            onPick={onPreview}
-          />
+          <Line title={`How ${say(best.san)} could continue`} steps={best.steps} active={preview} onPick={onPreview} />
+        </>
+      ) : (
+        <>
+          {notes.played.map((t) => (
+            <Text key={t}>{t}</Text>
+          ))}
+          {notes.idea && (
+            <p className="learn">
+              This is about {BASICS.find((b) => b.id === notes.idea).name.toLowerCase()}.{' '}
+              <a className="button" href={`#/train/${notes.idea}`}>
+                Learn the idea
+              </a>
+            </p>
+          )}
+          {attack && <Attack attack={attack} move={move} say={say} />}
+          {lesson && <Learn lesson={lesson} />}
+          {notes.continuation && (
+            <Line
+              title={bad ? 'How it can go wrong' : 'What could come next'}
+              steps={notes.continuation}
+              active={preview}
+              onPick={onPreview}
+            />
+          )}
         </>
       )}
     </>
@@ -149,18 +187,18 @@ function Takeaways({ list, moves, side, say, onPick }) {
               {at.length > 1 && ` (${at.length} times)`}
             </strong>
             <p>{THEMES[theme].tip}</p>
-            <div className="line">
+            <div className="links">
               {at.map((i) => (
                 <button key={i} onClick={() => onPick(i)}>
                   Move {moves[i].before.split(' ')[5]}: {say(moves[i].san)}
                 </button>
               ))}
+              {lesson && (
+                <a className="button" href={`#/train/${lesson}`}>
+                  Short lesson: {BASICS.find((b) => b.id === lesson).name.toLowerCase()}
+                </a>
+              )}
             </div>
-            {lesson && (
-              <a className="button" href={`#/train/${lesson}`}>
-                Short lesson: {BASICS.find((b) => b.id === lesson).name.toLowerCase()}
-              </a>
-            )}
           </li>
         ))}
       </ul>
@@ -217,7 +255,7 @@ export function Share({ link }) {
   }
   useEffect(() => {
     if (!copied) return;
-    const timer = setTimeout(() => setCopied(false), 10000);
+    const timer = setTimeout(() => setCopied(false), 3000);
     return () => clearTimeout(timer);
   }, [copied]);
   // Another position is another link, which can be copied at once.
@@ -280,8 +318,8 @@ export function Player({ color, headers, review }) {
       <strong>{headers[key] && headers[key] !== '?' ? headers[key] : key}</strong>
       {elo && <small>({elo})</small>}
       {accuracy != null && (
-        <span className="stat">
-          <small>Accuracy</small> {accuracy.toFixed(1)}
+        <span className="stat" title="Accuracy">
+          <span className="unseen">Accuracy</span> {accuracy.toFixed(1)}
         </span>
       )}
     </div>
@@ -302,13 +340,16 @@ export function Line({ title, steps, active, onPick }) {
   );
 }
 
-export function MoveList({ marked, moves, items, ply, onPick }) {
+// All moves in two columns or, as a strip, in one row that scrolls sideways.
+export function MoveList({ marked, moves, items, ply, onPick, strip }) {
   const current = useRef(null);
   useEffect(() => {
     // Scroll only the list itself, never the page.
     const el = current.current;
     const box = el?.closest('.moves');
-    if (box) box.scrollTop = el.offsetTop - box.clientHeight / 2;
+    if (!box) return;
+    box.scrollTop = el.offsetTop - box.clientHeight / 2;
+    box.scrollLeft = el.offsetLeft + el.offsetWidth / 2 - box.clientWidth / 2;
   }, [ply]);
   const rows = [];
   moves.forEach((m, i) => {
@@ -316,7 +357,7 @@ export function MoveList({ marked, moves, items, ply, onPick }) {
     rows.at(-1).cells.push(i);
   });
   return (
-    <ol className="moves">
+    <ol className={strip ? 'moves strip' : 'moves'}>
       {rows.map((r) => (
         <li key={r.n}>
           <span>{r.n}.</span>
@@ -344,6 +385,8 @@ export function MoveList({ marked, moves, items, ply, onPick }) {
 export function Graph({ evals, items, ply, onPick }) {
   const last = evals.length - 1;
   const x = (i) => (i / last) * 100;
+  const y = (i) => 6 + (100 - evals[i].score.win) * 0.94; // room for the dots at the top
+  const line = evals.map((_, i) => `${x(i)},${y(i)}`).join(' ');
   const pick = (e) => {
     const box = e.currentTarget.getBoundingClientRect();
     onPick(Math.round(((e.clientX - box.left) / box.width) * last));
@@ -351,56 +394,53 @@ export function Graph({ evals, items, ply, onPick }) {
   return (
     <div className="graph" onClick={pick} aria-hidden="true" title="White’s winning chances. Click to jump.">
       <svg viewBox="0 0 100 100" preserveAspectRatio="none">
-        <polygon points={`0,100 ${evals.map((e, i) => `${x(i)},${100 - e.score.win}`).join(' ')} 100,100`} />
-        <line x1="0" x2="100" y1="50" y2="50" />
+        <polygon points={`0,100 ${line} 100,100`} />
+        <line x1="0" x2="100" y1="53" y2="53" />
+        <polyline points={line} />
         <line className="now" x1={x(ply)} x2={x(ply)} y1="0" y2="100" />
       </svg>
       {items.map((it, i) =>
-        (isBad(it.cls) && it.cls !== 'inaccuracy') || it.cls === 'brilliant' || it.cls === 'great' ? (
-          <i
-            key={i}
-            style={{ left: `${x(i + 1)}%`, top: `${100 - evals[i + 1].score.win}%`, background: COLORS[it.cls] }}
-          />
+        (isBad(it.cls) && it.cls !== 'inaccuracy') || it.cls === 'brilliant' || it.cls === 'great' || i === ply - 1 ? (
+          <i key={i} style={{ left: `${x(i + 1)}%`, top: `${y(i + 1)}%`, background: COLORS[it.cls] }} />
         ) : null,
       )}
     </div>
   );
 }
 
-const Stat = ({ children }) => <td>{children == null ? '–' : <span className="stat">{children}</span>}</td>;
-
 // Both players side by side: accuracy, then only the move ratings that occurred.
 function Overview({ moves, review, headers }) {
   const count = (cls, color) => review.items.filter((it, i) => it.cls === cls && moves[i].color === color).length;
   const rows = Object.keys(CLASSES)
-    .map((c) => [c, count(c, 'w'), count(c, 'b')])
-    .filter(([, w, b]) => w + b);
-  const name = (key) => (headers[key] && headers[key] !== '?' ? headers[key] : key);
+    .map((c) => ({ c, w: count(c, 'w'), b: count(c, 'b') }))
+    .filter(({ w, b }) => w + b);
   return (
-    <table className="summary">
-      <thead>
-        <tr>
-          <td />
-          <th scope="col">{name('White')}</th>
-          <th scope="col">{name('Black')}</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr className="big">
-          <th scope="row">Accuracy</th>
-          <Stat>{review.accuracy.w?.toFixed(1)}</Stat>
-          <Stat>{review.accuracy.b?.toFixed(1)}</Stat>
-        </tr>
-        {rows.map(([c, w, b]) => (
-          <tr key={c} style={{ '--tone': COLORS[c] }}>
-            <th scope="row">
-              <Badge cls={c} /> {CLASSES[c].label}
-            </th>
-            <td>{w}</td>
-            <td>{b}</td>
-          </tr>
+    <div className="overview">
+      {['White', 'Black'].map((key) => {
+        const color = key[0].toLowerCase();
+        return (
+          <div key={key} className="side">
+            <span>{headers[key] && headers[key] !== '?' ? headers[key] : key}</span>
+            <p>
+              <strong>{review.accuracy[color]?.toFixed(1) ?? '–'}</strong> <small>accuracy</small>
+            </p>
+            <div className="share" aria-hidden="true">
+              {rows.map((r) => r[color] > 0 && <i key={r.c} style={{ flex: r[color], background: COLORS[r.c] }} />)}
+            </div>
+          </div>
+        );
+      })}
+      <ul className="counts" aria-label="Moves of each rating, White against Black">
+        {rows.map(({ c, w, b }) => (
+          <li key={c}>
+            <Badge cls={c} />
+            <span>{CLASSES[c].label}</span>
+            <strong>
+              {w} <small>vs</small> {b}
+            </strong>
+          </li>
         ))}
-      </tbody>
-    </table>
+      </ul>
+    </div>
   );
 }

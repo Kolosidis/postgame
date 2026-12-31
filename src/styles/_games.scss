@@ -1,26 +1,250 @@
 // The first page: finding games, the list of games, and patterns across them.
 @use 'mixins' as *;
 
-.example {
-  display: grid;
-  justify-items: start;
-  gap: 0.8rem;
-  > div {
-    width: 100%;
+// Before a player is known: the search on the left, a board lying on the table on the right.
+.home.intro {
+  grid-template-columns: minmax(0, 540px) minmax(0, 1fr);
+  column-gap: 5rem;
+  max-width: 1320px;
+  padding: 1rem 2.5rem 1rem;
+  > .start {
+    align-content: center;
+    min-height: 600px;
+    h1 {
+      max-width: 9em;
+      font-size: clamp(2.6rem, 5vw, 4.4rem);
+      letter-spacing: -0.035em;
+      line-height: 1;
+    }
+    .lead {
+      font-size: 1.15rem;
+    }
+  }
+  @include up-to(1000px) {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 1.5rem 1rem 1rem;
+    > .start {
+      min-height: 0;
+      h1 {
+        max-width: none;
+      }
+    }
   }
 }
-.search {
-  label {
-    margin-bottom: 0.3rem;
+.example {
+  position: relative;
+  .stage {
+    position: absolute;
+    top: -20px;
+    left: 52px;
+    width: 590px;
+    perspective: 1700px;
   }
-  div {
+  .board {
+    transform: rotateX(34deg) rotateZ(-17deg) rotateY(6deg);
+    box-shadow:
+      -3px 5px 0 var(--wood-1),
+      -7px 11px 0 var(--wood-2),
+      -12px 19px 0 var(--wood-3),
+      -50px 90px 90px var(--shade);
+  }
+  .note {
+    position: absolute;
+    right: -40px;
+    @include up-to(1400px) {
+      right: -10px;
+    }
+    bottom: -20px;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.8rem;
+    width: 330px;
+    padding: 1.1rem;
+    border-radius: 18px;
+    background: var(--paper);
+    box-shadow: 0 24px 50px var(--shade);
+    color: var(--on-paper);
+  }
+  .badge {
+    width: 2rem;
+    height: 2rem;
+    font-size: 1rem;
+  }
+  button {
     display: flex;
-    flex-wrap: wrap;
+    grid-column: 2;
+    align-items: center;
+    justify-self: start;
     gap: 0.5rem;
+    margin: 0;
+    padding: 0.2rem 0;
+    border: 0;
+    background: none;
+    color: #17543f;
+    font-weight: 700;
+    &:hover {
+      text-decoration: underline;
+    }
+    &:focus-visible {
+      outline-color: currentColor;
+    }
+  }
+  @include up-to(1000px) {
+    .stage {
+      position: relative;
+      top: auto;
+      width: min(112%, 680px);
+      margin-left: 4%;
+    }
+    .note {
+      position: relative;
+      right: auto;
+      bottom: auto;
+      width: 100%;
+      margin-top: 1.5rem;
+    }
+  }
+}
+.first {
+  position: relative; // above the big board's shadow
+  grid-column: 1 / -1;
+  margin-top: 1.5rem;
+  h2 {
+    font-size: 1.9rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+  }
+  .lead {
+    margin: 0.3rem 0 1.5rem;
+    font-size: 1.1rem;
+  }
+  @media (min-width: 561px) {
+    .art {
+      height: 222px;
+    }
+  }
+}
+
+.search {
+  display: grid;
+  gap: 1.3rem;
+}
+// One of a few, side by side.
+.segments {
+  display: inline-flex;
+  justify-self: start;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 99px;
+  background: var(--card);
+  label {
+    position: relative;
+    margin: 0;
+    padding: 0.4rem 1.1rem;
+    border-radius: 99px;
+    color: var(--muted);
+    cursor: pointer;
+    &:hover {
+      color: var(--text);
+    }
+    &:has(:checked) {
+      background: var(--hover);
+      color: var(--text);
+      font-weight: 600;
+    }
+    &:has(:focus-visible) {
+      outline: 2px solid var(--link);
+      outline-offset: 2px;
+    }
   }
   input {
-    flex: 1 1 9rem;
+    @include cover;
+  }
+}
+.field {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 6px 6px 6px 1.1rem;
+  border: 1px solid light-dark(var(--line), transparent);
+  border-radius: 16px;
+  background: var(--paper);
+  box-shadow: 0 14px 34px light-dark(#0002, #0004);
+  color: var(--quiet-on-paper);
+  &:has(input:focus-visible) {
+    outline: 3px solid var(--link);
+    outline-offset: 2px;
+  }
+  svg {
+    flex: none;
+  }
+  input {
+    --pico-form-element-placeholder-color: var(--quiet-on-paper);
+    flex: 1;
+    width: 0;
     min-width: 0;
+    padding: 0.7rem 0;
+    border: 0;
+    outline: 0;
+    background: none;
+    color: var(--on-paper);
+    font-size: 1.1rem;
+  }
+  button {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.8rem 1.2rem;
+  }
+  @include up-to(480px) {
+    button {
+      padding: 0.9rem;
+    }
+    button span {
+      @include unseen;
+    }
+  }
+}
+.options {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem 2rem;
+  .toggle {
+    align-items: center;
+    max-width: none;
+    margin: 0;
+    small {
+      display: block;
+    }
+    svg {
+      flex: none;
+    }
+    @include up-to(560px) {
+      width: 100%;
+      span {
+        flex: 1;
+      }
+    }
+  }
+  summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    color: var(--muted);
+    &::before {
+      display: none;
+    }
+    &:hover {
+      color: var(--text);
+    }
+  }
+  [open] {
+    flex-basis: 100%;
   }
 }
 details form {
@@ -31,6 +255,7 @@ details form {
   margin-top: 0.6rem;
   &.search {
     justify-items: stretch;
+    gap: 1rem;
   }
 }
 .other {
@@ -63,12 +288,10 @@ details form {
     align-items: center;
     gap: 0.8rem;
     width: 100%;
-    padding: 0.65rem 0.9rem;
+    padding: 0.75rem 1.1rem;
     text-align: left;
-    --pico-background-color: var(--card);
-    &:hover {
-      --pico-background-color: var(--raised);
-    }
+    @include glass(14px);
+    @include lifts;
     @include up-to(480px) {
       grid-template-columns: 3rem minmax(0, 1fr);
       row-gap: 0.15rem;
@@ -104,8 +327,8 @@ details form {
   }
 }
 .ghost {
-  height: 68px;
-  border-radius: 6px;
+  height: 74px;
+  border-radius: 14px;
   background: var(--card);
   animation: pulse 1.2s ease-in-out infinite alternate;
 }
@@ -120,18 +343,18 @@ details form {
 }
 .result {
   padding: 0.15rem 0;
-  border-radius: 4px;
+  border-radius: 99px;
   font-size: 0.9rem;
   font-weight: 600;
   text-align: center;
 }
 .Won {
-  background: light-dark(#d8ebc9, #2f4a2a);
-  color: light-dark(#2b5215, #b9e08f);
+  background: light-dark(#cfe8c6, #2f8055);
+  color: light-dark(#23501a, #fff);
 }
 .Lost {
-  background: light-dark(#f8d9d5, #512b29);
-  color: light-dark(#8a2219, #f9b4ad);
+  background: light-dark(#f8d9d5, #7c332d);
+  color: light-dark(#8a2219, #ffe3df);
 }
 .Drew {
   background: var(--line);
@@ -195,7 +418,7 @@ details form {
   }
   li {
     padding: 0.8rem 1rem;
-    border-radius: 6px;
+    border-radius: 11px;
     background: var(--bg);
   }
 }

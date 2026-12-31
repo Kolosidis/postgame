@@ -2,9 +2,10 @@ import { useSyncExternalStore } from 'react';
 import { storage } from './storage.js';
 import { save } from './store.js';
 
-export const DEFAULTS = { theme: 'auto', board: 'slate', pieces: 'classic', sound: true, simple: false, deep: false };
+export const DEFAULTS = { theme: 'auto', board: 'green', pieces: 'classic', sound: true, simple: false, deep: false };
 
-export const BOARDS = { slate: 'Slate', wood: 'Wood', green: 'Green', contrast: 'High contrast' };
+// 'slate' was the default once and may be stored for people who never chose it: they get the new one, Green.
+export const BOARDS = { green: 'Green', grey: 'Slate', wood: 'Wood', contrast: 'High contrast' };
 export const PIECES = { classic: 'Classic', merida: 'Merida', chessnut: 'Chessnut' }; // files in src/pieces
 
 export function settings() {

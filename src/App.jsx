@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Chess } from 'chess.js';
-import { ChessKnight } from 'lucide-react';
+import { BookOpen, ChartLine, ChessKnight, Code, Flag, History, Swords, Target } from 'lucide-react';
 import { Loading } from './Back.jsx';
 import { viewFrom } from './chesscom.js';
 import { REPORT } from './Crash.jsx';
@@ -18,7 +18,12 @@ const Review = lazy(() => import('./Review.jsx'));
 const Play = lazy(() => import('./Play.jsx'));
 const Guide = lazy(() => import('./Guide.jsx'));
 
-const MENU = { openings: 'Openings', train: 'Train', play: 'Play', analysis: 'Analysis' };
+const MENU = {
+  openings: ['Openings', BookOpen],
+  train: ['Train', Target],
+  play: ['Play', Swords],
+  analysis: ['Analysis', ChartLine],
+};
 
 // The page an address leads to, as { name, id }: `id` is a lesson, a position or a section, or ''.
 // Null for the games and their reviews.
@@ -134,16 +139,16 @@ export default function App() {
         </a>
         <nav aria-label="Main">
           <a href="#/" aria-current={page ? undefined : game ? 'true' : 'page'}>
-            Games
+            <History size="1.1em" /> Games
           </a>
-          {Object.entries(MENU).map(([name, label]) => (
+          {Object.entries(MENU).map(([name, [label, Icon]]) => (
             <a
               key={name}
               href={`#/${name}`}
               aria-current={page?.name !== name ? undefined : page.id ? 'true' : 'page'}
               onClick={keepPlace}
             >
-              {label}
+              <Icon size="1.1em" /> {label}
             </a>
           ))}
           <Settings />
@@ -168,10 +173,22 @@ export default function App() {
       />
 
       <footer>
-        Not affiliated with Chess.com or Lichess. Analysis runs on your device with{' '}
-        <a href="https://github.com/nmrugg/stockfish.js">Stockfish.js</a> (
-        <a href={`${import.meta.env.BASE_URL}engine/Copying.txt`}>GPL-3.0</a>). <a href="#/guide">Guide</a>.{' '}
-        <a href="https://github.com/Kolosidis/postgame">Source code</a>. <a href={REPORT}>Report a problem</a>
+        <nav aria-label="More">
+          <a href="#/guide">
+            <BookOpen size="1.2em" /> Guide
+          </a>
+          <a href="https://github.com/Kolosidis/postgame">
+            <Code size="1.2em" /> Source code
+          </a>
+          <a href={REPORT}>
+            <Flag size="1.2em" /> Report a problem
+          </a>
+        </nav>
+        <p>
+          Not affiliated with Chess.com or Lichess. Analysis runs on your device with{' '}
+          <a href="https://github.com/nmrugg/stockfish.js">Stockfish.js</a> (
+          <a href={`${import.meta.env.BASE_URL}engine/Copying.txt`}>GPL-3.0</a>).
+        </p>
       </footer>
     </>
   );

@@ -7,6 +7,7 @@ import { BOTS, botOf, ratingOf, toBotRating } from './opponent.js';
 import { MoveInput } from './Retry.jsx';
 import { readFen } from './position.js';
 import { pgnRoute, playRoute } from './route.js';
+import { usePieces } from './pieces.jsx';
 import { useSettings } from './settings.js';
 import { playMove } from './sound.js';
 import { storage } from './storage.js';
@@ -94,7 +95,10 @@ function Choose({ from, onStart }) {
   const rating = +rated ? toBotRating(+rated) : BOTS[0].rating;
   const bots = BOTS.some((b) => b.rating === rating)
     ? BOTS
-    : [{ rating, name: 'Like your opponent', about: 'Plays at about the rating your opponent had.' }, ...BOTS];
+    : [
+        { rating, piece: 'K', name: 'Like your opponent', about: 'Plays at about the rating your opponent had.' },
+        ...BOTS,
+      ];
   function start(e) {
     e.preventDefault();
     const form = new FormData(e.target);
@@ -128,13 +132,14 @@ function Choose({ from, onStart }) {
       )}
       {busy && <p>You have a game in progress. Starting this one replaces it.</p>}
       <form className="choose" onSubmit={start}>
-        <fieldset>
+        <fieldset className="bots">
           <legend>Bot</legend>
           {bots.map((b) => (
-            <label key={b.rating} className="toggle">
+            <label key={b.rating}>
               <input type="radio" name="level" value={b.rating} defaultChecked={b.rating === rating} />{' '}
+              <BotPiece type={b.piece} />
               <span>
-                <strong>{b.name}</strong> <small>({b.rating})</small> {b.about}
+                <strong>{b.name}</strong> <small>({b.rating})</small> <span>{b.about}</span>
               </span>
             </label>
           ))}
@@ -156,6 +161,15 @@ function Choose({ from, onStart }) {
         <button className="primary">Start the game</button>
       </form>
     </div>
+  );
+}
+
+function BotPiece({ type }) {
+  const Piece = usePieces()[`w${type}`];
+  return (
+    <span className="tile" aria-hidden="true">
+      <Piece />
+    </span>
   );
 }
 

@@ -7,9 +7,10 @@
 }
 :root {
   font:
-    16px/1.5 system-ui,
+    16px/1.5 'Figtree Variable',
+    system-ui,
     sans-serif;
-  background: var(--bg);
+  background: radial-gradient(90rem 60rem at 80% 10rem, var(--glow), var(--bg) 62%) no-repeat var(--bg);
   color: var(--text);
 }
 body,
@@ -20,12 +21,16 @@ p {
   margin: 0;
 }
 h1 {
-  font-size: clamp(1.8rem, 5vw, 2.6rem);
-  line-height: 1.15;
+  font-size: clamp(2rem, 5vw, 3rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.08;
   text-wrap: balance;
 }
 h2 {
-  font-size: 1.2rem;
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
 }
 h3 {
   margin-top: 0.6rem;
@@ -56,6 +61,10 @@ button,
 .button {
   display: inline-block;
 }
+button > svg,
+.button > svg {
+  vertical-align: -0.15em;
+}
 .primary {
   &,
   &:hover {
@@ -65,7 +74,7 @@ button,
     --pico-font-weight: 600;
   }
   &:hover {
-    --pico-background-color: #f3c866;
+    --pico-background-color: #ffdd85;
   }
 }
 input:not([type='checkbox'], [type='radio']),
@@ -91,7 +100,7 @@ fieldset {
   width: auto;
   padding: 0.4rem 0.8rem 0.6rem;
   border: 1px solid var(--line);
-  border-radius: 6px;
+  border-radius: 14px;
 }
 fieldset legend {
   padding: 0 0.3rem;

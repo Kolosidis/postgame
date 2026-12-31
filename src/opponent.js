@@ -1,13 +1,13 @@
 // The bots. Ratings are approximate, on Chess.com's scale: see `strength`.
 export const BOTS = [
-  { rating: 400, name: 'First steps', about: 'Often leaves pieces unprotected. Good for a first game.' },
-  { rating: 700, name: 'Easy', about: 'Makes clear mistakes for you to find.' },
-  { rating: 1000, name: 'Casual', about: 'Knows the basics, and still slips in most games.' },
-  { rating: 1300, name: 'Steady', about: 'Sensible moves, with a slip now and then.' },
-  { rating: 1600, name: 'Club player', about: 'Punishes simple mistakes and makes few of them.' },
-  { rating: 1900, name: 'Sharp', about: 'Rarely gives anything away.' },
-  { rating: 2200, name: 'Expert', about: 'You need a good plan and no slips.' },
-  { rating: 3000, name: 'Full strength', about: 'Stronger than any human. Good luck.' },
+  { rating: 400, piece: 'P', name: 'First steps', about: 'Often leaves pieces unprotected. Good for a first game.' },
+  { rating: 700, piece: 'P', name: 'Easy', about: 'Makes clear mistakes for you to find.' },
+  { rating: 1000, piece: 'N', name: 'Casual', about: 'Knows the basics, and still slips in most games.' },
+  { rating: 1300, piece: 'N', name: 'Steady', about: 'Sensible moves, with a slip now and then.' },
+  { rating: 1600, piece: 'B', name: 'Club player', about: 'Punishes simple mistakes and makes few of them.' },
+  { rating: 1900, piece: 'B', name: 'Sharp', about: 'Rarely gives anything away.' },
+  { rating: 2200, piece: 'R', name: 'Expert', about: 'You need a good plan and no slips.' },
+  { rating: 3000, piece: 'Q', name: 'Full strength', about: 'Stronger than any human. Good luck.' },
 ];
 // Games saved before the bots had ratings.
 const OLD = { new: 400, easy: 700, medium: 1300, hard: 1600, full: 3000 };

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Back, { LessonHead } from './Back.jsx';
 import Board from './Board.jsx';
+import { RushArt, SquaresArt } from './Cards.jsx';
 import { EMPTY } from './position.js';
 import Puzzle from './Puzzle.jsx';
 import all from './puzzles.json';
@@ -13,6 +14,7 @@ const GAMES = {
     seconds: 180,
     unit: 'solved',
     Round: Rush,
+    Art: RushArt,
     about:
       'Solve as many puzzles as you can in three minutes. They start easy and get harder. After a wrong move the next one comes. It does not change your puzzle level or today’s plan.',
   },
@@ -21,6 +23,7 @@ const GAMES = {
     seconds: 60,
     unit: 'found',
     Round: Squares,
+    Art: SquaresArt,
     about:
       'You see the name of a square. Tap it on the board, as many as you can in one minute. The letter is the column, the number is the row.',
   },
@@ -28,7 +31,7 @@ const GAMES = {
 
 // Games against the clock: a start page, one round, and the result.
 export default function Timed({ id }) {
-  const { name, seconds, unit, about, Round } = GAMES[id];
+  const { name, seconds, unit, about, Round, Art } = GAMES[id];
   useTitle(name);
   const [end, setEnd] = useState(null); // when the round ends
   const [left, setLeft] = useState(seconds);
@@ -68,7 +71,7 @@ export default function Timed({ id }) {
     );
   }
   return (
-    <main className="home">
+    <main className="home timed">
       <div className="start">
         <p className="back">
           <Back />
@@ -92,6 +95,9 @@ export default function Timed({ id }) {
             </a>
           )}
         </div>
+      </div>
+      <div className="art">
+        <Art />
       </div>
     </main>
   );

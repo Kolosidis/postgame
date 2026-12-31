@@ -11,7 +11,7 @@ import { attackIn, takeaways } from './patterns.js';
 import { COLORS } from './ratings.jsx';
 import Retry from './Retry.jsx';
 import { useAnalysis, useRetry, useTrail } from './reviewHooks.js';
-import { Graph, MoveList, MoveNotes, Player, Ready, Share } from './ReviewParts.jsx';
+import { Graph, LearnTab, More, MoveList, MoveNotes, Player, Ready, Share } from './ReviewParts.jsx';
 import { toBotRating } from './opponent.js';
 import { START } from './position.js';
 import { playRoute } from './route.js';
@@ -46,6 +46,7 @@ export default function Review({ chess, pgn, side, url, source, share, start = 0
   const [ply, setPly] = useState(() => Math.min(start, moves.length)); // number of moves played on the board
   const [preview, setPreview] = useState(null); // a step of an engine line
   const [flipped, setFlipped] = useState(false);
+  const [tab, setTab] = useState('main'); // main (the move on the board, or the summary before the first), summary, moves or learn
 
   const id = url ?? moves[0].before + moves.map((m) => m.lan).join(' ');
   const analysis = useAnalysis(chess, id, moves.length + 1, startDeep);
@@ -55,17 +56,23 @@ export default function Review({ chess, pgn, side, url, source, share, start = 0
   const { retry } = again;
   const own = useTrail(moves, evals, ply);
   const { trail, here, over } = own;
-  const go = (n) => {
+  const step = (n) => {
+    setTab((t) => (t === 'summary' ? 'main' : t));
     setPreview(null);
     again.stop();
     own.close();
     setPly(Math.max(0, Math.min(moves.length, n)));
   };
+  // The arrows keep the open tab; everything else that leads to a move shows what there is to say about it.
+  const go = (n) => {
+    step(n);
+    setTab('main');
+  };
   const undo = () => {
     setPreview(null);
     own.undo();
   };
-  useMoveKeys(ply, moves.length, (n, key) => (trail?.length && key === 'ArrowLeft' ? undo() : go(n)));
+  useMoveKeys(ply, moves.length, (n, key) => (trail?.length && key === 'ArrowLeft' ? undo() : step(n)));
 
   // Reviewed games feed the training pages, and so do games against bots. Pasted games only when
   // asked: we can't tell who the player is.
@@ -137,7 +144,9 @@ export default function Review({ chess, pgn, side, url, source, share, start = 0
   // What the board shows: a retry, a step of an engine line, the player's own move, or the game.
   const orientation = (side === 'black') !== flipped ? 'black' : 'white';
   const shown = preview ?? own.last ?? move;
-  const mark = preview ? null : own.last ? own.verdict?.item : item; // rating shown on the board
+  const noted = tab === 'main' && !!item; // the move is explained, not the whole game
+  const better = noted && !!preview && preview === notes?.best?.steps[0]; // chosen on its card, which also leads back
+  const mark = better ? { cls: 'best' } : preview ? null : own.last ? own.verdict?.item : item; // rating shown on the board
   const position = retry ? (retry.fen ?? again.target.before) : shown ? (shown.fen ?? shown.after) : moves[0].before;
   const asking = retry?.status === 'ask';
   const hinted = asking && hint?.i === retry.i ? hint.square : null;
@@ -145,7 +154,21 @@ export default function Review({ chess, pgn, side, url, source, share, start = 0
   const playable = asking ? again.target.before : free && !over ? here : null; // the position a move can be made in
   const arrows = !retry && !preview && !trail && item && !item.isBest && item.cls !== 'book' ? [item.best] : [];
   const score = own.result?.score;
-  const [top, bottom] = orientation === 'white' ? ['b', 'w'] : ['w', 'b'];
+  const reading = !!review && !retry && !trail;
+  const opening = openingName(pgn);
+  const list = { marked: simple && review ? practice : null, moves, items: review?.items, ply, onPick: go };
+  const strip = <MoveList {...list} strip />;
+  const graph = review && <Graph evals={evals} items={review.items} ply={ply} onPick={go} />;
+  const links = (
+    <>
+      <Share link={`${share}/${ply}`} />
+      {url && (
+        <a className="button" href={url} target="_blank" rel="noreferrer">
+          View this game on {SITES[siteOf(url)].name}
+        </a>
+      )}
+    </>
+  );
 
   // Sound for each new position, but not for the one the page opens on.
   const heard = useRef(null);
@@ -155,13 +178,14 @@ export default function Review({ chess, pgn, side, url, source, share, start = 0
   }, [position]);
 
   return (
-    <main className="review">
+    <main className="review game">
       <h1 className="unseen">{title}</h1>
       <section className="boardcol">
-        <p className="back">
-          <Back to="#/">All games</Back> <small>{openingName(pgn)}</small>
-        </p>
-        <Player color={top} headers={headers} review={review} />
+        <div className="back">
+          <Back to="#/">All games</Back>
+          <Player color="w" headers={headers} review={review} />
+          <Player color="b" headers={headers} review={review} />
+        </div>
         <div className="boardrow">
           <EvalBar score={score} orientation={orientation} />
           <Board
@@ -178,31 +202,30 @@ export default function Review({ chess, pgn, side, url, source, share, start = 0
             badge={retry ? null : mark?.cls}
           />
         </div>
-        <Player color={bottom} headers={headers} review={review} />
-        {preview && (
+        {preview && !better && (
           <p className="previewing">
             Viewing an engine line{' '}
             <button onClick={() => setPreview(null)}>{trail ? 'Back to your line' : 'Back to the game'}</button>
           </p>
         )}
         <nav className="controls" aria-label="Move navigation">
-          <button onClick={() => go(0)} aria-label="First position">
+          <button onClick={() => step(0)} aria-label="First position">
             <ChevronFirst />
           </button>
-          <button onClick={() => go(ply - 1)} aria-label="Previous move">
+          <button onClick={() => step(ply - 1)} aria-label="Previous move">
             <ChevronLeft />
           </button>
-          <button onClick={() => go(ply + 1)} aria-label="Next move">
+          <button onClick={() => step(ply + 1)} aria-label="Next move">
             <ChevronRight />
           </button>
-          <button onClick={() => go(moves.length)} aria-label="Last position">
+          <button onClick={() => step(moves.length)} aria-label="Last position">
             <ChevronLast />
           </button>
           <button onClick={() => setFlipped(!flipped)}>Flip</button>
         </nav>
       </section>
 
-      <section className="panel">
+      <section className={reading ? 'panel level' : 'panel'}>
         {!review && <Analysing {...analysis} />}
         {review && retry && (
           <Retry
@@ -233,92 +256,125 @@ export default function Review({ chess, pgn, side, url, source, share, start = 0
             onPick={setPreview}
           />
         )}
-        {review && !retry && !trail && (
-          <div className="card coach" aria-live="polite" style={item && { '--tone': COLORS[item.cls] }}>
-            {item ? (
-              <MoveNotes
-                move={move}
-                item={item}
-                notes={notes}
-                score={score}
-                clock={clocks?.[ply - 1]}
-                lesson={lesson?.ply === ply ? lesson : null}
-                attack={attack?.i === ply - 1 ? attack : null}
-                preview={preview}
-                onPreview={setPreview}
-              />
-            ) : (
-              <Ready
-                moves={moves}
-                review={review}
-                headers={headers}
-                clocks={clocks}
-                side={side}
-                practice={practice}
-                learned={learned}
-                lesson={lesson}
-                attack={attack}
-                saved={saved}
-                onSave={!url && practice.length > 0 ? keepMistakes : null}
-                onPractise={() => practise(practice[0])}
-                go={go}
-              />
+        {reading && (
+          <div className="fit">
+            <div className="tabs">
+              {[
+                ['main', item ? 'This move' : 'Summary'],
+                item && ['summary', 'Summary'],
+                ['moves', 'Moves'],
+                ['learn', 'Learn'],
+              ]
+                .filter(Boolean)
+                .map(([name, label]) => (
+                  <button key={name} aria-pressed={tab === name} onClick={() => setTab(name)}>
+                    {label}
+                  </button>
+                ))}
+              {item && !simple && <strong className="score">{score.text}</strong>}
+            </div>
+            {(tab === 'main' || tab === 'summary') && (
+              <>
+                <div key={tab + ply} className="scroll" aria-live="polite">
+                  {noted ? (
+                    <MoveNotes
+                      move={move}
+                      item={item}
+                      notes={notes}
+                      opening={opening}
+                      clock={clocks?.[ply - 1]}
+                      lesson={lesson?.ply === ply ? lesson : null}
+                      attack={attack?.i === ply - 1 ? attack : null}
+                      preview={preview}
+                      onPreview={setPreview}
+                    />
+                  ) : (
+                    <Ready
+                      moves={moves}
+                      review={review}
+                      headers={headers}
+                      opening={opening}
+                      clocks={clocks}
+                      side={side}
+                      learned={learned}
+                      go={go}
+                    />
+                  )}
+                </div>
+                {graph}
+                {noted && strip}
+              </>
+            )}
+            {tab === 'moves' && <MoveList {...list} />}
+            {tab === 'learn' && (
+              <div className="scroll">
+                <LearnTab moves={moves} review={review} headers={headers} lesson={lesson} attack={attack} />
+              </div>
             )}
             <div className="actions">
-              {!item && !evals[0].deep && (
-                <button
-                  onClick={() => {
-                    go(0);
-                    analysis.deepen();
-                  }}
-                >
-                  Analyse deeper
+              {!item && (
+                <button className="primary" onClick={() => go(1)}>
+                  Start review
                 </button>
               )}
-              {key !== null && !(simple && !item) && (
-                <button className={item ? 'primary' : undefined} onClick={() => go(key)}>
-                  {item ? 'Next key moment' : 'Jump to first key moment'}
+              {!item && practice.length > 0 && (
+                <button onClick={() => practise(practice[0])}>
+                  Practise {side === 'white' ? 'White' : 'Black'}’s mistakes ({practice.length})
+                </button>
+              )}
+              {item && key !== null && (
+                <button className="primary" onClick={() => go(key)}>
+                  Next key moment
                 </button>
               )}
               {item && isBad(item.cls) && <button onClick={() => practise(ply - 1)}>Try it yourself</button>}
-              {item && !over && (
-                <button
-                  onClick={() => {
-                    setPreview(null);
-                    own.open();
-                  }}
-                >
-                  Explore from here
-                </button>
-              )}
-              {item && (redo || !over) && (
-                <a className="button" href={botRoute}>
-                  {redo ? 'Replay from here' : 'Play on'} against a bot{+rival > 0 && ` rated ${toBotRating(+rival)}`}
-                </a>
-              )}
-              {ply > 0 && practice.includes(ply - 1) && nextPractice(ply - 1) && (
-                <button onClick={nextPractice(ply - 1)}>Practise next mistake</button>
-              )}
+              <More key={ply}>
+                {ply > 0 && practice.includes(ply - 1) && nextPractice(ply - 1) && (
+                  <button onClick={nextPractice(ply - 1)}>Practise next mistake</button>
+                )}
+                {item && !over && (
+                  <button
+                    onClick={() => {
+                      setPreview(null);
+                      own.open();
+                    }}
+                  >
+                    Explore from here
+                  </button>
+                )}
+                {item && (redo || !over) && (
+                  <a className="button" href={botRoute}>
+                    {redo ? 'Replay from here' : 'Play on'} against a bot{+rival > 0 && ` rated ${toBotRating(+rival)}`}
+                  </a>
+                )}
+                {!item && key !== null && !simple && <button onClick={() => go(key)}>Jump to first key moment</button>}
+                {!item && !url && practice.length > 0 && (
+                  <button disabled={saved} onClick={keepMistakes}>
+                    {saved ? 'Saved in Train' : 'Save these mistakes for daily practice'}
+                  </button>
+                )}
+                {!item && !evals[0].deep && (
+                  <button
+                    onClick={() => {
+                      go(0);
+                      analysis.deepen();
+                    }}
+                  >
+                    Analyse deeper
+                  </button>
+                )}
+                {links}
+              </More>
             </div>
           </div>
         )}
-
-        {review && <Graph evals={evals} items={review.items} ply={ply} onPick={go} />}
-        <MoveList
-          marked={simple && review ? practice : null}
-          moves={moves}
-          items={review?.items}
-          ply={ply}
-          onPick={go}
-        />
-        <div className="actions">
-          <Share link={`${share}/${ply}`} />
-          {url && (
-            <a className="button" href={url} target="_blank" rel="noreferrer">
-              View this game on {SITES[siteOf(url)].name}
-            </a>
-          )}
-        </div>
+        {!reading && (
+          <>
+            {graph}
+            {review ? strip : <MoveList {...list} />}
+            <div className="actions">{links}</div>
+          </>
+        )}
       </section>
     </main>
   );
