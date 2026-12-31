@@ -62,15 +62,19 @@ No account on either site? Press **See this example review** on the first page.
 - your opponent and their rating
 - the opening, game speed and date
 - Chess.com's own accuracy score, if it has one
-- **Reviewed**, if you have already reviewed it here
+- **Review**, or **Reviewed** if you have already reviewed it here
 
-Press the first button to see other days: **Yesterday**, **This week** (from Monday), **This month** or **This year**, or press the first and the last day you want in the calendar beside them, such as 1 and 31 December. If there is nothing to show, a button takes you to your newest month. **Show more** lists the rest of a long period. The results menu shows only the games you won, lost or drew. **Sync games** checks for games you have just finished. The site can take a while to list a new game, so try again later if it is missing.
+Select a game to see how it ended: its last position on a board, with its details, **Review this game** and a link to the game on its site. On a phone, selecting a game opens its review.
+
+Above the games you see how many you won and lost, your latest results, and your score with each colour (not on a phone), such as 2.5/5. A win counts 1 and a draw 0.5.
+
+Press the first button to see other days: **Yesterday**, **This week** (from Monday), **This month** or **This year**, or press the first and the last day you want in the calendar beside them, such as 1 and 31 December. If there is nothing to show, buttons take you to the newest month or to other days. Scroll to the end of the list for more games of a long period (on a phone, press **Show more**). **All**, **Won**, **Lost** and **Drawn** show only those games, and **White** and **Black** only the games you played with that colour. You can combine them, such as **Lost** and **Black**. On a phone, both are menus. **Sync games** checks for games you have just finished. The site can take a while to list a new game, so try again later if it is missing.
 
 ![The game list: results, opponents, openings and which games are reviewed](docs/games.png)
 
-The first username you look up is remembered as yours, and its games open on your next visit. To look up someone else, open **Another player, or paste a PGN** at the top. Your practice and progress stay with your own username. If the other account is yours, press **… is me** to switch.
+The first username you look up is remembered as yours, and its games open on your next visit. To look up someone else, press **Another player** at the top. Your practice and progress stay with your own username. If the other account is yours, press **This is me** to switch.
 
-**From a PGN.** Open **Paste a PGN** (with games on screen: **Another player, or paste a PGN**), paste the game's text and press **Review this game**. PGN is the standard text format for chess games, and most chess sites can export it. Set **Your side** to the colour you played, so the review and practice are about your moves.
+**From a PGN.** Press **Paste a PGN**, paste the game's text and press **Review this game**. PGN is the standard text format for chess games, and most chess sites can export it. Set **Your side** to the colour you played, so the review and practice are about your moves.
 
 ## Reading a review
 

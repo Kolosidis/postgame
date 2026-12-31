@@ -38,6 +38,10 @@ const remember = (page, items) =>
 // The home page keeps its own board, hidden, while another page is open.
 const square = (page, name) => page.locator(`[data-square="${name}"]`).filter({ visible: true });
 const more = (page) => page.getByLabel('More actions').click(); // in a review: the actions needed less often
+const reviewBob = async (page) => {
+  await page.getByRole('button', { name: /vs Bob/ }).click();
+  await page.locator('.preview').getByRole('button', { name: 'Review this game' }).click();
+};
 const reviewed = (page) => expect(page.getByText('Your review is ready')).toBeVisible({ timeout: 35000 });
 
 const dropdown = (page, label) => page.locator('.select').filter({ has: page.getByRole('combobox', { name: label }) });
@@ -94,7 +98,7 @@ test('picking a game after a broken link corrects the address', async ({ page })
   await remember(page, { username: 'Ann' });
   await page.goto('/#/game/Ann/2024/01/999');
   await expect(page.getByText('could not be found')).toBeVisible();
-  await page.getByRole('button', { name: /vs Bob/ }).click();
+  await reviewBob(page);
   await expect(page).toHaveURL(new RegExp(`#/game/Ann/${month()}/111$`));
 });
 
@@ -154,7 +158,7 @@ test('a reviewed game opens again without Chess.com', async ({ page, context }) 
   await page.goto('/#/');
   await page.reload();
   await expect(page.getByText('Could not reach Chess.com')).toBeVisible();
-  await page.getByRole('button', { name: /vs Bob/ }).click();
+  await page.getByRole('button', { name: /vs Bob/ }).click(); // the saved reviews, without a preview
   await reviewed(page);
   await page.reload();
   await reviewed(page);
@@ -336,16 +340,16 @@ test('Lichess games can be found, reviewed and reopened', async ({ page, context
   await page.getByRole('radio', { name: 'Lichess' }).check();
   await page.getByLabel('Lichess username').fill('Ann');
   await page.getByRole('button', { name: 'Find games' }).click();
-  await expect(page.getByText('No standard chess games today so far.')).toBeVisible();
-  await page.getByRole('button', { name: 'Show Nov 2023' }).click(); // the newest month there is
-  await page.getByRole('button', { name: /vs Bob/ }).click();
+  await expect(page.getByRole('heading', { name: 'No games today' })).toBeVisible();
+  await page.getByRole('button', { name: 'Show November 2023' }).click(); // the newest month there is
+  await reviewBob(page);
   await reviewed(page);
   await expect(page).toHaveURL(/#\/lichess\/Ann\/2023\/11\/abcd1234$/);
   await more(page);
   await expect(page.getByRole('link', { name: 'View this game on Lichess' })).toBeVisible();
   await page.goto('/#/');
   await page.reload();
-  await page.getByRole('button', { name: 'Show Nov 2023' }).click();
+  await page.getByRole('button', { name: 'Show November 2023' }).click();
   await expect(page.getByRole('button', { name: /vs Bob.*Reviewed/ })).toBeVisible(); // still on Lichess
 });
 
@@ -624,7 +628,7 @@ test('a mistyped name keeps the games on screen', async ({ page, context }) => {
   await page.goto('/');
   await expect(page.getByRole('button', { name: /vs Bob/ })).toBeVisible();
   await context.route('https://api.chess.com/**', (route) => route.fulfill({ status: 404, json: {} }));
-  await page.getByText('Another player, or paste a PGN').click();
+  await page.getByRole('button', { name: 'Another player' }).click();
   await page.getByLabel('Chess.com username').fill('Nobody');
   await page.getByRole('button', { name: 'Find games' }).click();
   await expect(page.getByRole('alert')).toContainText('no player with that username');
@@ -926,4 +930,143 @@ test('the game list shows a period, or the days between two dates', async ({ pag
   const box = await page.locator('.react-datepicker').boundingBox();
   expect(Math.min(box.x, box.y)).toBeGreaterThanOrEqual(0);
   expect(box.x + box.width).toBeLessThanOrEqual(340); // fits on a small phone
+});
+
+test('the game list sums up the period, and its cards and buttons work', async ({ page, context }) => {
+  const game = (id, side, won) => {
+    const me = { username: 'Ann', rating: 1500, result: won ? 'win' : 'resigned' };
+    const foe = { username: `Foe${id}`, rating: 1500, result: won ? 'resigned' : 'win' };
+    const [white, black] = side === 'white' ? [me, foe] : [foe, me];
+    return { ...GAME, url: URL + id, white, black };
+  };
+  const games = [game(1, 'white', true), game(2, 'black', false), game(3, 'black', true)]; // the newest is last
+  await context.route('https://api.chess.com/**', (route) =>
+    route.fulfill({ json: route.request().url().endsWith('/archives') ? { archives: [`x/${month()}`] } : { games } }),
+  );
+  await remember(page, { username: 'Ann' });
+  await page.goto('/');
+  const glance = page.locator('.glance');
+  await expect(glance.locator('.score')).toHaveText('2 won, 1 lost');
+  await expect(glance.locator('.run')).toHaveText('WLW');
+  await expect(glance.locator('.colourrow')).toHaveText([/White.*1\/1/, /Black.*1\/2/]);
+  const parts = glance.locator('.colourrow').nth(1).locator('[data-tip]');
+  await parts.last().hover();
+  await expect(glance.locator('.tallybar').first()).toHaveCSS('overflow', 'visible'); // or the tooltip is cut off
+  await expect.poll(() => parts.last().evaluate((el) => getComputedStyle(el, '::after').content)).toBe('"1 loss"');
+  expect(await parts.evaluateAll((all) => all.map((el) => el.dataset.tip))).toEqual(['1 win', '1 loss']);
+  await expect(page.getByRole('heading', { name: /^Today, .* 3 games$/ })).toBeVisible();
+
+  const foes = page.locator('.games .foe');
+  const preview = page.locator('.preview');
+  await expect(preview).toContainText('against Foe3'); // the newest, until another is picked
+  await page.getByRole('button', { name: /vs Foe1/ }).click();
+  await expect(preview).toContainText('against Foe1');
+  await expect(preview).toContainText('Final position, after 2 moves');
+  await page.emulateMedia({ reducedMotion: 'reduce' }); // the loader must not stay on the board
+  for (const part of ['::before', '::after'])
+    expect(await preview.locator('.board').evaluate((el, p) => getComputedStyle(el, p).opacity, part)).toBe('0');
+  await expect(preview.locator('[data-square="c6"] [data-piece="bN"]')).toBeVisible();
+  await expect(preview.getByRole('link', { name: 'Open on Chess.com' })).toHaveAttribute('href', `${URL}1`);
+  await page.getByRole('button', { name: 'Lost 1' }).click();
+  await expect(foes).toHaveText([/Foe2/]);
+  await expect(glance.locator('.score')).toHaveText('2 won, 1 lost'); // still about every game
+  await page.getByRole('button', { name: 'White 0' }).click(); // no losses as White
+  await expect(page.getByRole('heading', { name: 'No lost games as White today' })).toBeVisible();
+  await page.getByRole('button', { name: 'Show all games' }).click();
+  await expect(foes).toHaveCount(3);
+  await page.getByRole('button', { name: 'White 1' }).click();
+  await page.getByRole('button', { name: 'All 1' }).click();
+  await expect(foes).toHaveText([/Foe1/]);
+  await page.getByRole('button', { name: 'Both 3' }).click();
+  await page.setViewportSize({ width: 390, height: 844 }); // a dropdown instead of the buttons
+  await expect(page.getByRole('button', { name: 'Lost 1' })).toBeHidden();
+  await choose(page, 'Result', 'Won');
+  await expect(foes).toHaveText([/Foe3/, /Foe1/]);
+  await choose(page, 'Colour', 'Black');
+  await expect(foes).toHaveText([/Foe3/]);
+
+  await expect(preview).toBeHidden(); // no room: a game opens right away
+  await page.getByRole('button', { name: /vs Foe3/ }).click();
+  await expect(page).toHaveURL(/1113$/);
+  await page.goBack();
+});
+
+test('the game list scrolls beside the preview, and its end brings more games', async ({ page, context }) => {
+  const games = Array.from({ length: 50 }, (_, i) => ({ ...GAME, url: `${URL}${i}` }));
+  await context.route('https://api.chess.com/**', (route) =>
+    route.fulfill({ json: route.request().url().endsWith('/archives') ? { archives: [`x/${month()}`] } : { games } }),
+  );
+  await remember(page, { username: 'Ann' });
+  await page.goto('/');
+  const rows = page.locator('.games li');
+  await expect(rows).toHaveCount(20);
+  const [list, preview] = [page.locator('.list'), page.locator('.preview')];
+  expect((await list.boundingBox()).height).toBeCloseTo((await preview.boundingBox()).height, 0);
+  for (const count of [40, 50]) {
+    await list.evaluate((el) => el.scrollTo(0, el.scrollHeight));
+    if (count === 40) await expect(list.getByText('Loading more games…')).toBeVisible();
+    await expect(rows).toHaveCount(count);
+  }
+  const spare = () =>
+    document.documentElement.scrollHeight - scrollY - document.querySelector('footer').getBoundingClientRect().bottom;
+  expect(await page.evaluate(spare)).toBeLessThan(100); // the page ends at its footer
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.reload();
+  await expect(rows).toHaveCount(20);
+  await page.getByRole('button', { name: 'Show more (30 left)' }).scrollIntoViewIfNeeded();
+  await page.getByRole('button', { name: 'Show more (30 left)' }).click();
+  await expect(rows).toHaveCount(40);
+});
+
+test('the placeholders have the shape of the page that follows', async ({ page, context }) => {
+  let answer;
+  const held = new Promise((done) => (answer = done));
+  await context.route('https://api.chess.com/**', async (route) => {
+    await held;
+    await route.fallback();
+  });
+  await remember(page, { username: 'Ann' });
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: 'Ann’s games' })).toBeVisible();
+  await expect(page.getByText('Loading games…')).toBeAttached();
+  const places = () =>
+    page.evaluate(() =>
+      ['.listhead', '.glance', '.browse', '.preview'].flatMap((name) => {
+        const { top, height } = document.querySelector(`.home ${name}`).getBoundingClientRect();
+        return [top, height];
+      }),
+    );
+  const before = await places();
+  answer();
+  await expect(page.getByRole('button', { name: /vs Bob/ })).toBeVisible();
+  await expect(page.locator('.ghosts')).toHaveCount(0);
+  const after = await places();
+  for (const [i, place] of before.entries()) expect(Math.abs(place - after[i])).toBeLessThan(4);
+});
+
+test('another player without games today is one step from games, or from your own', async ({ page, context }) => {
+  const then = new Date(new Date().getFullYear() - 1, 4, 10);
+  const old = { ...GAME, end_time: then / 1000, white: { ...GAME.white, username: 'Zoe' } };
+  await context.route('**/player/zoe/**', (route) =>
+    route.fulfill({
+      json: route.request().url().endsWith('/archives')
+        ? { archives: [`x/${then.getFullYear()}/05`] }
+        : { games: [old] },
+    }),
+  );
+  await remember(page, { username: 'Ann' });
+  await page.goto('/');
+  await expect(page.getByRole('button', { name: /vs Bob/ })).toBeVisible();
+  await expect(page.locator('.other')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Another player' }).click();
+  await page.getByLabel('Chess.com username').fill('Zoe');
+  await page.getByRole('button', { name: 'Find games' }).click();
+  await expect(page.locator('.other')).toContainText('Your practice stays with Ann.');
+  await expect(page.getByRole('heading', { name: 'No games today' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'All 0' })).toHaveCount(0); // nothing to filter
+  await page.getByRole('button', { name: `Show May ${then.getFullYear()}` }).click();
+  await expect(page.getByRole('button', { name: /vs Bob/ })).toBeVisible();
+  await page.getByRole('button', { name: 'Back to Ann' }).click();
+  await expect(page.getByRole('heading', { name: 'Ann’s games' })).toBeVisible();
+  await expect(page.locator('.other')).toHaveCount(0);
 });

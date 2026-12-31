@@ -74,3 +74,35 @@
   opacity: 0;
   cursor: pointer;
 }
+@mixin thin-scrollbar {
+  &::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  &::-webkit-scrollbar-track {
+    border-radius: 5px;
+    background: var(--raised);
+  }
+  &::-webkit-scrollbar-thumb {
+    border: 2px solid transparent;
+    border-radius: 5px;
+    background: var(--muted) padding-box;
+  }
+  @supports not selector(::-webkit-scrollbar) {
+    scrollbar-color: var(--muted) transparent;
+  }
+}
+// The text of `data-tip`, above what is pointed at.
+@mixin tooltip {
+  content: attr(data-tip);
+  position: absolute;
+  z-index: 6;
+  bottom: calc(100% + 0.4rem);
+  width: max-content;
+  max-width: 15rem;
+  padding: 0.4rem 0.7rem;
+  color: var(--text);
+  font-size: 0.85rem;
+  box-shadow: 0 4px 14px #0004;
+  @include surface(10px);
+}

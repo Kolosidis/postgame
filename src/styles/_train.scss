@@ -238,17 +238,7 @@
   a:is(:hover, :focus-visible) {
     background: color-mix(in srgb, var(--muted) 18%, transparent);
     &::after {
-      content: attr(data-tip);
-      position: absolute;
-      z-index: 6;
-      bottom: calc(100% + 0.4rem);
-      width: max-content;
-      max-width: 15rem;
-      padding: 0.5rem 0.7rem;
-      color: var(--text);
-      font-size: 0.85rem;
-      box-shadow: 0 4px 14px #0004;
-      @include surface(6px);
+      @include tooltip;
     }
   }
   .left::after {

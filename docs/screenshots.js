@@ -126,7 +126,7 @@ async function ownGames() {
   await button('Find games').click();
   await page.getByRole('button', { name: /^Period/ }).click();
   await button('This month').click();
-  await page.getByText('CastleKid').waitFor();
+  await page.getByRole('heading', { name: 'against CastleKid' }).waitFor();
 
   // Patterns reviews every game, which also fills the training page.
   await button('Patterns').click();

@@ -1,24 +1,50 @@
-import { lazy, Suspense, useEffect, useRef, useState } from 'react';
-import { ArrowRight, CalendarDays, ClipboardPaste, Lightbulb, RefreshCw, Search, User } from 'lucide-react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { Chess } from 'chess.js';
+import {
+  ArrowLeft,
+  ArrowRight,
+  CalendarDays,
+  ChessKnight,
+  ChevronRight,
+  ClipboardPaste,
+  Lightbulb,
+  RefreshCw,
+  Search,
+  User,
+} from 'lucide-react';
 import Board from './Board.jsx';
 import { BotsArt, Cards, MarksArt, Mini } from './Cards.jsx';
 import { Badge } from './ratings.jsx';
 import Select from './Select.jsx';
 import { openingName, viewFrom } from './chesscom.js';
 import Flash from './Flash.jsx';
+import Ghosts from './Ghosts.jsx';
+import Glance from './Glance.jsx';
 import { dayOf, daysOf, monthDays, monthsOf, PERIODS, within } from './periods.js';
 import { saveSettings, useSettings } from './settings.js';
-import { SITES } from './sites.js';
+import { SITES, siteOf } from './sites.js';
 import { storage } from './storage.js';
 import { hasReview, save, savedGames } from './store.js';
 import { dueCards } from './train.js';
+import { plural } from './words.js';
 
 const Patterns = lazy(() => import('./Patterns.jsx')); // needs the opening lessons, a big part of the app
 const DateRange = lazy(() => import('./DateRange.jsx')); // brings a calendar along
 
 const PAGE = 20;
+const roomy = () => matchMedia('(min-width: 901px)').matches; // the preview fits, as in _games.scss
+const RESULTS = { '': 'All results', Won: 'Won', Lost: 'Lost', Drew: 'Drawn' };
+const WHEN = {
+  today: 'today',
+  yesterday: 'yesterday',
+  week: 'this week',
+  month: 'this month',
+  year: 'this year',
+  dates: 'on these days',
+};
+const COLOURS = { '': 'Both colours', white: 'White', black: 'Black' };
 const monthName = (m) =>
-  new Date(`${m.replace('/', '-')}-15`).toLocaleDateString('en', { month: 'short', year: 'numeric' });
+  new Date(`${m.replace('/', '-')}-15`).toLocaleDateString('en', { month: 'long', year: 'numeric' });
 
 // Morphy's "Opera Game", so newcomers can see a review before typing anything.
 const EXAMPLE = `[White "Paul Morphy"]
@@ -63,7 +89,9 @@ export default function Games({ hidden, badLink, onBadLinkSeen, onOpen, onPgn })
   const [site, setSite] = useState(mySite); // chosen in the search form
   const [player, setPlayer] = useState(null); // { site, user, months }
   const [error, setError] = useState('');
-  const [busy, setBusy] = useState(!!mine); // a remembered player is looked up at once
+  const [view, setView] = useState('games'); // or 'patterns'
+  const [form, setForm] = useState(''); // open above the games: 'player', 'pgn' or none
+  const [busy, setBusy] = useState(mine); // who is being looked up: at first the remembered player
   const [syncing, setSyncing] = useState(false); // no other lookup may start meanwhile
 
   // Returning visitors see their games straight away.
@@ -81,17 +109,19 @@ export default function Games({ hidden, badLink, onBadLinkSeen, onOpen, onPgn })
     const before = player;
     setError('');
     setPlayer(null);
-    setBusy(true);
+    setBusy(user);
     try {
       const months = await SITES[on].fetchMonths(user);
       if (!mine) claim(user, on);
       if (!months.length) throw new Error(`${user} has not finished any games on ${SITES[on].name} yet.`);
       setPlayer({ site: on, user, months });
+      setView('games');
+      setForm('');
     } catch (err) {
       setError(err.message);
       setPlayer(before); // a mistyped name does not take the games on screen away
     }
-    setBusy(false);
+    setBusy('');
   }
 
   const openPgn = (pgn, side = 'white') =>
@@ -149,15 +179,17 @@ export default function Games({ hidden, badLink, onBadLinkSeen, onOpen, onPgn })
       }}
     >
       <textarea name="pgn" aria-label="PGN" rows="7" required placeholder="1. e4 e5 2. Nf3 Nc6 …" />
-      <label className="turn">
-        Your side <Select label="Your side" name="side" options={{ white: 'White', black: 'Black' }} />
-      </label>
-      <button className="primary">Review this game</button>
+      <div className="send">
+        <label className="turn">
+          Your side <Select label="Your side" name="side" options={{ white: 'White', black: 'Black' }} />
+        </label>
+        <button className="primary">Review this game</button>
+      </div>
     </form>
   );
 
   return (
-    <main className={known || offline.length ? 'home' : 'home intro'} hidden={hidden}>
+    <main className={known || offline.length ? 'home listed' : 'home intro'} hidden={hidden}>
       {problem && !hidden && (
         <Flash
           onDone={() => {
@@ -171,13 +203,37 @@ export default function Games({ hidden, badLink, onBadLinkSeen, onOpen, onPgn })
       <div className="start">
         {known ? (
           <>
-            <h1>{player ? `${player.user}’s games` : 'Finding games…'}</h1>
+            <div className="gameshead">
+              <h1>{player?.user ?? busy}’s games</h1>
+              <div className="switch" role="group" aria-label="What to show">
+                <button disabled={!player} aria-pressed={view === 'games'} onClick={() => setView('games')}>
+                  Games
+                </button>
+                <button disabled={!player} aria-pressed={view === 'patterns'} onClick={() => setView('patterns')}>
+                  Patterns
+                </button>
+              </div>
+              <div className="actions">
+                <button aria-expanded={form === 'player'} onClick={() => setForm(form === 'player' ? '' : 'player')}>
+                  <Search size="1.1em" /> Another player
+                </button>
+                <button aria-expanded={form === 'pgn'} onClick={() => setForm(form === 'pgn' ? '' : 'pgn')}>
+                  <ClipboardPaste size="1.1em" /> Paste a PGN
+                </button>
+              </div>
+            </div>
+            {form && <div className="finder">{form === 'player' ? search : paste}</div>}
             {player && (player.user.toLowerCase() !== mine.toLowerCase() || player.site !== mySite) && (
-              <div className="learn other">
+              <div className="other">
+                <User size="1.15em" aria-hidden="true" />
                 <p>
-                  Practice and progress follow <strong>{mine}</strong> on {SITES[mySite].name}.
+                  <span>You are looking at another player. </span>Your practice stays with <strong>{mine}</strong>
+                  {player.site !== mySite && ` on ${SITES[mySite].name}`}.
                 </p>
                 <div className="actions">
+                  <button className="plain" onClick={() => claim(player.user, player.site)}>
+                    This is me
+                  </button>
                   <button
                     disabled={syncing}
                     onClick={() => {
@@ -186,9 +242,8 @@ export default function Games({ hidden, badLink, onBadLinkSeen, onOpen, onPgn })
                       findPlayer(mine, mySite);
                     }}
                   >
-                    Back to {mine}
+                    <ArrowLeft size="1.1em" /> Back to {mine}
                   </button>
-                  <button onClick={() => claim(player.user, player.site)}>{player.user} is me</button>
                 </div>
               </div>
             )}
@@ -201,11 +256,6 @@ export default function Games({ hidden, badLink, onBadLinkSeen, onOpen, onPgn })
                 </a>
               </p>
             )}
-            <details key={player?.user}>
-              <summary>Another player, or paste a PGN</summary>
-              {search}
-              {paste}
-            </details>
           </>
         ) : (
           <>
@@ -237,13 +287,13 @@ export default function Games({ hidden, badLink, onBadLinkSeen, onOpen, onPgn })
           </>
         )}
       </div>
-      {busy && <Ghosts />}
+      {busy && <Ghosts bar />}
       {offline.length > 0 && (
         <section>
           <h2>Reviewed games saved in this browser</h2>
           <ul className="games saved">
             {offline.map((g) => (
-              <GameRow key={g.url} game={g} user={mine} onOpen={onOpen} />
+              <GameRow key={g.url} game={g} user={mine} onPick={(game) => onOpen(game, mine)} />
             ))}
           </ul>
         </section>
@@ -281,6 +331,7 @@ export default function Games({ hidden, badLink, onBadLinkSeen, onOpen, onPgn })
         <GameList
           key={player.site + player.user}
           player={player}
+          view={view}
           syncing={syncing}
           setSyncing={setSyncing}
           onMonths={(months) => setPlayer({ ...player, months })}
@@ -293,19 +344,28 @@ export default function Games({ hidden, badLink, onBadLinkSeen, onOpen, onPgn })
 }
 
 // One player's games in a period, and the patterns across them.
-function GameList({ player, syncing, setSyncing, onMonths, setError, onOpen }) {
+function GameList({ player, view, syncing, setSyncing, onMonths, setError, onOpen }) {
   const [period, setPeriod] = useState('today');
   const [dates, setDates] = useState(null); // { from, to }, when period is 'dates'
   const [games, setGames] = useState([]); // of this period, newest first; more may be on their way
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false); // something could not be loaded
-  const [view, setView] = useState('games');
   const [synced, setSynced] = useState(''); // result of the last sync
   const [shown, setShown] = useState(PAGE);
   const [only, setOnly] = useState(''); // '', 'Won', 'Lost' or 'Drew'
+  const [picked, setPicked] = useState(''); // address of the game in the preview
+  const [colour, setColour] = useState(''); // '', 'white' or 'black'
   const loaded = useRef(new Map()); // month → its games, so another period does not ask for them again
-  const list = games.filter((g) => !only || viewFrom(g, player.user).result === only);
+  const views = games.map((g) => viewFrom(g, player.user));
+  const fits = (v, result, side) => (!result || v.result === result) && (!side || v.side === side);
+  const count = (result, side) => views.filter((v) => fits(v, result, side)).length;
+  const list = games.filter((g, i) => fits(views[i], only, colour));
+  const chosen = list.find((g) => g.url === picked) ?? list[0];
+  const oneDay = list.length > 0 && endDay(list[0]) === endDay(list.at(-1)) && endDay(list[0]);
+  const days = Object.entries(Object.groupBy(list.slice(0, shown), endDay));
   const newest = player.months[0];
+  const [from, to] = daysOf(period, dates);
+  const covered = from <= monthDays(newest).from && to >= [monthDays(newest).to, dayOf(new Date())].sort()[0]; // the newest month is on screen
   const oldest = monthDays(player.months.at(-1)).from;
 
   useEffect(() => {
@@ -337,6 +397,30 @@ function GameList({ player, syncing, setSyncing, onMonths, setError, onOpen }) {
     return () => ctl.abort();
   }, [player, period, dates]);
 
+  const showMore = () => setShown((n) => n + PAGE);
+  // Beside the preview the list scrolls by itself, and its end brings the next games. On a phone that
+  // would keep the end of the page out of reach, so there the button waits for a tap.
+  function whenSeen(button) {
+    if (!button || !roomy()) return;
+    let timer;
+    const watch = new IntersectionObserver(
+      ([seen]) => {
+        // The games are here already. The short wait lets the loader show that more are coming.
+        if (seen.isIntersecting) timer ??= setTimeout(showMore, 400);
+      },
+      { root: button.closest('.list') },
+    );
+    watch.observe(button);
+    return () => {
+      clearTimeout(timer);
+      watch.disconnect();
+    };
+  }
+  // Beside the preview a game is shown first. Where there is no room for one, it opens right away.
+  function pick(game) {
+    if (roomy()) setPicked(game.url);
+    else onOpen(game, player.user);
+  }
   function show(period, dates) {
     setError('');
     setSynced('');
@@ -372,14 +456,6 @@ function GameList({ player, syncing, setSyncing, onMonths, setError, onOpen }) {
 
   return (
     <section>
-      <div className="tabs" role="group" aria-label={`${player.user}’s games`}>
-        <button aria-pressed={view === 'games'} onClick={() => setView('games')}>
-          Games
-        </button>
-        <button aria-pressed={view === 'patterns'} onClick={() => setView('patterns')}>
-          Patterns
-        </button>
-      </div>
       <div hidden={view !== 'patterns'}>
         <Suspense fallback={<p>Loading…</p>}>
           <Patterns
@@ -404,15 +480,30 @@ function GameList({ player, syncing, setSyncing, onMonths, setError, onOpen }) {
             >
               <DateRange period={period} dates={dates} min={oldest} onChange={show} />
             </Suspense>
-            <Select
-              label="Result"
-              options={{ '': 'All results', Won: 'Won', Lost: 'Lost', Drew: 'Drawn' }}
-              value={only}
-              onChange={(result) => {
-                setOnly(result);
-                setShown(PAGE);
-              }}
-            />
+            {(loading || games.length > 0) && (
+              <>
+                <Filter
+                  label="Result"
+                  options={RESULTS}
+                  value={only}
+                  count={(k) => count(k, colour)}
+                  onChange={(k) => {
+                    setOnly(k);
+                    setShown(PAGE);
+                  }}
+                />
+                <Filter
+                  label="Colour"
+                  options={COLOURS}
+                  value={colour}
+                  count={(k) => count(only, k)}
+                  onChange={(k) => {
+                    setColour(k);
+                    setShown(PAGE);
+                  }}
+                />
+              </>
+            )}
             <button onClick={sync} disabled={syncing}>
               <RefreshCw size="1em" /> {syncing ? 'Syncing…' : 'Sync games'}
             </button>
@@ -421,71 +512,220 @@ function GameList({ player, syncing, setSyncing, onMonths, setError, onOpen }) {
         <p className="synced" role="status">
           {synced}
         </p>
-        {loading && !list.length && <Ghosts />}
+        {games.length > 0 && <Glance games={games} user={player.user} />}
+        {loading && !games.length && <Ghosts />}
+        {loading && games.length > 0 && !list.length && <p role="status">Loading more games…</p>}
         {failed && !syncing && (
           <p>{games.length ? 'Some of these' : 'These'} games could not be loaded. Press Sync games to try again.</p>
         )}
         {!loading && !failed && !list.length && (
-          <div className="none">
-            <p>
-              No {only === 'Drew' ? 'drawn' : only ? only.toLowerCase() : 'standard chess'} games{' '}
-              {period === 'dates' ? 'between these dates' : PERIODS[period].toLowerCase()}.
-            </p>
-            {!only && <button onClick={() => show('dates', monthDays(newest))}>Show {monthName(newest)}</button>}
-          </div>
+          <Nothing
+            title={`No ${only ? `${RESULTS[only].toLowerCase()} ` : ''}games ${colour ? `as ${COLOURS[colour]} ` : ''}${WHEN[period]}`}
+          >
+            {games.length > 0 ? (
+              <>
+                <p>The filters hide {plural(games.length, 'game')}.</p>
+                <div className="actions">
+                  <button
+                    className="primary"
+                    onClick={() => {
+                      setOnly('');
+                      setColour('');
+                    }}
+                  >
+                    Show all games
+                  </button>
+                </div>
+              </>
+            ) : (
+              <>
+                <p>
+                  {covered
+                    ? 'Choose other days to find some.'
+                    : player.site === 'chesscom'
+                      ? `${player.user} last played in ${monthName(newest)}. Open that month, or choose other days.`
+                      : `Open ${monthName(newest)}, the newest month, or choose other days.`}
+                </p>
+                <div className="actions">
+                  {!covered && (
+                    <button className="primary" onClick={() => show('dates', monthDays(newest))}>
+                      Show {monthName(newest)}
+                    </button>
+                  )}
+                  {['yesterday', 'week', 'month']
+                    .filter((k) => k !== period)
+                    .slice(0, 2)
+                    .map((k) => (
+                      <button key={k} onClick={() => show(k)}>
+                        {PERIODS[k]}
+                      </button>
+                    ))}
+                </div>
+              </>
+            )}
+          </Nothing>
         )}
-        <ul className="games">
-          {list.slice(0, shown).map((g) => (
-            <GameRow key={g.url} game={g} user={player.user} onOpen={onOpen} />
-          ))}
-        </ul>
-        {loading && list.length > 0 && <p role="status">Loading more games…</p>}
-        {list.length > shown && (
-          <button className="more" onClick={() => setShown(shown + PAGE)}>
-            Show more ({list.length - shown} left)
-          </button>
+        {chosen && (
+          <h3 className="when">
+            {oneDay
+              ? dayName(oneDay)
+              : period === 'dates'
+                ? [dates.from, dates.to].map(dayName).join(' – ')
+                : PERIODS[period]}{' '}
+            <small>{plural(list.length, 'game')}</small>
+          </h3>
+        )}
+        {chosen && (
+          <div className="browse">
+            <div
+              className="list"
+              /* another choice starts at the top again */ key={[period, dates?.from, dates?.to, only, colour].join()}
+            >
+              {days.map(([day, played]) => (
+                <section key={day} className="day">
+                  {!oneDay && (
+                    <h4>
+                      {dayName(day)} <small>{plural(list.filter((g) => endDay(g) === day).length, 'game')}</small>
+                    </h4>
+                  )}
+                  <ul className="games">
+                    {played.map((g) => (
+                      <GameRow key={g.url} game={g} user={player.user} current={g === chosen} onPick={pick} />
+                    ))}
+                  </ul>
+                </section>
+              ))}
+              {loading && list.length > 0 && list.length <= shown && (
+                <p className="loading" role="status">
+                  Loading more games…
+                </p>
+              )}
+              {list.length > shown && (
+                <button className="more" ref={whenSeen} onClick={showMore}>
+                  <span className="tap">Show more ({list.length - shown} left)</span>
+                  <span className="loading">Loading more games…</span>
+                </button>
+              )}
+            </div>
+            <Preview game={chosen} user={player.user} onOpen={onOpen} />
+          </div>
         )}
       </div>
     </section>
   );
 }
 
-const Ghosts = () => (
-  <ul className="games" aria-label="Loading games">
-    {[1, 2, 3, 4, 5].map((n) => (
-      <li key={n} className="ghost" />
-    ))}
-  </ul>
+// In place of the list when no game fits.
+const Nothing = ({ title, children }) => (
+  <div className="nothing">
+    <span className="art" aria-hidden="true">
+      <ChessKnight size="50%" strokeWidth="1.3" />
+    </span>
+    <div>
+      <h3>{title}</h3>
+      {children}
+    </div>
+  </div>
 );
 
-const thisYear = (game) => dayOf(new Date(game.end_time * 1000)).slice(0, 4) === dayOf(new Date()).slice(0, 4);
+// Buttons with counts, or a dropdown on a phone. The first option is everything.
+const Filter = ({ label, options, value, count, onChange }) => (
+  <>
+    <div className="switch" role="group" aria-label={label}>
+      {Object.entries(options).map(([k, name]) => (
+        <button key={k} aria-pressed={value === k} onClick={() => onChange(k)}>
+          {['white', 'black'].includes(k) && <i className={`chip ${k}`} />} {k ? name : name.split(' ')[0]}{' '}
+          <small>{count(k)}</small>
+        </button>
+      ))}
+    </div>
+    <Select label={label} options={options} value={value} onChange={onChange} />
+  </>
+);
 
-function GameRow({ game, user, onOpen }) {
+const endDay = (game) => dayOf(new Date(game.end_time * 1000));
+const inYear = (day) => (day.slice(0, 4) === dayOf(new Date()).slice(0, 4) ? undefined : 'numeric');
+function dayName(day) {
+  const date = new Date(`${day}T12:00`).toLocaleDateString('en-GB', {
+    day: 'numeric',
+    month: 'long',
+    year: inYear(day),
+  });
+  const near = ['today', 'yesterday'].find((p) => daysOf(p)[0] === day);
+  return near ? `${near === 'today' ? 'Today' : 'Yesterday'}, ${date}` : date;
+}
+
+const dateOf = (game, month) => {
+  const day = endDay(game);
+  return new Date(`${day}T12:00`).toLocaleDateString('en-GB', { day: 'numeric', month, year: inYear(day) });
+};
+
+// How a game ended: the last position and move.
+function ending(game) {
+  const chess = new Chess();
+  try {
+    chess.loadPgn(game.pgn);
+  } catch {
+    return { fen: game.fen }; // Chess.com sends the last position too
+  }
+  const moves = chess.history({ verbose: true });
+  return { fen: chess.fen(), last: moves.at(-1), moves: Math.ceil(moves.length / 2) };
+}
+
+function Preview({ game, user, onOpen }) {
+  const { side, foe, result } = viewFrom(game, user);
+  const { fen, last, moves } = useMemo(() => ending(game), [game]);
+  const accuracy = game.accuracies?.[side];
+  return (
+    <section className="preview" aria-label="Selected game">
+      {/* A new board for each game: the pieces of one must not slide into the next. */}
+      <Board key={game.url} id="preview" fen={fen} orientation={side} last={last} />
+      <div className="about">
+        <span className={`result ${result}`}>{result === 'Drew' ? 'Drawn' : result}</span>
+        <h3>against {foe.username}</h3>
+        <small>Rated {foe.rating}</small>
+        <p>
+          <i className={`chip ${side}`} /> Played {COLOURS[side]}
+        </p>
+        <p>{openingName(game.pgn)}</p>
+        <small>
+          <span className="speed">{game.time_class}</span>, {dateOf(game, 'long')}
+        </small>
+        {accuracy && <small>{accuracy.toFixed(1)} accuracy on Chess.com</small>}
+        {moves > 0 && <small>Final position, after {plural(moves, 'move')}</small>}
+      </div>
+      <div className="actions">
+        <button className="primary" onClick={() => onOpen(game, user)}>
+          {hasReview(game.url) ? 'Open the review' : 'Review this game'}
+        </button>
+        <a className="button" href={game.url} target="_blank" rel="noreferrer">
+          Open on {SITES[siteOf(game.url)].name}
+        </a>
+      </div>
+    </section>
+  );
+}
+
+function GameRow({ game, user, current, onPick }) {
   const { side, foe, result } = viewFrom(game, user);
   const accuracy = game.accuracies?.[side];
   return (
     <li>
-      <button onClick={() => onOpen(game, user)}>
-        <span className={`result ${result}`}>{result}</span>
+      <button aria-current={current || undefined} onClick={() => onPick(game)}>
+        <span className={`result ${result}`}>{result === 'Drew' ? 'Drawn' : result}</span>
         <span className="foe">
           <span>
-            <i className={`chip ${side}`} title={`Played ${side}`} /> vs {foe.username} <small>({foe.rating})</small>
+            <i className={`chip ${side}`} title={`Played ${side}`} /> <span className="unseen">vs </span>
+            <strong>{foe.username}</strong> <small>{foe.rating}</small>
           </span>
-          <small>{openingName(game.pgn)}</small>
         </span>
-        <span className="meta">
-          <span>
-            {accuracy ? `Chess.com accuracy ${accuracy.toFixed(1)}` : hasReview(game.url) ? '' : 'Not reviewed yet'}
-            {hasReview(game.url) && <b> Reviewed</b>}
-          </span>
-          <small>
-            {game.time_class},{' '}
-            {new Date(game.end_time * 1000).toLocaleDateString('en', {
-              day: 'numeric',
-              month: 'short',
-              year: thisYear(game) ? undefined : 'numeric',
-            })}
-          </small>
+        <span className="opening">{openingName(game.pgn)}</span>
+        <small className="played">
+          <span className="speed">{game.time_class}</span>, {dateOf(game, 'short')}
+          {accuracy && <span title="Accuracy from Chess.com"> · {accuracy.toFixed(1)} accuracy</span>}
+        </small>
+        <span className="go">
+          {hasReview(game.url) ? 'Reviewed' : <b>Review</b>} <ChevronRight size="1.1em" />
         </span>
       </button>
     </li>

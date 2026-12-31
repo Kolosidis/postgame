@@ -363,21 +363,7 @@
   padding: 0 0.3rem 0.4rem; // room for the frame of the first and last move
   overflow: auto hidden;
   // Always in sight, also where the system hides scroll bars.
-  &::-webkit-scrollbar {
-    height: 10px;
-  }
-  &::-webkit-scrollbar-track {
-    border-radius: 5px;
-    background: var(--raised);
-  }
-  &::-webkit-scrollbar-thumb {
-    border: 2px solid transparent;
-    border-radius: 5px;
-    background: var(--muted) padding-box;
-  }
-  @supports not selector(::-webkit-scrollbar) {
-    scrollbar-color: var(--muted) transparent;
-  }
+  @include thin-scrollbar;
   border: 0;
   background: none;
   li {
