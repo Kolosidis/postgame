@@ -1245,3 +1245,49 @@ for (const [name, address, file] of [
       const after = await places();
       for (const [i, top] of after.entries()) if (top) expect(Math.abs(top - before[i])).toBeLessThan(12);
     });
+
+test('a message is at the top right for five seconds, or longer while the pointer is on it', async ({
+  page,
+  context,
+}) => {
+  await context.route('**/player/nobody/**', (route) => route.fulfill({ status: 404, json: {} }));
+  await page.clock.install();
+  await page.goto('/');
+  await page.clock.pauseAt(Date.now() + 60000); // from here time only passes with runFor
+  const flash = page.locator('.flash');
+  const search = async () => {
+    await page.getByLabel('Chess.com username').fill('nobody');
+    await page.getByRole('button', { name: 'Find games' }).click();
+    await expect(flash).toContainText('no player with that username');
+  };
+  const faded = async () => {
+    await expect(flash).toHaveCSS('opacity', '0');
+    await page.clock.runFor(400);
+    await expect(flash).toHaveCount(0);
+  };
+  for (const width of [1240, 320]) {
+    await page.setViewportSize({ width, height: 800 });
+    await search();
+    const { x, y, width: wide } = await flash.boundingBox();
+    const menu = await page.locator('header.top').boundingBox();
+    expect(Math.round(await page.evaluate(() => document.documentElement.clientWidth)) - Math.round(x + wide)).toBe(16);
+    expect(x).toBeGreaterThanOrEqual(16);
+    expect(y).toBeGreaterThanOrEqual(menu.height);
+    expect(y).toBeLessThan(100);
+    await page.clock.runFor(4500);
+    await expect(flash).toBeVisible();
+    await page.clock.runFor(600);
+    await faded();
+  }
+  await search();
+  await flash.hover();
+  await page.clock.runFor(20000);
+  await expect(flash).toBeVisible();
+  await page.mouse.move(0, 700);
+  await page.clock.runFor(5100);
+  await faded();
+  await search();
+  await page.getByRole('button', { name: 'Close this message' }).click();
+  await page.mouse.move(0, 700); // leaving it must not bring it back
+  await faded();
+});
