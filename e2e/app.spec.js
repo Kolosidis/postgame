@@ -835,6 +835,29 @@ test('stepping on while a pawn waits for its new piece does no harm', async ({ p
   await expect(page.getByText('Something went wrong')).toHaveCount(0);
 });
 
+test('a move, a capture, a check and a checkmate each have one sound of their own', async ({ page }) => {
+  await page.addInitScript(() => {
+    window.played = [];
+    const { start } = AudioBufferSourceNode.prototype;
+    AudioBufferSourceNode.prototype.start = function (...when) {
+      window.played.push(this.buffer.length);
+      return start.apply(this, when);
+    };
+  });
+  const pgn = '1. e4 e5 2. Nf3 d6 3. Bc4 Bg4 4. Nc3 g6 5. Nxe5 Bxd1 6. Bxf7+ Ke7 7. Nd5# 1-0';
+  await page.goto(`/#/pgn/${encodeURIComponent(pgn)}`);
+  await reviewed(page);
+  const played = () => page.evaluate(() => window.played);
+  for (let ply = 1; ply <= 13; ply++) {
+    await page.keyboard.press('ArrowRight');
+    await expect.poll(async () => (await played()).length).toBe(ply);
+  }
+  const all = await played();
+  const [move, capture, check, checkmate] = [all[0], all[8], all[10], all[12]];
+  expect(new Set([move, capture, check, checkmate]).size).toBe(4);
+  expect(all).toEqual([...Array(8).fill(move), capture, capture, check, move, checkmate]);
+});
+
 test('a page file that a new version replaced is fetched again', async ({ page }) => {
   let fail = true;
   await page.goto('/#/');

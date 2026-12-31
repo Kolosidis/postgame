@@ -312,7 +312,7 @@ Press **Settings** at the top of any page.
 | Board | Green, Slate, Wood, High contrast |
 | Pieces | Classic, Merida or Chessnut |
 | Analysis | Normal, or Deep: the engine thinks up to 8 seconds per position instead of 3. More accurate, but several times slower |
-| Move sounds | On or off. A move, a capture, a check and a checkmate each sound different |
+| Move sounds | On or off. A move, a capture, a check and a checkmate each have their own wooden knock |
 | Beginner mode | On or off. See [Beginner mode](#beginner-mode) |
 
 ![The Settings menu](docs/images/settings.png)

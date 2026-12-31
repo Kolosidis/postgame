@@ -1,0 +1,1 @@
+The wooden knocks for a move, a capture, a check and a checkmate. Mixed from the wood and plank sounds of [Impact Sounds](https://kenney.nl/assets/impact-sounds) by Kenney ([CC0](https://creativecommons.org/publicdomain/zero/1.0/)).
