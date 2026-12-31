@@ -881,6 +881,40 @@ test('a move, a capture, a check and a checkmate each have one sound of their ow
   expect(all).toEqual([...Array(8).fill(move), capture, capture, check, move, checkmate]);
 });
 
+test('the browser runs only the site’s own code, and blocks nothing the pages need', async ({ page }) => {
+  await page.addInitScript(() => {
+    window.blocked = [];
+    document.addEventListener('securitypolicyviolation', (e) =>
+      window.blocked.push(`${e.violatedDirective} ${e.blockedURI}`),
+    );
+  });
+  await page.goto('/');
+  for (const [route, title] of [
+    ['openings', 'Learn an opening'],
+    ['guide', 'Postgame user guide'],
+  ]) {
+    await page.goto(`/#/${route}`);
+    await expect(page.getByRole('heading', { name: title })).toBeVisible();
+  }
+  await page.goto(`/#/pgn/${encodeURIComponent('1. e4 e5 2. Nf3')}`);
+  await reviewed(page); // the engine runs
+  await page.keyboard.press('ArrowRight'); // and a sound plays
+  await page.evaluate(() => document.fonts.ready);
+  expect(await page.evaluate(() => window.blocked)).toEqual([]);
+
+  const strange = await page.evaluate(async () => {
+    const script = document.createElement('script');
+    script.textContent = 'window.strange = true';
+    document.head.append(script);
+    const reached = await fetch('https://example.com/').then(
+      () => true,
+      () => false,
+    );
+    return [!!window.strange, reached];
+  });
+  expect(strange).toEqual([false, false]);
+});
+
 test('a page file that a new version replaced is fetched again', async ({ page }) => {
   let fail = true;
   await page.goto('/#/');

@@ -61,5 +61,32 @@ export default ${JSON.stringify(html)}.replace(/@@(\\d+)@@/g, (_, i) => [${pictu
   },
 };
 
+// The browser runs only the site's own code and talks only to the two chess sites. Not while developing: Vite adds
+// scripts of its own then. Styles need 'unsafe-inline' for the dropdowns, which write theirs into the page.
+const contentPolicy = {
+  name: 'content-policy',
+  apply: 'build',
+  transformIndexHtml: () => [
+    {
+      tag: 'meta',
+      attrs: {
+        'http-equiv': 'Content-Security-Policy',
+        content: [
+          "default-src 'self'",
+          "script-src 'self' 'wasm-unsafe-eval'",
+          "style-src 'self' 'unsafe-inline'",
+          "img-src 'self' data:",
+          "font-src 'self' data:",
+          "connect-src 'self' https://api.chess.com https://lichess.org",
+          "object-src 'none'",
+          "base-uri 'none'",
+          "form-action 'none'",
+        ].join('; '),
+      },
+      injectTo: 'head-prepend',
+    },
+  ],
+};
+
 // Relative base: the build works at a domain root and in a sub-folder such as GitHub Pages.
-export default defineConfig({ base: './', plugins: [react(), guide, serviceWorker] });
+export default defineConfig({ base: './', plugins: [react(), guide, serviceWorker, contentPolicy] });

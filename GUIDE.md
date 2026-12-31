@@ -78,6 +78,8 @@ The first username you look up is remembered as yours, and its games open on you
 
 ## Reading a review
 
+Review games only after they have ended. Using an engine during a live game is cheating, and Chess.com or Lichess can close your account for it.
+
 The review sits beside the board, in tabs: **Summary**, **Moves** and **Learn**, and **This move** once you step into the game. Both players and their accuracy are above the board. The **…** button at the bottom right holds the actions you need less often.
 
 **The summary** comes first: both players' accuracy and how many moves of each rating they made. Point at a rating to see what it means, or at a part of the bars to see how many moves it stands for. If the game has clock times, it also says how many weak moves were rushed or made in time trouble. The **Learn** tab explains each rating, and links to lessons that fit the game. **What White can learn from this game** (or Black) picks the three mistakes that cost the most, says what to watch for next time, and links to a short lesson if there is one. Press **Summary** at any time to come back to it, or **All games** above it to go back to the list.
@@ -343,7 +345,8 @@ When practising or exploring you can type moves, for example `Nf3`, `exd5`, `O-O
 ## Privacy and saved data
 
 - The analysis runs on your device. There is no account and no tracking.
-- The app contacts Chess.com or Lichess only to read public games.
+- The app contacts Chess.com or Lichess only to read public games. As with any website you visit, they see your internet address and the username you look up. GitHub, which hosts the site, sees your address too.
+- On a shared computer, the next person in the same browser can see your username and reviews. Use a private window there, or clear the site's data when you are done.
 - Your last username, settings, latest 300 reviews with their games, practice positions, solved puzzles, training progress and your game against a bot are saved in your browser. Clearing the browser's site data removes them.
 - To keep them safe or move them to another device, open **Settings** and press **Save a backup**. On the other device, press **Restore a backup** and pick that file. Restoring adds to what is already there. The file holds your username, settings, practice positions, solved puzzles, progress and learned lessons, but not full reviews.
 
