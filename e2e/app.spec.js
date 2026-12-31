@@ -174,6 +174,9 @@ test('a game pasted as Black is about Black, also after a reload', async ({ page
   await expect(page.getByRole('button', { name: /Practise Black’s mistakes/ })).toBeVisible();
   await page.reload();
   await expect(page.getByRole('button', { name: /Practise Black’s mistakes/ })).toBeVisible();
+  // Also from the summary in the middle of the game.
+  await page.getByRole('button', { name: 'Start review' }).click();
+  await page.getByRole('button', { name: 'Summary', exact: true }).click();
   await more(page);
   await page.getByRole('button', { name: 'Save these mistakes for daily practice' }).click();
   await page.getByRole('link', { name: 'Train', exact: true }).click();
@@ -1268,6 +1271,31 @@ test('taking back a move clears the message of a bot that could not answer', asy
   await page.getByRole('button', { name: 'Take back' }).click();
   await expect(square(page, 'e2').locator('[data-piece]')).toBeVisible();
   await expect(again).toHaveCount(0);
+});
+
+test('the way back from a lesson leads to its place in the list', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 700 });
+  await page.goto('/#/train');
+  const lesson = page.locator('a[href="#/train/fork"]');
+  await lesson.scrollIntoViewIfNeeded();
+  const place = await page.evaluate(() => window.scrollY);
+  expect(place).toBeGreaterThan(300);
+  await lesson.click();
+  await page.getByRole('link', { name: 'Back to Train' }).click();
+  await expect(lesson).toBeVisible();
+  await expect.poll(() => page.evaluate((y) => Math.abs(window.scrollY - y), place)).toBeLessThan(5);
+});
+
+test('a typed promotion without a piece says what is missing', async ({ page }) => {
+  await page.goto('/#/analysis/7k/P7/8/8/8/8/8/K7_w_-_-_0_1');
+  const box = page.getByRole('textbox', { name: 'Type a move for White' });
+  const said = () => box.evaluate((input) => input.validationMessage);
+  await box.fill('a7a8');
+  await box.press('Enter');
+  expect(await said()).toBe('Add the piece the pawn becomes, such as a8=Q.');
+  await box.fill('a7a6');
+  await box.press('Enter');
+  expect(await said()).toContain('not a legal move');
 });
 
 test('a safe pawn move is written in small letters', async ({ page }) => {

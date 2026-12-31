@@ -147,6 +147,7 @@ export default function Review({ chess, pgn, side, url, source, share, start = 0
   const orientation = (side === 'black') !== flipped ? 'black' : 'white';
   const shown = preview ?? own.last ?? move;
   const noted = tab === 'main' && !!item; // the move is explained, not the whole game
+  const whole = !item || tab === 'summary'; // what can be done with the whole game belongs here
   const better = noted && !!preview && preview === notes?.best?.steps[0]; // chosen on its card, which also leads back
   const mark = better ? { cls: 'best' } : preview ? null : own.last ? own.verdict?.item : item; // rating shown on the board
   const position = retry ? (retry.fen ?? again.target.before) : shown ? (shown.fen ?? shown.after) : moves[0].before;
@@ -340,12 +341,12 @@ export default function Review({ chess, pgn, side, url, source, share, start = 0
                   </a>
                 )}
                 {!item && key !== null && !simple && <button onClick={() => go(key)}>Jump to first key moment</button>}
-                {!item && !url && practice.length > 0 && (
+                {whole && !url && practice.length > 0 && (
                   <button disabled={saved} onClick={keepMistakes}>
                     {saved ? 'Saved in Train' : 'Save these mistakes for daily practice'}
                   </button>
                 )}
-                {!item && !evals[0].deep && (
+                {whole && !evals[0].deep && (
                   <button
                     onClick={() => {
                       go(0);

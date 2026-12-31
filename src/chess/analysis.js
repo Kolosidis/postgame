@@ -444,6 +444,7 @@ function isStopped(fen, reply) {
 function merits(fen, pv, score, prev, avoided) {
   const { move, chess } = play(fen, pv[0]);
   const { color, piece, from, to } = move;
+  const old = new Chess(fen);
   if (chess.isCheckmate()) return ['It is checkmate.'];
   if (matesFor(score, color)) return [`It forces checkmate in ${Math.abs(score.mate)}.`];
 
@@ -475,7 +476,16 @@ function merits(fen, pv, score, prev, avoided) {
         : `It deals with the threat to the ${on(captured, sq)}.`,
     );
   }
-  if (avoided && avoided.to !== from && isStopped(move.after, avoided))
+  if (piece === 'k') {
+    const freed = pieces(old, other(color))
+      .filter((p) => lineTactic(chess, p.square)?.back.square !== to)
+      .map((p) => lineTactic(old, p.square))
+      .find((t) => t?.back.square === from);
+    if (freed) out.push(`It frees the ${on(freed.front.type, freed.front.square)}, which was pinned to the king.`);
+  }
+  // A reply that takes the piece just played says nothing about this move, and a check only delays one.
+  const real = avoided && !chess.inCheck() && (!avoided.captured || old.get(avoided.to)?.color === color);
+  if (real && avoided.to !== from && isStopped(move.after, avoided))
     out.push(`It stops ${avoided.san}, the strongest reply to the move played.`);
 
   // A piece that can be taken straight away does not threaten anything.
@@ -503,6 +513,9 @@ function merits(fen, pv, score, prev, avoided) {
   else if (piece === 'r' && from[0] !== to[0] && !pawnsOn(to[0], color))
     out.push(`It puts the rook on the ${pawnsOn(to[0]) ? 'half-open' : 'open'} ${to[0]}-file.`);
   else if (piece === 'p' && isPassed(chess, to, color)) out.push('It pushes a passed pawn closer to promotion.');
+
+  if (!out.length && old.inCheck())
+    out.push(piece === 'k' ? 'It moves the king out of check.' : 'It blocks the check.');
 
   // Quieter ideas, only when nothing concrete was found.
   if (!out.length) {

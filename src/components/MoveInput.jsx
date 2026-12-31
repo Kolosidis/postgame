@@ -10,7 +10,12 @@ export default function MoveInput({ fen, label, onMove }) {
       input.value = '';
       onMove(m.lan);
     } else {
-      input.setCustomValidity('That is not a legal move here. Try something like Nf3 or e4.');
+      const queen = typedMove(fen, `${input.value}=q`); // a pawn on the last row, without the new piece
+      input.setCustomValidity(
+        queen?.promotion
+          ? `Add the piece the pawn becomes, such as ${queen.san.replace(/\W+$/, '')}.`
+          : 'That is not a legal move here. Try something like Nf3 or e4.',
+      );
       input.reportValidity();
     }
   }

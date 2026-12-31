@@ -1,8 +1,9 @@
-import { useLayoutEffect, useState } from 'react';
+import { useState } from 'react';
 import { Chess } from 'chess.js';
 import { Mini } from '../components/Cards.jsx';
 import { ALL, LESSONS } from '../content/lessons.js';
 import Select from '../components/Select.jsx';
+import { usePlace } from '../lib/place.js';
 import { useTitle } from '../lib/title.js';
 import OpeningLesson, { bestTries, ownMoves } from './OpeningLesson.jsx';
 
@@ -29,7 +30,7 @@ const fits = (l, asked) =>
   plain(l.moves.map(([san]) => san).join(' ')).startsWith(asked);
 
 // Kept while the page is open, so coming back from a lesson finds the list as it was.
-const kept = { q: '', side: '', level: '', scroll: 0 };
+const kept = { q: '', side: '', level: '' };
 
 function Index() {
   useTitle('Openings');
@@ -38,10 +39,7 @@ function Index() {
     Object.assign(kept, change);
     setFind({ ...kept });
   };
-  useLayoutEffect(() => {
-    if (kept.scroll) window.scrollTo(0, kept.scroll);
-    kept.scroll = 0;
-  }, []);
+  const place = usePlace('openings');
   const done = bestTries();
   const learned = ALL.filter((l) => done[l.id] === ownMoves(l)).length;
   const asked = plain(q)
@@ -55,12 +53,7 @@ function Index() {
   );
   const groups = Object.entries(Object.groupBy(list, (l) => l.group));
   return (
-    <main
-      className="home openings"
-      onClick={(e) => {
-        if (e.target.closest('a')) kept.scroll = window.scrollY;
-      }}
-    >
+    <main className="home openings" {...place}>
       <div className="start">
         <h1>Learn an opening</h1>
         <p className="lead">

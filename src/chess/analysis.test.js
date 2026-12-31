@@ -10,6 +10,7 @@ import {
   parseClocks,
   parseInfo,
   reviewGame,
+  suggest,
   terminalEval,
 } from './analysis.js';
 import { isBook } from '../content/book.js';
@@ -105,6 +106,24 @@ test('explains a piece left hanging', () => {
   const { items } = reviewGame(moves, evals);
   assert.equal(items[4].cls, 'blunder');
   assert.match(explain(moves, evals, items, 4).played[0], /knight on e5 where it can be taken: Nxe5/);
+});
+
+test('the better move gets reasons of its own', () => {
+  const why = (fen, best, avoided) => {
+    const reply = avoided && new Chess(fen);
+    const last = avoided
+      ?.split(' ')
+      .map((san) => reply.move(san))
+      .at(-1);
+    return suggest(fen, ev(fen.split(' ')[1], [{ cp: 0 }, best]), undefined, last).reasons;
+  };
+  // The king leaves a pin. "Stops Rxd2" would be about a rook that never went there.
+  const pinned = 'r1bq4/pp4p1/2p1k2p/3nP1b1/2B1Q3/2N5/PPP2rPP/1K1R3R b - - 1 15';
+  assert.deepEqual(why(pinned, 'e6e7', 'Rd2 Rxd2'), ['It frees the knight on d5, which was pinned to the king.']);
+  // A check delays the reply, it does not stop it.
+  const check = 'r1bq1r2/pp2b1p1/2p1k2p/3np3/2BPQ3/2N5/PPP2PPP/2KR3R b - - 1 13';
+  assert.ok(!why(check, 'e7g5', 'Rxf2 Rdf1').some((r) => r.startsWith('It stops')));
+  assert.deepEqual(why('Q6k/8/8/8/8/8/8/K7 b - - 0 1', 'h8g7'), ['It moves the king out of check.']);
 });
 
 test('a recapture is not described as winning a piece', () => {

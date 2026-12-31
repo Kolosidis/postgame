@@ -10,6 +10,7 @@ import Endgame from './Endgame.jsx';
 import Plan, { Done } from './Plan.jsx';
 import Practice, { DAILY } from './Practice.jsx';
 import Progress from './Progress.jsx';
+import { usePlace } from '../lib/place.js';
 import { saveSettings, useSettings } from '../lib/settings.js';
 import { cardStats, dueCards } from '../lib/train.js';
 import { useTitle } from '../lib/title.js';
@@ -47,8 +48,9 @@ const TAKEN = { fen: '8/5pk1/5n2/4p3/2Q5/8/8/8', from: 'b7', to: 'g4', hot: 'e4'
 function Index() {
   useTitle('Train');
   const settings = useSettings();
+  const place = usePlace('train');
   return (
-    <main className="home openings">
+    <main className="home openings" {...place}>
       <div className="trainhead">
         <div className="start">
           <h1>Train</h1>
