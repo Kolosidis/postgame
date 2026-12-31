@@ -98,7 +98,6 @@
     width: 58px;
     height: 58px;
     background: var(--sq-dark);
-    @include wood;
     :is(svg, img) {
       display: block;
       width: 100%;

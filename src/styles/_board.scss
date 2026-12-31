@@ -9,10 +9,6 @@
   position: relative;
   flex: 1;
   min-width: 0;
-  .boardcol & {
-    margin-bottom: 10px;
-    @include wood;
-  }
   [role='button'] {
     all: unset;
     display: block;
@@ -41,7 +37,6 @@
   width: 2rem;
   overflow: hidden;
   outline: 1px solid var(--line);
-  margin-bottom: 10px;
   border-radius: 6px;
   background: var(--ink);
   div {

@@ -4,6 +4,7 @@ import { Ellipsis } from 'lucide-react';
 import { CLASSES, isBad, THEMES } from './analysis.js';
 import { ATTACKS, BASICS, HABITS } from './basics.js';
 import { Badge, COLORS } from './ratings.jsx';
+import San from './San.jsx';
 import { saveSettings, useSettings } from './settings.js';
 import Text from './Text.jsx';
 import { capital, moveInWords } from './words.js';
@@ -11,7 +12,6 @@ import { capital, moveInWords } from './words.js';
 // The start of a review: how both players did, and what the game can teach.
 export function Ready({ moves, review, headers, opening, clocks, side, learned, go }) {
   const { simple } = useSettings();
-  const say = (san) => (simple ? moveInWords(san) : san);
   return (
     <>
       <div>
@@ -20,7 +20,7 @@ export function Ready({ moves, review, headers, opening, clocks, side, learned, 
       </div>
       {!simple && <Overview moves={moves} review={review} headers={headers} />}
       {clocks && !simple && <Pace moves={moves} items={review.items} clocks={clocks} color={side[0]} />}
-      <Takeaways list={learned} moves={moves} side={side} say={say} onPick={(i) => go(i + 1)} />
+      <Takeaways list={learned} moves={moves} side={side} onPick={(i) => go(i + 1)} />
     </>
   );
 }
@@ -121,7 +121,7 @@ export function MoveNotes({ move, item, notes, opening, clock, lesson, attack, p
             >
               <small>{label}</small>
               <strong>
-                <Badge cls={cls} /> {say(san)}
+                <Badge cls={cls} /> <San>{san}</San>
               </strong>
               {!simple && (
                 <>
@@ -173,7 +173,7 @@ export function MoveNotes({ move, item, notes, opening, clock, lesson, attack, p
 }
 
 // The few things worth remembering from the game, each with its moves and what to do about it.
-function Takeaways({ list, moves, side, say, onPick }) {
+function Takeaways({ list, moves, side, onPick }) {
   const who = side === 'white' ? 'White' : 'Black';
   if (!list.length) return <p>No real mistakes by {who} in this game. Well played!</p>;
   return (
@@ -190,7 +190,7 @@ function Takeaways({ list, moves, side, say, onPick }) {
             <div className="links">
               {at.map((i) => (
                 <button key={i} onClick={() => onPick(i)}>
-                  Move {moves[i].before.split(' ')[5]}: {say(moves[i].san)}
+                  Move {moves[i].before.split(' ')[5]}: <San>{moves[i].san}</San>
                 </button>
               ))}
               {lesson && (
@@ -327,13 +327,12 @@ export function Player({ color, headers, review }) {
 }
 
 export function Line({ title, steps, active, onPick }) {
-  const { simple } = useSettings();
   return (
     <div className="line">
       <small>{title} (select a move to see it)</small>
       {steps.map((s) => (
         <button key={s.fen} aria-pressed={active?.fen === s.fen} onClick={() => onPick(s)}>
-          {simple ? s.label.replace(/\S+$/, moveInWords) : s.label}
+          <San>{s.label}</San>
         </button>
       ))}
     </div>

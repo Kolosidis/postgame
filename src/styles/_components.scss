@@ -292,6 +292,16 @@ input[type='checkbox'] {
     color: var(--link);
   }
 }
+// A move, with a picture of the piece.
+.san {
+  white-space: nowrap;
+  svg {
+    width: 1.15em;
+    height: 1.15em;
+    margin-right: 0.1em;
+    vertical-align: -0.2em;
+  }
+}
 .meaning {
   position: fixed;
   inset: auto 1rem 5.5rem;
@@ -302,6 +312,18 @@ input[type='checkbox'] {
   color: var(--text);
   box-shadow: 0 8px 24px #0006;
   @include surface;
+  // Under the word and in line with it, or above or to the left where there is no room. Older browsers show it at the bottom.
+  @supports (position-area: bottom) {
+    inset: auto;
+    min-width: 10rem; // narrower than this it opens to the other side
+    max-width: 22rem;
+    margin: 0.4rem 0.6rem 0.4rem 0;
+    position-area: bottom span-right;
+    position-try-fallbacks:
+      flip-block,
+      flip-inline,
+      flip-block flip-inline;
+  }
   strong {
     display: block;
     &::first-letter {

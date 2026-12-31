@@ -56,14 +56,6 @@
     transform: translateY(-3px);
   }
 }
-// The wooden edge of a board that lies flat.
-@mixin wood {
-  box-shadow:
-    0 2px 0 var(--wood-1),
-    0 4px 0 var(--wood-2),
-    0 7px 0 var(--wood-3),
-    0 18px 30px light-dark(#0002, #0005);
-}
 // For screen readers only.
 @mixin unseen {
   position: absolute;

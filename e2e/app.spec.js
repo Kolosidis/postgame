@@ -797,3 +797,26 @@ test('a review stays as tall as the board, and its tabs hold the rest', async ({
   await page.keyboard.press('Escape');
   await expect(page.getByRole('button', { name: 'Explore from here' })).toBeHidden();
 });
+
+test('the meaning of a word opens beside the word', async ({ page }) => {
+  await page.goto('/');
+  await page.getByLabel(/new to chess/).check();
+  await page.goto(`/#/pgn/${encodeURIComponent('1. e4 e5 2. Nf3 Nc6 *')}/3`);
+  const word = page.locator('.term').first();
+  await expect(word).toBeVisible({ timeout: 35000 });
+  const next = page.locator('.line .san').first(); // a picture instead of the piece's name
+  await expect(next.locator('svg')).toBeVisible();
+  await expect(next).toHaveText(/^\s*(to|takes on) [a-h][1-8]/);
+  for (const width of [1240, 390]) {
+    await page.setViewportSize({ width, height: 844 });
+    await word.click();
+    const box = await page.locator('.meaning:popover-open').boundingBox();
+    const at = await word.boundingBox();
+    const gap = Math.max(box.y - (at.y + at.height), at.y - (box.y + box.height));
+    expect(gap).toBeGreaterThanOrEqual(0);
+    expect(gap).toBeLessThan(20);
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width).toBeLessThanOrEqual(width);
+    await page.keyboard.press('Escape');
+  }
+});

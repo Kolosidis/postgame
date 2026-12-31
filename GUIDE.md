@@ -283,7 +283,7 @@ When the game is over, press **Review this game** to see it analysed like any ot
 
 Turn it on with **I'm new to chess** on the first page, in **Settings** or on the **Train** page. In reviews and practice:
 
-- moves are written as words, such as "knight to f3" instead of `Nf3`. The move list keeps the short form, so you can learn it
+- moves are written as words, such as "knight to f3" instead of `Nf3`, and buttons show a picture of the piece instead of its name. The move list keeps the short form, so you can learn it
 - evaluation numbers and percentages are hidden
 - the summary starts with what you can learn from the game, and keeps the ratings folded away
 - **Next key moment** shows only the three moments that cost you the most
