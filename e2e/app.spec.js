@@ -498,7 +498,7 @@ test('the guide opens in the app, with working links and pictures', async ({ pag
     await link.click();
     await expect(page.getByRole('heading', { name: 'Playing bots' })).toBeInViewport();
     await expect(link).toHaveAttribute('aria-current', 'true');
-    await page.keyboard.press('Home');
+    await page.evaluate(() => window.scrollTo(0, 0));
     await expect(topics.getByRole('link', { name: "What's in the app" })).toHaveAttribute('aria-current', 'true');
   }
   // Near the end of the page there is no room to bring a short section to the top.
