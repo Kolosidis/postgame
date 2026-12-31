@@ -188,6 +188,10 @@ export default function App() {
           </a>
         </nav>
         <p>
+          © 2026 Stefanos Kolosidis. Licensed under the{' '}
+          <a href="https://github.com/Kolosidis/postgame/blob/main/LICENSE">GPL-3.0</a> or later.
+        </p>
+        <p>
           Not affiliated with Chess.com or Lichess. Analysis runs on your device with{' '}
           <a href="https://github.com/nmrugg/stockfish.js">Stockfish.js</a> (
           <a href={`${import.meta.env.BASE_URL}engine/Copying.txt`}>GPL-3.0</a>).
