@@ -1,13 +1,14 @@
 name: Test
 on:
   pull_request:
+  workflow_call: # before every release, from deploy.yml
   workflow_dispatch:
   # Every Monday in the newest Chrome, so a browser change that breaks the site does not go unnoticed.
   schedule: [{ cron: '0 6 * * 1' }]
 permissions:
   contents: read
 jobs:
-  test:
+  code:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -16,6 +17,23 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm test
-      - if: github.event_name != 'pull_request'
+  pages:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { browser: chrome }
+          - { browser: firefox, engine: firefox }
+          - { browser: safari, engine: webkit }
+    name: pages in ${{ matrix.browser }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - if: matrix.engine
+        run: npx playwright install --with-deps ${{ matrix.engine }}
+      - if: matrix.browser == 'chrome' && github.event_name == 'schedule'
         run: npx playwright install --force chrome
-      - run: npm run test:ui # builds the site too
+      - run: npx playwright test --project=${{ matrix.browser }} # builds the site too

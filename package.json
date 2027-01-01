@@ -11,7 +11,8 @@
     "format": "prettier --write .",
     "lint": "eslint . && prettier --check .",
     "test": "node --test",
-    "test:ui": "playwright test",
+    "test:ui": "playwright test --project=chrome",
+    "test:browsers": "playwright test --project=firefox --project=safari",
     "screenshots": "node scripts/screenshots.js"
   },
   "dependencies": {

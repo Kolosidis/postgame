@@ -127,7 +127,8 @@ test('a second tab sees a finished review', async ({ page, context }) => {
 
 test.describe('offline', () => {
   test.use({ serviceWorkers: 'allow' });
-  test('the app opens without internet after one visit', async ({ page, context }) => {
+  test('the app opens without internet after one visit', async ({ page, context, browserName }) => {
+    test.skip(browserName === 'firefox', 'Playwright’s offline switch also blocks the saved copy there');
     await page.goto('/');
     await page.evaluate(() => navigator.serviceWorker.ready);
     await context.setOffline(true);
