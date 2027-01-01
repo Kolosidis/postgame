@@ -3,6 +3,12 @@ import { X } from 'lucide-react';
 
 const FADE = 300; // ms, as in _components.scss
 
+export const Close = ({ onClick }) => (
+  <button type="button" className="close" aria-label="Close this message" onClick={onClick}>
+    <X />
+  </button>
+);
+
 // A problem, shown at the top right for five seconds, then faded out. It stays while the pointer or the keyboard is on it.
 export default function Flash({ children, onDone }) {
   const [held, setHeld] = useState(false);
@@ -34,9 +40,7 @@ export default function Flash({ children, onDone }) {
       onBlur={release}
     >
       <span>{children}</span>
-      <button type="button" aria-label="Close this message" onClick={() => setLeaving(true)}>
-        <X />
-      </button>
+      <Close onClick={() => setLeaving(true)} />
     </div>
   );
 }

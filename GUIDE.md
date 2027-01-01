@@ -362,6 +362,7 @@ When practising or exploring you can type moves, for example `Nf3`, `exd5`, `O-O
 | The engine could not start | Reload the page, then try updating the browser or using another one. |
 | No sound | Check **Settings**, then your device's volume. |
 | Something else is broken | Press **Report a problem** at the bottom of any page. You need a free GitHub account. |
+| The app looks old, or something new is missing | Go to another app and back. If there is a new version, press **Update** in the message. If you see no message, close the app completely and open it again. |
 | Reviews aren't remembered | The browser may be blocking site storage, or you may be in a private window. |
 
 ## Limits
@@ -377,7 +378,7 @@ When practising or exploring you can type moves, for example `Nf3`, `exd5`, `O-O
 - The app contacts Chess.com or Lichess only to read public games. As with any website you visit, they see your internet address and the username you look up. GitHub, which hosts the site, sees your address too.
 - On a shared computer, the next person in the same browser can see your username and reviews. Use a private window there, or clear the site's data when you are done.
 - Your last username, settings, latest 300 reviews with their games, practice positions, solved puzzles, training progress and your game against a bot are saved in your browser. Clearing the browser's site data removes them.
-- To keep them safe or move them to another device, open **Settings** and press **Save a backup**. On the other device, press **Restore a backup** and pick that file. Restoring adds to what is already there. The file holds your username, settings, practice positions, solved puzzles, progress and learned lessons, but not full reviews.
+- To keep them safe or move them to another device, open **Settings** and press **Save a backup**. On the other device, press **Restore a backup** and pick that file. Restoring adds to what is already there. Browsers may clear a site's data when you don't visit for a while. Postgame asks them not to. If yours doesn't agree, **Train** reminds you once a month to save a backup. The file holds your username, settings, practice positions, solved puzzles, progress and learned lessons, but not full reviews.
 
 ## Running it yourself
 

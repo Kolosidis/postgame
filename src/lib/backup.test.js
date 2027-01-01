@@ -11,7 +11,8 @@ globalThis.localStorage = {
     delete kept[k];
   },
 };
-const { makeBackup, restoreBackup } = await import('./backup.js');
+const { backupDue, makeBackup, putOffBackup, restoreBackup } = await import('./backup.js');
+const { today } = await import('./train.js');
 
 const START = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
 const card = (change) => ({
@@ -96,4 +97,20 @@ test('a backup comes back, merges with newer work, and damaged entries stay out'
     [before, '{}', 'Ann', 'dark', undefined],
   );
   for (const bad of ['', '[]', '{}', 'null']) await assert.rejects(restoreBackup(bad), /not a Postgame backup/);
+});
+
+test('a backup is due once there is enough to lose, and again a month after the last one', () => {
+  for (const k in kept) delete kept[k];
+  const entries = (n) => JSON.stringify(Object.fromEntries([...Array(n).keys()].map((i) => [`id${i}`, 0])));
+  assert.equal(backupDue(), false); // nothing saved yet
+  Object.assign(kept, { cards: entries(4), log: entries(3), puzzles: entries(2) });
+  assert.equal(backupDue(), false);
+  kept.puzzles = entries(3);
+  assert.equal(backupDue(), true);
+  putOffBackup();
+  assert.equal(backupDue(), false);
+  kept.backup = String(today() - 29);
+  assert.equal(backupDue(), false);
+  kept.backup = String(today() - 30);
+  assert.equal(backupDue(), true);
 });

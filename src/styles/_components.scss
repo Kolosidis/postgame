@@ -39,7 +39,11 @@
   &.leaving {
     opacity: 0;
   }
-  button {
+  &.news {
+    padding: 0.7rem 1rem;
+    @include surface(11px);
+  }
+  .close {
     display: flex;
     margin: 0;
     padding: 0.4rem;

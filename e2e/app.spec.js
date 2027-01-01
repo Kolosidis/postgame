@@ -139,6 +139,15 @@ test.describe('offline', () => {
         ),
       ),
     ).toBe('offline');
+    // The look for a new version asks the site itself, not the saved copy.
+    expect(
+      await page.evaluate(() =>
+        fetch('./?version').then(
+          () => 'saved copy',
+          () => 'site',
+        ),
+      ),
+    ).toBe('site');
     await page.reload();
     await expect(page.getByRole('heading', { name: 'Review your chess games for free' })).toBeVisible();
     // Pages that load on demand are saved too.
@@ -955,6 +964,65 @@ test('the browser runs only the site’s own code, and blocks nothing the pages 
   expect(strange).toEqual([false, false]);
 });
 
+test('coming back to an open app offers the new version', async ({ page }) => {
+  const comeBack = () => page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+  const message = page.getByText('A new version is ready.');
+  await page.goto('/#/openings');
+  await expect(page.getByRole('heading', { name: 'Learn an opening' })).toBeVisible();
+  const looked = page.waitForResponse((res) => new globalThis.URL(res.url()).pathname === '/');
+  await comeBack();
+  await (await looked).finished();
+  await page.waitForTimeout(200);
+  await expect(message).toHaveCount(0); // the same version
+  const site = (url) => url.pathname === '/';
+  await page.route(site, async (route) => {
+    const res = await route.fetch();
+    await route.fulfill({ response: res, body: (await res.text()).replace(/index-[\w-]+\.js/, 'index-newer.js') });
+  });
+  await comeBack();
+  await expect(message).toBeVisible();
+  await page.unroute(site);
+  await page.getByRole('button', { name: 'Update' }).click();
+  await expect(message).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: 'Learn an opening' })).toBeVisible();
+});
+
+test('Train reminds of a backup once there is progress to lose', async ({ page }) => {
+  await page.addInitScript(() => (navigator.storage.persisted = async () => !!window.name));
+  await page.goto('/#/train');
+  const reminder = page.getByText('Keep your progress safe.');
+  await expect(page.getByRole('heading', { name: 'Train', exact: true })).toBeVisible();
+  await expect(reminder).toHaveCount(0);
+  await page.evaluate(
+    () =>
+      new Promise((done) => {
+        indexedDB.open('postgame', 1).onsuccess = (e) => {
+          const tx = e.target.result.transaction('kept', 'readwrite');
+          tx.objectStore('kept').put(
+            JSON.stringify(Object.fromEntries([...'abcdefghij'].map((id) => [id, 0]))),
+            'puzzles',
+          );
+          tx.oncomplete = done;
+        };
+      }),
+  );
+  await page.reload();
+  await expect(reminder).toBeVisible();
+  await page.evaluate(() => (window.name = 'kept')); // stays after a reload: now the browser keeps the data
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'Train', exact: true })).toBeVisible();
+  await expect(reminder).toHaveCount(0);
+  await page.evaluate(() => (window.name = ''));
+  await page.reload();
+  const file = page.waitForEvent('download');
+  await page.locator('main').getByRole('button', { name: 'Save a backup' }).click();
+  expect((await file).suggestedFilename()).toMatch(/^postgame-backup-.*\.json$/);
+  await expect(page.getByText('Backup saved to your downloads.').filter({ visible: true })).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'Train', exact: true })).toBeVisible();
+  await expect(reminder).toHaveCount(0);
+});
+
 test('a page file that a new version replaced is fetched again', async ({ page }) => {
   let fail = true;
   await page.goto('/#/');
@@ -1120,8 +1188,10 @@ test('the game list shows a period, or the days between two dates', async ({ pag
   const days = page.locator('.react-datepicker__day:not(.react-datepicker__day--outside-month)');
   const day = (n) => days.getByText(String(n), { exact: true }).click();
   await opener.click();
-  await page.getByRole('button', { name: 'Previous month' }).click();
-  await page.getByRole('button', { name: 'Previous month' }).click();
+  const old = new Date(y, m - 2).toLocaleDateString('en', { month: 'long', year: 'numeric' });
+  while (!(await page.locator('.calhead').getByText(old).isVisible()))
+    // yesterday may be in the month before
+    await page.getByRole('button', { name: 'Previous month' }).click();
   await day(1);
   await day(15); // the calendar closes by itself
   await expect(days).toHaveCount(0);
@@ -1371,7 +1441,10 @@ test('the period already chosen can be chosen again after a first day', async ({
   await expect(period).toContainText('Today so far');
 });
 
-test('days chosen by hand get the name of the period they match', async ({ page }) => {
+test('days chosen by hand get the name of the period they match', async ({ page, context }) => {
+  await context.route('https://api.chess.com/**/archives', (route) =>
+    route.fulfill({ json: { archives: ['x/2026/12'] } }),
+  );
   await page.clock.setFixedTime(new Date(2026, 11, 17, 12)); // a Thursday
   await remember(page, { username: 'Ann' });
   await page.goto('/');

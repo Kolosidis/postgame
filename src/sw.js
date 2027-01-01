@@ -44,11 +44,13 @@ async function fromNetwork(e) {
 
 self.addEventListener('fetch', (e) => {
   const { request } = e;
-  if (request.method !== 'GET' || new URL(request.url).origin !== location.origin) return;
+  const { origin, search } = new URL(request.url);
+  if (request.method !== 'GET' || origin !== location.origin) return;
+  if (search === '?version') return; // Update.jsx asks the site itself
   // Pages: newest version first, so updates arrive. Built files and the engine never change: cache first.
   e.respondWith(
     request.mode === 'navigate'
-      ? fetch(request.url).catch(async () => (await caches.match(PAGE)) ?? Response.error())
+      ? fetch(request.url, { cache: 'no-cache' }).catch(async () => (await caches.match(PAGE)) ?? Response.error())
       : caches.match(request, { ignoreVary: true }).then((hit) => hit ?? fromNetwork(e)),
   );
 });

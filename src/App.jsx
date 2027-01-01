@@ -10,6 +10,7 @@ import Settings from './components/Settings.jsx';
 import { SITES } from './lib/sites.js';
 import { savedGame } from './lib/store.js';
 import Train from './train/Train.jsx';
+import Update from './components/Update.jsx';
 
 // These need the opening lessons, a big part of the app, so they load when first opened.
 const Openings = lazy(() => import('./pages/Openings.jsx'));
@@ -158,6 +159,7 @@ export default function App() {
         </nav>
       </header>
 
+      <Update />
       <Suspense fallback={<PageGhost page={page} />}>
         {page?.name === 'openings' && <Openings id={page.id} />}
         {page?.name === 'train' && <Train id={page.id} />}

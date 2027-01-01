@@ -9,6 +9,7 @@ import Courses from './Courses.jsx';
 import Done from './Done.jsx';
 import Endgame from './Endgame.jsx';
 import { PLAY, PUZZLES, RUSH, SAFE, SQUARES } from './links.jsx';
+import KeepSafe from './KeepSafe.jsx';
 import Plan from './Plan.jsx';
 import Practice, { DAILY } from './Practice.jsx';
 import Progress from './Progress.jsx';
@@ -71,6 +72,7 @@ function Index() {
       <section>
         <Plan />
       </section>
+      <KeepSafe />
       <section>
         <h2>Practise and play</h2>
         <Cards items={[PUZZLES, SAFE, RUSH, SQUARES, PLAY]} />

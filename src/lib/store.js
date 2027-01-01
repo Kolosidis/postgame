@@ -39,9 +39,19 @@ export function loadReview(id, positions) {
   }
 }
 
+// Browsers may clear a site's data when space runs out or after some time without a visit. They decide themselves
+// whether to grant this; Firefox asks the reader. So only once there is progress to keep, and once a visit.
+let asked = false;
+function askToKeep() {
+  if (asked) return;
+  asked = true;
+  navigator.storage?.persist?.().catch(() => {});
+}
+
 // Saves anything; the oldest reviews make room when the browser's space runs out.
 // Pages see the new value at once; the result says whether it was stored for good.
 export async function save(key, value) {
+  if (key.startsWith(PREFIX) || key === 'cards' || key === 'puzzles') askToKeep();
   let old;
   for (;;) {
     try {

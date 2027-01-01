@@ -6,7 +6,8 @@ import { BASICS } from '../content/basics.js';
 import { DEFAULTS, settings } from './settings.js';
 import { storage } from './storage.js';
 import { readObject, save } from './store.js';
-import { queensOf } from './train.js';
+import { dayOf } from './periods.js';
+import { queensOf, today } from './train.js';
 
 const isObject = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
 const read = (key) => {
@@ -61,6 +62,23 @@ export const makeBackup = () =>
     settings: settings(),
     ...Object.fromEntries(Object.keys(VALID).map((key) => [key, read(key)])),
   });
+
+export function downloadBackup() {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([makeBackup()], { type: 'application/json' }));
+  a.download = `postgame-backup-${dayOf(new Date())}.json`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+  putOffBackup();
+}
+
+// A reminder comes once there is something to lose, and again a month after the last backup or "Not now".
+const ENOUGH = 10; // positions, reviewed games and puzzles together
+const AGAIN = 30; // days
+export const putOffBackup = () => save('backup', String(today()));
+export const backupDue = () =>
+  today() - Number(storage.getItem('backup')) >= AGAIN &&
+  ['cards', 'log', 'puzzles'].reduce((n, key) => n + Object.keys(read(key)).length, 0) >= ENOUGH;
 
 // Adds a backup to what this browser already has. Throws a readable error if it can't.
 export async function restoreBackup(text) {
