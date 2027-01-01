@@ -464,6 +464,12 @@ export function slidesOf(recap) {
                 {what}
               </p>
             ))}
+            {recap.openings.map((o) => (
+              <p key={o.side} className="wide">
+                <b>{o.name}</b>
+                as {capital(o.side)}
+              </p>
+            ))}
           </div>
           <SharePicture key={year} recap={recap} facts={sumOf(recap)} />
         </>
@@ -475,15 +481,22 @@ export function slidesOf(recap) {
 // How far the rating moved in the year, or null when there is nothing to compare with.
 const changeOf = (rating) => (rating?.from == null ? null : rating.to - rating.from);
 
-// The facts on the last screen and on the picture to share.
-function sumOf({ total, won, rating, streak }) {
+// The facts on the last screen and on the picture to share, in full rows of three.
+function sumOf({ total, won, rating, streak, taken, square, upset, mates, hours }) {
   const change = changeOf(rating);
-  return [
+  const mated = mates?.pieces.reduce((sum, [, n]) => sum + n, 0);
+  const facts = [
     [number(total), total === 1 ? 'game' : 'games'],
     [number(won), won === 1 ? 'win' : 'wins'],
-    streak && [streak.games, 'wins in a row'],
+    streak && [streak.games, 'in a row'],
     rating && (change === null ? [rating.peak, 'best rating'] : [signed(change), `in ${rating.speed}`]),
+    taken && [number(taken.total), taken.total === 1 ? 'capture' : 'captures'],
+    square && [square.name, 'top square'],
+    upset && [`+${upset.gap}`, 'best upset'],
+    mates && [mated, mated === 1 ? 'mate' : 'mates'],
+    hours && [oclock(hours.best.hour), 'best hour'],
   ].filter(Boolean);
+  return facts.slice(0, facts.length - (facts.length % 3));
 }
 
 export const creditOf = ({ photo: { by, licence, page } }) => (

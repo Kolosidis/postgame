@@ -1,5 +1,6 @@
 // Finished reviews, kept in this browser so a game opens instantly the second time.
 import { START } from '../chess/position.js';
+import { clearMonths } from './months.js';
 import { storage } from './storage.js';
 
 // Change the prefix when the engine, its depth or the stored shape changes.
@@ -57,15 +58,21 @@ function askToKeep() {
   navigator.storage?.persist?.().catch(() => {});
 }
 
-// Saves anything; the oldest reviews make room when the browser's space runs out.
+// Saves anything. When the browser's space runs out, the saved months make room, and then the oldest reviews.
 // Pages see the new value at once; the result says whether it was stored for good.
 export async function save(key, value) {
   if (key.startsWith(PREFIX) || key === 'cards' || key === 'puzzles') askToKeep();
   let old;
+  let cleared = !globalThis.indexedDB; // no months are saved without it
   for (;;) {
     try {
       return (await storage.setItem(key, value)) !== false;
     } catch {
+      if (!cleared) {
+        cleared = true;
+        await clearMonths();
+        continue;
+      }
       old ??= saved().filter((x) => x.k !== key);
       if (!old.length) return false; // blocked, or full of other things
       drop(old.shift().k);

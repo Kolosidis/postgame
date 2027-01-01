@@ -46,10 +46,10 @@ async function draw({ user, year, legend }, facts) {
     y += 1000;
   }
   facts.forEach(([n, what], i) => {
-    const [left, top] = [EDGE + (i % 2) * 460, y + Math.floor(i / 2) * 190];
-    box(left, top, 440, 170);
-    write(String(n), left + 36, top + 88, 76, { weight: 900, room: 370 });
-    write(what, left + 36, top + 138, 38, { weight: 600, room: 370 });
+    const [left, top] = [EDGE + (i % 3) * 306, y + Math.floor(i / 3) * 144];
+    box(left, top, 288, 128);
+    write(String(n), left + 28, top + 68, 58, { weight: 900, room: 232 });
+    write(what, left + 28, top + 106, 32, { weight: 600, room: 232 });
   });
   write('Postgame', WIDTH - EDGE - 190, HEIGHT - 50, 40, { colour: '#ffd15c' });
   return new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
@@ -64,7 +64,10 @@ const APPS = {
 };
 
 function messageOf({ year, legend }, facts) {
-  const numbers = facts.map((fact) => fact.join(' ')).join(', ');
+  const numbers = facts
+    .slice(0, 4)
+    .map((fact) => fact.join(' '))
+    .join(', ');
   return `My ${year} in chess: ${numbers}.${legend ? ` I played like ${legendOf(legend[0].id).name}.` : ''}`;
 }
 

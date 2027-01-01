@@ -509,23 +509,34 @@
   }
   .sum {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 0.6em;
+    grid-template-columns: repeat(6, minmax(0, 1fr)); // three facts or two openings in a row
+    gap: 0.5em;
+    font-size: 0.85em;
     p {
-      padding: 0.6em 0.8em;
+      grid-column: span 2;
+      padding: 0.5em 0.7em;
       border-radius: 0.8em;
       background: var(--soft);
       font-weight: 600;
     }
     b {
       display: block;
-      font-size: 1.7em;
+      font-size: 1.4em;
       font-weight: 900;
       line-height: 1.1;
     }
+    :not(.wide) + .wide:last-child {
+      grid-column: 1 / -1; // the only opening
+    }
+    .wide {
+      grid-column: span 3;
+      b {
+        font-size: 1.1em;
+      }
+    }
     p:has(img) {
       display: grid;
-      grid-column: 1 / 3;
+      grid-column: 1 / -1;
       grid-template-columns: 4.6em 1fr;
       align-items: center;
       gap: 0.8em;

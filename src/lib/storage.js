@@ -3,15 +3,15 @@
 // ponytail: all of it sits in memory, fine for 300 reviews (about 10 MB). Read reviews on demand to keep thousands.
 const OLD = /^(username|settings|cards|log|lessons|trained|review1:.*)$/; // was in localStorage until 2026
 
-const done = (tx) =>
+export const done = (tx) =>
   new Promise((resolve, reject) => {
     tx.oncomplete = resolve;
     tx.onabort = () => reject(tx.error);
   });
-const connect = () =>
+export const connect = (name, store) =>
   new Promise((resolve, reject) => {
-    const ask = indexedDB.open('postgame', 1);
-    ask.onupgradeneeded = () => ask.result.createObjectStore('kept');
+    const ask = indexedDB.open(name, 1);
+    ask.onupgradeneeded = () => ask.result.createObjectStore(store);
     ask.onsuccess = () => resolve(ask.result);
     ask.onerror = () => reject(ask.error);
   });
@@ -37,7 +37,7 @@ async function moveOld(db) {
 }
 
 async function open() {
-  let db = await connect();
+  let db = await connect('postgame', 'kept');
   await moveOld(db);
   const data = {};
   const tabs = new BroadcastChannel('postgame');
@@ -68,7 +68,7 @@ async function open() {
       if (e?.name === 'QuotaExceededError') throw e;
       // Phones can drop the connection while the app is in the background.
       try {
-        db = await connect();
+        db = await connect('postgame', 'kept');
         await write(k, v);
       } catch {
         return false;

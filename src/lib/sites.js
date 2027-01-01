@@ -1,8 +1,13 @@
 // Where games come from. Both sites offer the same functions and the same shape of game.
 import * as chesscom from './chesscom.js';
 import * as lichess from './lichess.js';
+import { keepMonths } from './months.js';
 
-export const SITES = { chesscom: { name: 'Chess.com', ...chesscom }, lichess: { name: 'Lichess', ...lichess } };
+const site = (key, name, functions) => ({ name, ...functions, fetchGames: keepMonths(key, functions.fetchGames) });
+export const SITES = {
+  chesscom: site('chesscom', 'Chess.com', chesscom),
+  lichess: site('lichess', 'Lichess', lichess),
+};
 export const siteOf = (url) => (url.startsWith('https://lichess.org/') ? 'lichess' : 'chesscom');
 
 // The choices of game speed on a site, by the `time_class` of its games.

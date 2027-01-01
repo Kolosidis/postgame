@@ -1888,3 +1888,36 @@ test('a recap waits for the newest months, and a saved one opens without the sit
   await expect(page.getByRole('button', { name: 'Try again' })).toBeVisible();
   expect(asked).toHaveLength(before);
 });
+
+const savedMonths = () =>
+  new Promise((resolve) => {
+    const ask = indexedDB.open('postgame-months', 1);
+    ask.onsuccess = () => {
+      const count = ask.result.transaction('months').objectStore('months').count();
+      count.onsuccess = () => {
+        ask.result.close();
+        resolve(count.result);
+      };
+    };
+  });
+test('a finished month is asked for once, also after a reload', async ({ page, context }) => {
+  await page.clock.setFixedTime(new Date(2026, 6, 15, 12));
+  const asked = [];
+  await context.route('https://api.chess.com/**', (route) => {
+    const url = route.request().url();
+    if (url.endsWith('/archives')) return route.fulfill({ json: { archives: ['x/2025/06', 'x/2025/07'] } });
+    const m = /games\/(.*)$/.exec(url)?.[1];
+    if (!m) return route.fulfill({ json: {} });
+    asked.push(m);
+    return route.fulfill({ json: { games: [{ ...GAME, url: URL + m, end_time: new Date(`${m}/10`) / 1000 }] } });
+  });
+  await remember(page, { username: 'Ann' });
+  for (const visit of ['first', 'second']) {
+    await page.goto(`/?${visit}#/recap`);
+    await expect(page.getByRole('heading', { name: 'your 2025' }).first()).toBeVisible();
+    await page.getByRole('link', { name: 'Games' }).click();
+    await expect(page.getByRole('heading', { name: 'Ann’s games' })).toBeVisible();
+    await expect.poll(() => page.evaluate(savedMonths)).toBe(2);
+  }
+  expect(asked.toSorted()).toEqual(['2025/06', '2025/07']);
+});

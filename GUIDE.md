@@ -194,7 +194,7 @@ From 1 December until 10 January, the recap is also a story on your picture, nex
 - hold to pause
 - swipe down, or press **×** or `Esc`, to close
 
-**Watch as a story** on the **Recap** page does the same for any year. The last screen has **Share as a picture**. On a phone, and on computers that have a share menu, it opens the menu with your apps. Elsewhere the picture is copied and saved, and buttons open WhatsApp, Telegram, X or Facebook, where you can paste it.
+**Watch as a story** on the **Recap** page does the same for any year. The last screen sums up your year and has **Share as a picture**. On a phone, and on computers that have a share menu, it opens the menu with your apps. Elsewhere the picture is copied and saved, and buttons open WhatsApp, Telegram, X or Facebook, where you can paste it.
 
 **How the legend is found.** The app measures twelve habits in your games, such as how often you capture, give up material, trade queens early or castle late. It measured the same habits in the games of 27 great players, and picks the closest. It compares style, not strength. It needs 20 games, and is much surer with 100 or more.
 
@@ -399,7 +399,7 @@ When practising or exploring you can type moves, for example `Nf3`, `exd5`, `O-O
 - The analysis runs on your device. There is no account and no tracking.
 - The app contacts Chess.com or Lichess only to read public games and, for your picture, your public profile. As with any website you visit, they see your internet address and the username you look up. GitHub, which hosts the site, sees your address too.
 - On a shared computer, the next person in the same browser can see your username and reviews. Use a private window there, or clear the site's data when you are done.
-- Your last username, settings, latest 300 reviews with their games, practice positions, solved puzzles, training progress, yearly recaps and your game against a bot are saved in your browser. Clearing the browser's site data removes them.
+- Your last username, settings, latest 300 reviews with their games, practice positions, solved puzzles, training progress, yearly recaps, the games of finished months you opened and your game against a bot are saved in your browser. Clearing the browser's site data removes them.
 - To keep them safe or move them to another device, open **Settings** and press **Save a backup**. On the other device, press **Restore a backup** and pick that file. Restoring adds to what is already there. Browsers may clear a site's data when you don't visit for a while. Postgame asks them not to. If yours doesn't agree, **Train** reminds you once a month to save a backup. The file holds your username, settings, practice positions, solved puzzles, progress and learned lessons, but not full reviews.
 
 ## Running it yourself
