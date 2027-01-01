@@ -29,6 +29,10 @@ If you replace the engine files or icons, change `CACHE` in `src/sw.js` so retur
 
 `src/content/puzzles.json` and `src/content/safe.json` are made by `scripts/puzzles.js` from the [Lichess puzzle database](https://database.lichess.org/#puzzles) (CC0). The script says how to run it.
 
+## Legends
+
+`src/recap/habits.json` is made by `scripts/legends.js` from the game collections of [PGN Mentor](https://www.pgnmentor.com/files.html) and ordinary games from Lichess. The portraits in `src/assets/legends` come from Wikimedia Commons, cropped and made black and white. Their authors and licences are in `src/recap/legends.js`, and the app shows them under **Years**.
+
 ## Tests
 
 `.github/workflows/test.yml` runs all tests on pull requests, and every Monday in the newest Chrome. GitHub emails you if one fails. It pauses the weekly run after 60 days without a commit; you can switch it on again on the Actions tab.

@@ -77,6 +77,18 @@ export function ending(chess) {
     : 'The game is a draw.';
 }
 
+// The last position and move of a game from a chess site.
+export function lastPosition(game) {
+  const chess = new Chess();
+  try {
+    chess.loadPgn(game.pgn);
+  } catch {
+    return { fen: game.fen ?? START }; // Chess.com sends the last position too
+  }
+  const moves = chess.history({ verbose: true });
+  return { fen: chess.fen(), last: moves.at(-1), moves: Math.ceil(moves.length / 2) };
+}
+
 // A move as people type it: "nf3", "NXD5", "G1F3" and "0-0" count too. Null if no legal move fits, or more than one.
 // What is written exactly goes first, so "bxc3" is the pawn's move if there is one.
 export function typedMove(fen, text) {

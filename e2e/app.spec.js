@@ -1733,3 +1733,62 @@ test('long moves in words stay inside their cards in beginner mode', async ({ pa
     }
   }
 });
+
+test('the recap of a year: a story on the picture, and a page with every year', async ({ page, context }) => {
+  await page.clock.setFixedTime(new Date(2027, 0, 2, 12));
+  const pgn = '1. e4 e5 2. Bc4 Nc6 3. Qh5 Nf6 4. Qxf7# 1-0';
+  const games = [2025, 2026, 2026].map((y, i) => ({
+    ...GAME,
+    pgn,
+    url: URL + i,
+    end_time: new Date(y, 5, i + 1, 12) / 1000,
+  }));
+  await context.route('https://api.chess.com/**', (route) => {
+    const url = route.request().url();
+    if (url.endsWith('/archives')) return route.fulfill({ json: { archives: ['x/2025/06', 'x/2026/06'] } });
+    const year = /games\/(\d{4})/.exec(url)?.[1];
+    if (year)
+      return route.fulfill({
+        json: { games: games.filter((g) => new Date(g.end_time * 1000).getFullYear() === +year) },
+      });
+    return route.fulfill({ json: { country: 'https://api.chess.com/pub/country/GR' } });
+  });
+  await remember(page, { username: 'Ann', site: 'chesscom' });
+  await page.goto('/');
+  const ring = page.locator('.avatar.story');
+  const story = page.locator('.storybox');
+  await ring.click();
+  await page.keyboard.press('ArrowRight'); // while it loads: nothing to go to yet, and it stays open
+  await expect(story.getByText('Ann, this was')).toBeVisible();
+  await page.keyboard.press('ArrowRight');
+  await expect(story.getByRole('heading', { name: '2', exact: true })).toBeVisible(); // games this year
+  await story.getByRole('button', { name: 'Previous' }).click();
+  await expect(story.getByText('Ann, this was')).toBeVisible();
+  await story.getByRole('button', { name: 'Close' }).click();
+  await expect(story).toHaveCount(0);
+  await expect(ring).toHaveClass(/seen/);
+  await ring.click();
+  await expect(story.getByText('Ann, this was')).toBeVisible();
+  await page.evaluate(() => (location.hash = '#/guide')); // as the links in the story do
+  await expect(story).toHaveCount(0);
+  await page.goBack();
+  await expect(ring).toBeVisible();
+  await expect(story).toHaveCount(0);
+
+  await page.getByRole('button', { name: 'Years' }).click();
+  await expect(page.locator('.recaps').getByText('Greece')).toBeVisible();
+  await page.getByRole('button', { name: '2025' }).click();
+  await expect(page.getByRole('heading', { name: 'your 2025' }).first()).toBeVisible();
+  for (const width of [320, 1280]) {
+    await page.setViewportSize({ width, height: 700 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  }
+});
+
+test('outside the holidays the picture is no story', async ({ page }) => {
+  await page.clock.setFixedTime(new Date(2027, 0, 11, 12));
+  await remember(page, { username: 'Ann', site: 'chesscom' });
+  await page.goto('/');
+  await expect(page.locator('.avatar')).toBeVisible();
+  await expect(page.locator('.avatar.story')).toHaveCount(0);
+});

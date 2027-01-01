@@ -8,6 +8,7 @@ Postgame reviews your chess games for free. It rates every move, shows what you 
 |---|---|
 | **Games** | [Find a game](#finding-a-game), [read its review](#reading-a-review), [practise its mistakes](#practising-your-mistakes) and [try your own ideas](#exploring-your-own-ideas) |
 | **Games → Patterns** | [See which mistakes keep coming back](#finding-patterns-across-your-games) |
+| **Games → Years** | [Look back at each year of your chess](#your-year-in-chess) |
 | **Openings** | [Learn 28 openings and their traps](#learning-an-opening) |
 | **Train** | [Follow a daily plan: puzzles, your own mistakes, the basics and endgames](#training) |
 | **Play** | [Play bots, then review the game](#playing-bots) |
@@ -30,6 +31,7 @@ In the app, the guide has these contents in a menu beside the text, or behind a 
   - [What the move ratings mean](#what-the-move-ratings-mean)
   - [Exploring your own ideas](#exploring-your-own-ideas)
   - [Finding patterns across your games](#finding-patterns-across-your-games)
+  - [Your year in chess](#your-year-in-chess)
 - Getting better
   - [Practising your mistakes](#practising-your-mistakes)
   - [Training](#training)
@@ -181,6 +183,27 @@ With **White** chosen, **Last 10 games** means the last 10 games you played as W
 ![Patterns: what to work on first, and which mistakes cost the most](docs/images/patterns.png)
 
 Games you haven't reviewed can take up to a minute each, so the first run may take 10 to 20 minutes. Leave the page open while it works. **Stop and show results** uses the games finished so far. Reviewed games are saved, so later runs are much faster.
+
+## Your year in chess
+
+Open the **Years** tab above your game list to see a recap of each year you played. Choose a year at the top. It shows your wins, draws and losses, the countries of your opponents, the player you met most, your rating, your favourite openings, your biggest upset, your best run, the hours you play best, the piece that gave the most checkmates, the chess legend you play like, and one thing to work on.
+
+From 1 December until 10 January, the recap is also a story on your picture, next to your name. Press the picture to watch it:
+
+- tap the right side for the next screen and the left side for the previous one, or use the arrow keys
+- hold to pause
+- swipe down, or press **×** or `Esc`, to close
+
+**Watch as a story** on the **Years** tab does the same for any year. The last screen has **Share as a picture**.
+
+**How the legend is found.** The app measures twelve habits in your games, such as how often you capture, give up material, trade queens early or castle late. It measured the same habits in the games of 27 great players, and picks the closest. It compares style, not strength. It needs 20 games, and is much surer with 100 or more.
+
+- A screen is left out when there are too few games for it.
+- The rating change needs games from before that year.
+- Your picture comes from Chess.com. Lichess has no pictures, so you see the first letter of your name.
+- From Lichess the recap uses at most the latest 1,000 games of each month.
+- Countries are counted only for opponents who show one. On Chess.com this takes a while, because each opponent is looked up separately.
+- On Windows, flags can appear as two letters.
 
 ## Practising your mistakes
 
@@ -375,9 +398,9 @@ When practising or exploring you can type moves, for example `Nf3`, `exd5`, `O-O
 ## Privacy and saved data
 
 - The analysis runs on your device. There is no account and no tracking.
-- The app contacts Chess.com or Lichess only to read public games. As with any website you visit, they see your internet address and the username you look up. GitHub, which hosts the site, sees your address too.
+- The app contacts Chess.com or Lichess only to read public games and, for your picture and the recap, public profiles. As with any website you visit, they see your internet address and the username you look up. GitHub, which hosts the site, sees your address too.
 - On a shared computer, the next person in the same browser can see your username and reviews. Use a private window there, or clear the site's data when you are done.
-- Your last username, settings, latest 300 reviews with their games, practice positions, solved puzzles, training progress and your game against a bot are saved in your browser. Clearing the browser's site data removes them.
+- Your last username, settings, latest 300 reviews with their games, practice positions, solved puzzles, training progress, your game against a bot and the countries of your opponents are saved in your browser. Clearing the browser's site data removes them.
 - To keep them safe or move them to another device, open **Settings** and press **Save a backup**. On the other device, press **Restore a backup** and pick that file. Restoring adds to what is already there. Browsers may clear a site's data when you don't visit for a while. Postgame asks them not to. If yours doesn't agree, **Train** reminds you once a month to save a backup. The file holds your username, settings, practice positions, solved puzzles, progress and learned lessons, but not full reviews.
 
 ## Running it yourself

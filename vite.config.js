@@ -4,7 +4,7 @@ import react from '@vitejs/plugin-react';
 import { marked } from 'marked';
 
 // Writes sw.js with the list of built files, so pages that load on demand also open offline.
-// The guide's pictures are left out: they are big, and are kept once seen.
+// The guide's pictures and the portraits in the recap are left out: they are big, and are kept once seen.
 const serviceWorker = {
   name: 'service-worker',
   apply: 'build',
@@ -15,7 +15,7 @@ const serviceWorker = {
         'manifest.webmanifest',
         'icons/app-192.png',
         'icons/favicon.svg',
-        ...Object.keys(bundle).filter((f) => f.startsWith('assets/') && !f.endsWith('.png')),
+        ...Object.keys(bundle).filter((f) => f.startsWith('assets/') && !/\.(png|jpg)$/.test(f)),
       ];
       this.emitFile({
         type: 'asset',
@@ -69,8 +69,8 @@ export default ${JSON.stringify(html)}.replace(/@@(\\d+)@@/g, (_, i) => [${pictu
   },
 };
 
-// The browser runs only the site's own code and talks only to the two chess sites. Not while developing: Vite adds
-// scripts of its own then. Styles need 'unsafe-inline' for the dropdowns, which write theirs into the page.
+// The browser runs only the site's own code and talks only to the two chess sites. Pictures of players come from
+// Chess.com. Not while developing: Vite adds scripts of its own then. Styles need 'unsafe-inline' for the dropdowns, which write theirs into the page.
 const contentPolicy = {
   name: 'content-policy',
   apply: 'build',
@@ -83,7 +83,7 @@ const contentPolicy = {
           "default-src 'self'",
           "script-src 'self' 'wasm-unsafe-eval'",
           "style-src 'self' 'unsafe-inline'",
-          "img-src 'self' data:",
+          "img-src 'self' data: https://images.chesscomfiles.com",
           "font-src 'self' data:",
           "connect-src 'self' https://api.chess.com https://lichess.org",
           "object-src 'none'",

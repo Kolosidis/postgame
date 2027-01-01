@@ -1,6 +1,17 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { dateText, dayName, dayOf, daysOf, monthDays, monthsOf, periodOf, within } from './periods.js';
+import {
+  dateText,
+  dayName,
+  dayOf,
+  daysOf,
+  monthDays,
+  monthsOf,
+  periodOf,
+  storyYear,
+  within,
+  yearsOf,
+} from './periods.js';
 
 const now = new Date(2026, 11, 31, 12); // a Thursday
 
@@ -54,4 +65,15 @@ test('a day is written with its year only when that is not this one', () => {
   assert.equal(dayName('2020-02-03'), '3 February 2020');
   assert.equal(dayName(today), `Today, ${dateText(today)}`);
   assert.doesNotMatch(dateText(today), /\d{4}/);
+});
+
+test('the recap is a story from 1 December until 10 January', () => {
+  assert.equal(storyYear(new Date(2026, 10, 30, 23)), null);
+  assert.equal(storyYear(new Date(2026, 11, 1)), 2026);
+  assert.equal(storyYear(new Date(2027, 0, 10, 23)), 2026);
+  assert.equal(storyYear(new Date(2027, 0, 11)), null);
+});
+
+test('the years with games, newest first', () => {
+  assert.deepEqual(yearsOf(['2025/11', '2025/12', '2027/01']), [2027, 2025]);
 });

@@ -1,18 +1,23 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { ArrowLeft, ArrowRight, ClipboardPaste, Lightbulb, Search, User } from 'lucide-react';
+import Avatar from '../components/Avatar.jsx';
 import Board from '../components/Board.jsx';
 import { BotsArt, Cards, MarksArt, Mini } from '../components/Cards.jsx';
+import { RecapGhost } from '../components/PageGhost.jsx';
 import { Badge } from '../components/ratings.jsx';
 import Select from '../components/Select.jsx';
 import Flash from '../components/Flash.jsx';
 import GameList from './GameList.jsx';
 import GameRow from './GameRow.jsx';
 import Ghosts from './Ghosts.jsx';
+import { storyYear, yearsOf } from '../lib/periods.js';
 import { saveSettings, useSettings } from '../lib/settings.js';
 import { SITES } from '../lib/sites.js';
 import { storage } from '../lib/storage.js';
 import { save, savedGames } from '../lib/store.js';
 import { dueCards } from '../lib/train.js';
+
+const Recaps = lazy(() => import('../recap/Recaps.jsx')); // compares with the legends, a big part of the app
 
 // Morphy's "Opera Game", so newcomers can see a review before typing anything.
 const EXAMPLE = `[White "Paul Morphy"]
@@ -57,7 +62,9 @@ export default function Games({ hidden, badLink, onBadLinkSeen, onOpen, onPgn })
   const [site, setSite] = useState(mySite); // chosen in the search form
   const [player, setPlayer] = useState(null); // { site, user, months, found: when they were looked up }
   const [error, setError] = useState('');
-  const [view, setView] = useState('games'); // or 'patterns'
+  const [view, setView] = useState('games'); // or 'patterns' or 'recaps'
+  const [story, setStory] = useState(null); // the year whose recap plays as a story
+  const [seen, setSeen] = useState(() => storage.getItem('story')); // the story watched last, as below
   const [form, setForm] = useState(''); // open above the games: 'player', 'pgn' or none
   const [busy, setBusy] = useState(mine); // who is being looked up: at first the remembered player
   const [syncing, setSyncing] = useState(false); // no other lookup may start meanwhile
@@ -66,6 +73,11 @@ export default function Games({ hidden, badLink, onBadLinkSeen, onOpen, onPgn })
   useEffect(() => {
     if (mine) findPlayer(mine, mySite);
   }, []);
+
+  // Left by a link in the story or by Back, it does not start again on the way back.
+  useEffect(() => {
+    if (hidden) setStory(null);
+  }, [hidden]);
 
   const claim = (user, on) => {
     save('username', user);
@@ -100,6 +112,14 @@ export default function Games({ hidden, badLink, onBadLinkSeen, onOpen, onPgn })
   // Without a connection (or a lookup that worked), reviewed games can still be opened.
   const offline = known || hidden || !mine ? [] : savedGames(mine);
   const due = hidden ? 0 : dueCards().length;
+  // In the days around New Year the player's picture opens the story of the year.
+  const now = storyYear();
+  const ring = ready && yearsOf(player.months).includes(now) ? now : null;
+  const storyOf = (year) => `${player.site}/${player.user}/${year}`;
+  const markSeen = (year) => {
+    setSeen(storyOf(year));
+    save('story', storyOf(year));
+  };
   const search = (
     <form
       className="search"
@@ -171,13 +191,25 @@ export default function Games({ hidden, badLink, onBadLinkSeen, onOpen, onPgn })
         {known ? (
           <>
             <div className="gameshead">
-              <h1>{busy || player.user}’s games</h1>
+              <div className="who">
+                <Avatar
+                  site={ready ? player.site : site}
+                  user={busy || player.user}
+                  story={ring}
+                  seen={ring && seen === storyOf(ring)}
+                  onStory={() => setStory(ring)}
+                />
+                <h1>{busy || player.user}’s games</h1>
+              </div>
               <div className="switch" role="group" aria-label="What to show">
                 <button disabled={!ready} aria-pressed={view === 'games'} onClick={() => setView('games')}>
                   Games
                 </button>
                 <button disabled={!ready} aria-pressed={view === 'patterns'} onClick={() => setView('patterns')}>
                   Patterns
+                </button>
+                <button disabled={!ready} aria-pressed={view === 'recaps'} onClick={() => setView('recaps')}>
+                  Years
                 </button>
               </div>
               <div className="actions">
@@ -306,6 +338,18 @@ export default function Games({ hidden, badLink, onBadLinkSeen, onOpen, onPgn })
           setError={setError}
           onOpen={onOpen}
         />
+      )}
+      {ready && !hidden && (view === 'recaps' || story) && (
+        <Suspense fallback={view === 'recaps' && <RecapGhost />}>
+          <Recaps
+            key={player.found}
+            player={player}
+            hidden={view !== 'recaps'}
+            story={story}
+            onStory={setStory}
+            onSeen={markSeen}
+          />
+        </Suspense>
       )}
     </main>
   );

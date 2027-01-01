@@ -68,3 +68,12 @@ export function dayName(day) {
   const near = ['today', 'yesterday'].find((p) => daysOf(p)[0] === day);
   return near ? `${capital(near)}, ${dateText(day)}` : dateText(day);
 }
+
+// The recap stands beside the player's name as a story from 1 December until 10 January. Otherwise null.
+export function storyYear(now = new Date()) {
+  if (now.getMonth() === 11) return now.getFullYear();
+  return now.getMonth() === 0 && now.getDate() <= 10 ? now.getFullYear() - 1 : null;
+}
+
+// The years a player has games in, newest first, from the site's months ("2026/12").
+export const yearsOf = (months) => [...new Set(months.map((m) => +m.slice(0, 4)))].sort((a, b) => b - a);

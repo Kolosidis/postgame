@@ -1,4 +1,4 @@
-// Where games come from. Both sites offer the same two functions and the same shape of game.
+// Where games come from. Both sites offer the same functions and the same shape of game.
 import * as chesscom from './chesscom.js';
 import * as lichess from './lichess.js';
 

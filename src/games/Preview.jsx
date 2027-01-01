@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
-import { Chess } from 'chess.js';
 import Board from '../components/Board.jsx';
+import { lastPosition } from '../chess/position.js';
 import { openingName, viewFrom } from '../lib/chesscom.js';
 import { Result } from './GameRow.jsx';
 import { dateText, endDay } from '../lib/periods.js';
@@ -8,22 +8,10 @@ import { SITES, siteOf } from '../lib/sites.js';
 import { hasReview } from '../lib/store.js';
 import { capital, plural } from '../lib/words.js';
 
-// How a game ended: the last position and move.
-function ending(game) {
-  const chess = new Chess();
-  try {
-    chess.loadPgn(game.pgn);
-  } catch {
-    return { fen: game.fen }; // Chess.com sends the last position too
-  }
-  const moves = chess.history({ verbose: true });
-  return { fen: chess.fen(), last: moves.at(-1), moves: Math.ceil(moves.length / 2) };
-}
-
 // The chosen game beside the list, where there is room for it.
 export default function Preview({ game, user, onOpen }) {
   const { side, foe, result } = viewFrom(game, user);
-  const { fen, last, moves } = useMemo(() => ending(game), [game]);
+  const { fen, last, moves } = useMemo(() => lastPosition(game), [game]);
   const accuracy = game.accuracies?.[side];
   return (
     <section className="preview" aria-label="Selected game">

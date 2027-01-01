@@ -3,10 +3,10 @@ const API = 'https://lichess.org/api/';
 const MAX = 100; // ponytail: newest games per month. Lichess sends about 25 a second; load more on request if people ask.
 const SPEEDS = 'ultraBullet,bullet,blitz,rapid,classical,correspondence'; // leaves the variants out
 
-async function get(path, accept, signal) {
+async function get(path, accept, signal, options) {
   let res;
   try {
-    res = await fetch(API + path, { signal, headers: { Accept: accept } });
+    res = await fetch(API + path, { signal, headers: { Accept: accept }, ...options });
   } catch (e) {
     if (e.name === 'AbortError') throw e;
     throw new Error('Could not reach Lichess. Check your connection and try again, or paste the game’s PGN below.', {
@@ -41,12 +41,12 @@ export async function fetchMonths(user, signal) {
   return months;
 }
 
-export async function fetchGames(user, month, signal) {
+export async function fetchGames(user, month, signal, max = MAX) {
   const [year, m] = month.split('/').map(Number);
   const query = new URLSearchParams({
     since: Date.UTC(year, m - 1),
     until: Date.UTC(year, m) - 1,
-    max: MAX,
+    max,
     perfType: SPEEDS,
     pgnInJson: true,
     clocks: true,
@@ -61,6 +61,18 @@ export async function fetchGames(user, month, signal) {
     .map((line) => JSON.parse(line))
     .filter((g) => g.variant === 'standard' && g.moves && g.pgn)
     .map((g) => toGame(g, month));
+}
+
+// Lichess has no pictures of players.
+export const fetchPicture = async () => '';
+
+// As on Chess.com. Only players who chose a flag have a country here, and some flags are not of one.
+export async function* fetchCountries(users, signal) {
+  for (let i = 0; i < users.length; i += 300) {
+    const body = users.slice(i, i + 300).join();
+    const found = await (await get('users', 'application/json', signal, { method: 'POST', body })).json();
+    for (const { username, profile } of found) yield [username, /^[A-Z]{2}(?=$|-)/.exec(profile?.flag)?.[0] ?? ''];
+  }
 }
 
 export function toGame({ id, speed, lastMoveAt, winner, players, pgn }, month) {

@@ -3,6 +3,7 @@
 import { Chess } from 'chess.js';
 import { toMove } from '../chess/analysis.js';
 import { BASICS } from '../content/basics.js';
+import { download } from './download.js';
 import { DEFAULTS, settings } from './settings.js';
 import { storage } from './storage.js';
 import { readObject, save } from './store.js';
@@ -64,11 +65,7 @@ export const makeBackup = () =>
   });
 
 export function downloadBackup() {
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([makeBackup()], { type: 'application/json' }));
-  a.download = `postgame-backup-${dayOf(new Date())}.json`;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+  download(new Blob([makeBackup()], { type: 'application/json' }), `postgame-backup-${dayOf(new Date())}.json`);
   putOffBackup();
 }
 

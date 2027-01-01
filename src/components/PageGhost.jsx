@@ -379,6 +379,20 @@ const GuideGhost = () => (
     </article>
   </main>
 );
+// A year of a player, while its games are read: `progress` goes from 0 to 1.
+export const RecapGhost = ({ progress }) => (
+  <div className="ghosts">
+    <label className="reading">
+      <span>Reading the games of the year…</span>
+      <progress value={progress} max="1" />
+    </label>
+    <div className="slides" inert>
+      {[...Array(8).keys()].map((i) => (
+        <Bone key={i} className="slidebox" />
+      ))}
+    </div>
+  </div>
+);
 export const PatternsGhost = () => (
   <div className="patterns ghosts">
     <p className="unseen" role="status">
