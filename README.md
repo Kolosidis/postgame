@@ -31,7 +31,7 @@ If you replace the engine files or icons, change `CACHE` in `src/sw.js` so retur
 
 ## Legends
 
-`src/recap/habits.json` is made by `scripts/legends.js` from the game collections of [PGN Mentor](https://www.pgnmentor.com/files.html) and ordinary games from Lichess. The portraits in `src/assets/legends` come from Wikimedia Commons, cropped and made black and white. Their authors and licences are in `src/recap/legends.js`, and the app shows them under **Years**.
+`src/recap/habits.json` is made by `scripts/legends.js` from the game collections of [PGN Mentor](https://www.pgnmentor.com/files.html) and ordinary games from Lichess. The portraits in `src/assets/legends` come from Wikimedia Commons, cropped and made black and white. Their authors and licences are in `src/recap/legends.js`, and the app shows them under **Recap**.
 
 ## Tests
 

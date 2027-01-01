@@ -5,6 +5,7 @@ import { siteOf } from './sites.js';
 //   #/lichess/<user>/<year>/<month>/<game id>/<move>  the same for a Lichess game
 //   #/openings  and  #/openings/<lesson>             opening lessons
 //   #/train  and  #/train/<lesson>                 practice, basics and endgames
+//   #/recap                                       the years of the remembered player
 //   #/play  and  #/play/<FEN with _ for spaces>     a game against a bot, or a new one from a position,
 //                                                 with /<FEN>_<white or black>_<rating> to choose the side and the bot
 //   #/guide  and  #/guide/<section>                 the user guide
@@ -19,6 +20,7 @@ export function parseRoute(hash) {
   if (a) return { analysis: (a[1] ?? '').replaceAll('_', ' ') };
   const u = /^#\/guide(?:\/([a-z0-9-]{1,60}))?$/.exec(hash);
   if (u) return { guide: u[1] ?? '' };
+  if (hash === '#/recap') return { recap: '' };
   const c = /^#\/play(?:\/([\w/-]{1,120}))?$/.exec(hash);
   if (c) return { play: (c[1] ?? '').replaceAll('_', ' ') };
   const g = /^#\/game\/([\w-]{1,50})\/(\d{4}\/\d{2})\/(\d{1,20})(?:\/(\d{1,4}))?$/.exec(hash);

@@ -1,6 +1,7 @@
 import { BOTS } from '../chess/opponent.js';
 import { useSettings } from '../lib/settings.js';
 import { storage } from '../lib/storage.js';
+import { savedPlayer } from '../lib/store.js';
 
 // Placeholders: the shape of a page until the page itself is here, so nothing jumps when it comes. They use the
 // page's own class names, which gives them its layout on every screen. A page that changes needs its ghost changed too.
@@ -35,6 +36,7 @@ function ghostOf(page) {
   const { name, id } = page;
   if (name === 'analysis') return <AnalysisGhost />;
   if (name === 'guide') return <GuideGhost />;
+  if (name === 'recap') return <RecapPageGhost />;
   if (name === 'play') return !id && storage.getItem('play') ? <BoardGhost /> : <BotsGhost from={id} />;
   if (name === 'openings') return id ? <LessonGhost /> : <OpeningsGhost />;
   if (id === 'rush' || id === 'squares') return <TimedGhost lead={id === 'rush' ? 172 : 132} />;
@@ -393,6 +395,36 @@ export const RecapGhost = ({ progress }) => (
     </div>
   </div>
 );
+function RecapPageGhost() {
+  const { user } = savedPlayer();
+  return (
+    <main className="home listed ghosts" inert>
+      {user ? (
+        <div className="start">
+          <div className="who">
+            <Bone className="avatar" />
+            <h1>
+              <Words n={user.length + 17} />
+            </h1>
+          </div>
+        </div>
+      ) : (
+        <Start title={19} lead={80}>
+          <Button w="12rem" />
+        </Start>
+      )}
+      {user && (
+        <section className="recaps">
+          <div className="actions">
+            <Button w="4rem" />
+            <Button w="10.6rem" />
+          </div>
+          <RecapGhost />
+        </section>
+      )}
+    </main>
+  );
+}
 export const PatternsGhost = () => (
   <div className="patterns ghosts">
     <p className="unseen" role="status">

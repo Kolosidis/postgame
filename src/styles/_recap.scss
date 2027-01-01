@@ -7,6 +7,10 @@
   align-items: center;
   gap: 0.9rem;
   min-width: 0;
+  h1 {
+    min-width: 0;
+    overflow-wrap: anywhere; // a long name without spaces
+  }
 }
 .avatar {
   position: relative;
@@ -91,6 +95,9 @@
   display: grid;
   gap: 0.5rem;
   max-width: 24rem;
+}
+.recaps .again {
+  justify-self: start;
 }
 .slides {
   display: grid;

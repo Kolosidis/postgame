@@ -30,7 +30,7 @@
     > [aria-current] {
       @include tab-open;
     }
-    // Five links and the settings button in one row on phones.
+    // Six links and the settings button in one row on phones.
     @include up-to(540px) {
       gap: 0.6rem;
       > a {
@@ -43,9 +43,15 @@
         font-size: 0.8rem;
       }
     }
-    @include up-to(350px) {
+    @include up-to(440px) {
       flex: 1;
       justify-content: space-between;
+    }
+    @include up-to(350px) {
+      gap: 0.2rem;
+      > a {
+        font-size: 0.75rem;
+      }
     }
   }
 }
@@ -71,8 +77,8 @@
       height: 1.3em;
     }
   }
-  @include up-to(350px) {
-    display: none;
+  @include up-to(440px) {
+    display: none; // Games leads to the same page
   }
 }
 [popovertarget='settings'] {

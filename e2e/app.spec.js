@@ -1588,11 +1588,13 @@ test('the choice of a new piece fits a narrow phone', async ({ page }) => {
   expect(await pieces.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0);
 });
 
-for (const [name, address, file] of [
+for (const [name, address, file, username] of [
   ['the openings', '#/openings', 'Openings'],
   ['an opening', '#/openings/italian-game', 'Openings'],
   ['the bots', '#/play', 'Play'],
   ['the analysis', '#/analysis', 'Analysis'],
+  ['the recap', '#/recap', 'Recaps', 'Ann'],
+  ['the recap without a player', '#/recap', 'Recaps'],
   ['the guide', '#/guide', 'Guide'],
   ['the puzzles', '#/train/puzzles', 'Puzzles'],
   ['a puzzle', '#/train/puzzles-fork', 'Puzzles'],
@@ -1607,6 +1609,7 @@ for (const [name, address, file] of [
         await held;
         await route.continue();
       });
+      if (username) await remember(page, { username });
       await page.setViewportSize({ width, height: 800 });
       await page.goto(`/${address}`, { waitUntil: 'commit' });
       const ghost = page.locator('main.ghosts').last();
@@ -1776,7 +1779,7 @@ test('the recap of a year: a story on the picture, and a page with every year', 
   await expect(ring).toBeVisible();
   await expect(story).toHaveCount(0);
 
-  await page.getByRole('button', { name: 'Years' }).click();
+  await page.getByRole('link', { name: 'Recap' }).click();
   await expect(page.locator('.recaps').getByText('Your favourite square')).toBeVisible();
   await expect(page.locator('.recaps').getByText('You captured')).toBeVisible();
   await expect(page.locator('.years button')).toHaveText(['2026', '2025']); // 2027 opens on its 1 December
@@ -1800,7 +1803,7 @@ test('a first year has no recap before 1 December', async ({ page }) => {
   await page.clock.setFixedTime(new Date(+month().slice(0, 4), 5, 15, 12)); // the one game is from this year
   await remember(page, { username: 'Ann' });
   await page.goto('/');
-  await page.getByRole('button', { name: 'Years' }).click();
+  await page.getByRole('link', { name: 'Recap' }).click();
   await expect(page.getByText('Your first recap opens on 1 December.')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Watch as a story' })).toHaveCount(0);
 });
@@ -1815,7 +1818,7 @@ test('the recap opens the share menu of a device, or offers apps where there is 
   });
   await remember(page, { username: 'Ann' });
   await page.goto('/');
-  await page.getByRole('button', { name: 'Years' }).click();
+  await page.getByRole('link', { name: 'Recap' }).click();
   const share = page.getByRole('button', { name: 'Share as a picture' });
   await share.click();
   await expect.poll(() => page.evaluate(() => window.shared)).toBe('image/png');
@@ -1830,4 +1833,58 @@ test('the recap opens the share menu of a device, or offers apps where there is 
     'href',
     /wa\.me\/\?text=My%20\d{4}%20in%20chess/,
   );
+});
+
+test('a recap goes on after a refusal, and is kept for the next visit', async ({ page, context }) => {
+  await page.clock.setFixedTime(new Date(2027, 0, 5, 12));
+  const asked = [];
+  let refusing = true;
+  await context.route('https://api.chess.com/**', (route) => {
+    const url = route.request().url();
+    if (url.endsWith('/archives')) return route.fulfill({ json: { archives: ['x/2026/05', 'x/2026/06'] } });
+    const m = /games\/(.*)$/.exec(url)?.[1];
+    if (!m) return route.fulfill({ json: {} });
+    asked.push(m);
+    if (m === '2026/05' && refusing) return route.fulfill({ status: 429 });
+    return route.fulfill({ json: { games: [{ ...GAME, url: URL + m, end_time: new Date(`${m}/10`) / 1000 }] } });
+  });
+  await remember(page, { username: 'Ann' });
+  await page.goto('/');
+  await page.getByRole('link', { name: 'Recap' }).click();
+  const again = page.getByRole('button', { name: 'Try again' });
+  await expect(again).toBeVisible({ timeout: 20000 }); // after two more tries by itself
+  refusing = false;
+  await again.click();
+  const ready = page.getByRole('heading', { name: 'your 2026' }).first();
+  await expect(ready).toBeVisible();
+  expect(asked).toEqual(['2026/06', '2026/05', '2026/05', '2026/05', '2026/05']); // June only once
+  await page.reload();
+  await page.getByRole('link', { name: 'Recap' }).click();
+  await expect(ready).toBeVisible();
+  expect(asked).toHaveLength(5);
+});
+
+test('a recap waits for the newest months, and a saved one opens without the site', async ({ page, context }) => {
+  await page.clock.setFixedTime(new Date(2027, 0, 5, 12));
+  const asked = [];
+  let down = false;
+  await context.route('https://api.chess.com/**', (route) => {
+    const url = route.request().url();
+    if (down) return route.abort();
+    if (url.endsWith('/archives')) return route.fulfill({ json: { archives: ['x/2025/06', 'x/2026/06'] } });
+    const m = /games\/(.*)$/.exec(url)?.[1];
+    if (!m) return route.fulfill({ json: {} });
+    asked.push(m);
+    return route.fulfill({ json: { games: [{ ...GAME, url: URL + m, end_time: new Date(`${m}/10`) / 1000 }] } });
+  });
+  await remember(page, { username: 'Ann' });
+  await page.goto('/#/recap');
+  await expect(page.getByRole('heading', { name: 'your 2026' }).first()).toBeVisible();
+  down = true;
+  const before = asked.length;
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'your 2026' }).first()).toBeVisible();
+  await page.getByRole('button', { name: '2025' }).click(); // never made, and its months may have changed
+  await expect(page.getByRole('button', { name: 'Try again' })).toBeVisible();
+  expect(asked).toHaveLength(before);
 });

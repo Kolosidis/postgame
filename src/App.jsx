@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from 'react';
 import { Chess } from 'chess.js';
-import { BookOpen, ChartLine, ChessKnight, Code, Flag, History, Swords, Target } from 'lucide-react';
+import { BookOpen, ChartLine, ChessKnight, Code, Flag, History, Sparkles, Swords, Target } from 'lucide-react';
 import PageGhost from './components/PageGhost.jsx';
 import { viewFrom } from './lib/chesscom.js';
 import { REPORT } from './components/Crash.jsx';
@@ -17,6 +17,7 @@ const Openings = lazy(() => import('./pages/Openings.jsx'));
 const Analysis = lazy(() => import('./pages/Analysis.jsx'));
 const Review = lazy(() => import('./review/Review.jsx'));
 const Play = lazy(() => import('./pages/Play.jsx'));
+const Recap = lazy(() => import('./recap/Recaps.jsx'));
 const Guide = lazy(() => import('./pages/Guide.jsx'));
 
 const MENU = {
@@ -24,6 +25,7 @@ const MENU = {
   train: ['Train', Target],
   play: ['Play', Swords],
   analysis: ['Analysis', ChartLine],
+  recap: ['Recap', Sparkles],
 };
 
 // The page an address leads to, as { name, id }: `id` is a lesson, a position or a section, or ''.
@@ -165,6 +167,7 @@ export default function App() {
         {page?.name === 'train' && <Train id={page.id} />}
         {page?.name === 'analysis' && <Analysis key={page.id} text={page.id} />}
         {page?.name === 'play' && <Play key={page.id} from={page.id} />}
+        {page?.name === 'recap' && <Recap />}
         {page?.name === 'guide' && <Guide at={page} />}
         {loading && <PageGhost page={null} label="Opening the shared game…" />}
         {game && <Review key={game.share + game.start} {...game} />}

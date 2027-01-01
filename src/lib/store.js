@@ -27,6 +27,15 @@ export function readObject(key) {
   }
 }
 
+// Who this browser belongs to: the player practice and progress are kept for. `user` is '' at first.
+export const savedPlayer = () => ({
+  user: storage.getItem('username') ?? '',
+  site: storage.getItem('site') === 'lichess' ? 'lichess' : 'chesscom',
+});
+
+// The story watched last, kept under 'story'.
+export const storyKey = ({ site, user }, year) => `${site}/${user}/${year}`;
+
 export const hasReview = (id) => storage.getItem(PREFIX + id) !== null;
 
 // Returns the stored evaluations, or null if missing or damaged.
