@@ -248,6 +248,35 @@ test('squares a piece can go to are marked for a tap and during a drag', async (
   await expect(marked).toHaveCount(0);
 });
 
+test('a piece let go quickly lands where it was let go, or stays when that is beside the board', async ({ page }) => {
+  await page.goto('/#/analysis/4k3/8/8/3p4/8/2N5/8/4K3_w_-_-_0_1');
+  await expect(square(page, 'c3').locator('[data-piece="wN"]')).toBeVisible();
+  // Over one square for a while, then on to the next place and let go before the page can draw that.
+  const flick = async (from, over, to) => {
+    const centre = async (name) => {
+      const b = await square(page, name).boundingBox();
+      return [b.x + b.width / 2, b.y + b.height / 2];
+    };
+    await page.mouse.move(...(await centre(from)));
+    await page.mouse.down();
+    await page.mouse.move(...(await centre(over)), { steps: 5 });
+    await page.waitForTimeout(200);
+    await page.evaluate(
+      ([x, y]) => {
+        for (const type of ['pointermove', 'pointerup'])
+          document.dispatchEvent(new PointerEvent(type, { bubbles: true, isPrimary: true, clientX: x, clientY: y }));
+      },
+      to ? await centre(to) : [2, 2],
+    );
+    await page.mouse.up();
+  };
+  await flick('c3', 'd5');
+  await expect(square(page, 'c3').locator('[data-piece="wN"]')).toHaveCount(1);
+  await expect(square(page, 'd5').locator('[data-piece="bP"]')).toHaveCount(1);
+  await flick('c3', 'd4', 'd5');
+  await expect(square(page, 'd5').locator('[data-piece="wN"]')).toHaveCount(1);
+});
+
 test('a game against a bot survives a reload and can be reviewed', async ({ page }) => {
   await page.goto('/#/play');
   await page.getByRole('button', { name: 'Start the game' }).click();

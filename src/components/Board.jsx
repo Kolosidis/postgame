@@ -19,6 +19,15 @@ const LOOK = {
   lightSquareNotationStyle: { color: 'var(--sq-note)' },
 };
 
+// The square a dragged piece is let go on, or null beside the board. The library names the square it last drew the
+// piece on (`drawn`), which is the one before when the piece is let go quickly. With the keyboard that one is right.
+function releasedOn(board, drawn) {
+  const e = window.event; // the library doesn't pass on the event that ended the drag
+  if (e?.type !== 'pointerup') return drawn;
+  const under = document.elementsFromPoint(e.clientX, e.clientY);
+  return under.find((el) => el.dataset.square && board.contains(el))?.dataset.square ?? null;
+}
+
 // The one chessboard of the app. `playable` is the position a move can be made in (null: look only)
 // and `onMove` gets the move as UCI ("e2e4"). `last` highlights a move, `badge` rates it.
 // `flash` ({ to, good }, a new object each time) lights a square up green or red for a moment.
@@ -101,7 +110,8 @@ export default function Board({
           boardOrientation: orientation,
           allowDragging: !!playable || !!onEdit,
           canDragPiece: ({ square }) => !!onEdit || mine(square),
-          onPieceDrop: ({ sourceSquare, targetSquare }) => {
+          onPieceDrop: ({ sourceSquare, targetSquare: drawn }) => {
+            const targetSquare = releasedOn(box.current, drawn);
             if (onEdit) {
               if (sourceSquare !== targetSquare) onEdit(sourceSquare, targetSquare);
               return true;
