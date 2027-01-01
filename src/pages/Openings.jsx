@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { memo, useDeferredValue, useState } from 'react';
 import { Mini } from '../components/Cards.jsx';
 import { ALL, LESSONS, lessonSteps } from '../content/lessons.js';
 import Select from '../components/Select.jsx';
@@ -28,7 +28,9 @@ const kept = { q: '', side: '', level: '' };
 
 function Index() {
   useTitle('Openings');
-  const [{ q, side, level }, setFind] = useState(kept);
+  const [find, setFind] = useState(() => ({ ...kept })); // a copy, as `set` changes `kept` itself
+  // The list follows a moment later: many boards take time to draw, and typing should not wait for them.
+  const { q, side, level } = useDeferredValue(find);
   const set = (change) => {
     Object.assign(kept, change);
     setFind({ ...kept });
@@ -64,19 +66,19 @@ function Index() {
             type="search"
             aria-label="Search openings"
             placeholder="Search a name, a trap or moves, like e4 c5"
-            value={q}
+            value={find.q}
             onChange={(e) => set({ q: e.target.value })}
           />
           <Select
             label="Side"
             options={{ '': 'Both sides', white: 'You play White', black: 'You play Black' }}
-            value={side}
+            value={find.side}
             onChange={(v) => set({ side: v })}
           />
           <Select
             label="Level"
             options={{ '': 'Any level', ...Object.fromEntries(LEVELS.map((x) => [x, x])) }}
-            value={level}
+            value={find.level}
             onChange={(v) => set({ level: v })}
           />
         </div>
@@ -98,7 +100,7 @@ function Index() {
           <ul className="lessons">
             {some.map((l) => (
               <li key={l.id}>
-                <Row lesson={l} name={l.name} done={done} moves={!narrow} />
+                <Row lesson={l} name={l.name} done={done} pictured />
                 {!narrow && <Variations list={ALL.filter((v) => v.family === l.id && v.id !== l.id)} done={done} />}
               </li>
             ))}
@@ -110,22 +112,22 @@ function Index() {
 }
 
 // Where the lesson ends, with its last move lit up.
-function LastMove({ lesson }) {
-  const { fen, to } = useMemo(() => lessonSteps(lesson.moves).at(-1), [lesson]);
+const LastMove = memo(({ lesson }) => {
+  const { fen, to } = lessonSteps(lesson.moves).at(-1);
   return <Mini fen={fen} from="a8" to="h1" hot={to} flip={lesson.side === 'black'} />;
-}
+});
 
-function Row({ lesson, name, done, moves }) {
+function Row({ lesson, name, done, pictured }) {
   return (
-    <a href={`#/openings/${lesson.id}`} className={moves ? 'pictured' : undefined}>
-      {moves && (
+    <a href={`#/openings/${lesson.id}`} className={pictured ? 'pictured' : undefined}>
+      {pictured && (
         <span className="art whole">
           <LastMove lesson={lesson} />
         </span>
       )}
       <span className="foe">
         <strong>{name}</strong>
-        {moves && <span>{numbered(lesson.starts[0])}</span>}
+        {pictured && <span>{numbered(lesson.starts[0])}</span>}
         <span>{lesson.suits}</span>
       </span>
       <span className="meta">

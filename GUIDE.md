@@ -208,9 +208,9 @@ Press **Train** at the top of any page.
 
 ![The drill: a position, a move and two answers](docs/images/safe-moves.png)
 
-**Puzzle rush.** As many puzzles as you can in three minutes. They start easy and get harder, and after a wrong move the next one comes. Your best score is kept. It doesn't change your puzzle level or the daily plan.
+**Puzzle sprint.** As many puzzles as you can in three minutes. They start easy and get harder, and after a wrong move the next one comes. Your best score is kept. It doesn't change your puzzle level or the daily plan.
 
-![Puzzle rush, with the time left and the score](docs/images/puzzle-rush.png)
+![Puzzle sprint, with the time left and the score](docs/images/puzzle-sprint.png)
 
 **Find the square.** The app names a square, such as f7, and you tap it. One minute, for learning to read chess moves.
 

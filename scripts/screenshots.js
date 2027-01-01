@@ -201,7 +201,7 @@ async function lessonsAndAnalysis() {
   await open('#/train/rush');
   await button('Start').click();
   await heading(/Find the best move/);
-  await shot('puzzle-rush');
+  await shot('puzzle-sprint');
   await open('#/play/r1bqkb1r/ppp2ppp/2n5/3np1N1/2B5/8/PPPP1PPP/RNBQK2R_w_KQkq_-_0_6');
   await heading('Play bots');
   await shot('bot-from-position');

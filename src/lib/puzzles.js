@@ -48,7 +48,7 @@ function near(list, level, random) {
   return best[Math.floor(random() * best.length)] ?? null;
 }
 
-// Puzzle rush: easy at first, harder with every solved one. `used` holds the ids already shown.
+// Puzzle sprint: easy at first, harder with every solved one. `used` holds the ids already shown.
 export const rushPuzzle = (list, solved, used, random = Math.random) =>
   near(
     list.filter(([id]) => !used.has(id)),

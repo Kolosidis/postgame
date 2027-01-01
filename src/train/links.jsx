@@ -17,7 +17,7 @@ export const SAFE = [
   'Is this move safe?',
   'Spot the move that loses a piece, before you play it.',
 ];
-export const RUSH = ['#/train/rush', <RushArt />, 'Puzzle rush', 'As many puzzles as you can in three minutes.'];
+export const RUSH = ['#/train/rush', <RushArt />, 'Puzzle sprint', 'As many puzzles as you can in three minutes.'];
 export const SQUARES = [
   '#/train/squares',
   <SquaresArt />,

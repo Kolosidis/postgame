@@ -119,7 +119,7 @@ test('weak opponents err more, and full strength never does', () => {
   ); // for Black, low is good
 });
 
-test('puzzle rush gets harder and never repeats, and only a better score is kept', () => {
+test('puzzle sprint gets harder and never repeats, and only a better score is kept', () => {
   const list = [
     ['a', 600],
     ['b', 700],

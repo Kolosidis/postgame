@@ -392,7 +392,7 @@ test('the last part of the plan ends it', async ({ page }) => {
   await expect(page.getByRole('heading', { name: '3 days in a row. Well played!' })).toBeVisible();
   await expect(page.getByText('5 more days and it becomes a queen.')).toBeVisible();
   await expect(page.locator('.walk .now')).toHaveText('Day 3');
-  await expect(page.getByRole('link', { name: /^Puzzle rush/ })).toBeVisible();
+  await expect(page.getByRole('link', { name: /^Puzzle sprint/ })).toBeVisible();
 });
 
 test('a complete beginner can learn how the pieces move', async ({ page }) => {
@@ -639,7 +639,7 @@ test('other pieces can be chosen, and a right move lights up', async ({ page }) 
   expect(await page.evaluate(() => window.lit)).toMatch(/#3fae5a|#d9483b/);
 });
 
-test('puzzle rush counts a solved puzzle and moves on after a wrong move', async ({ page }) => {
+test('puzzle sprint counts a solved puzzle and moves on after a wrong move', async ({ page }) => {
   await page.addInitScript(() => {
     Math.random = () => 0;
   }); // always the puzzle closest to the level
@@ -963,6 +963,19 @@ test('the browser runs only the site’s own code, and blocks nothing the pages 
     return [!!window.strange, reached];
   });
   expect(strange).toEqual([false, false]);
+});
+
+test('openings keep their pictures when a level or a search narrows them', async ({ page }) => {
+  await page.goto('/#/openings');
+  const cards = page.locator('.lessons > li');
+  const pictured = cards.filter({ has: page.locator('.mini') });
+  await choose(page, 'Level', 'Harder');
+  await expect(cards.filter({ hasText: 'Easy to start' })).toHaveCount(0);
+  await expect(pictured).toHaveCount(await cards.count());
+  await choose(page, 'Level', 'Any level');
+  await page.getByRole('searchbox', { name: 'Search openings' }).fill('fried liver');
+  await expect(cards).toHaveCount(2); // the Italian Game, and its variation with the trap
+  await expect(pictured).toHaveCount(2);
 });
 
 test('coming back to an open app offers the new version', async ({ page }) => {

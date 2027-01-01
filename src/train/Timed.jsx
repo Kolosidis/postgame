@@ -10,7 +10,7 @@ import { useTitle } from '../lib/title.js';
 
 const GAMES = {
   rush: {
-    name: 'Puzzle rush',
+    name: 'Puzzle sprint',
     seconds: 180,
     unit: 'solved',
     Round: Rush,
