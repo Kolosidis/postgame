@@ -153,7 +153,7 @@ Most ratings depend on how much a move lowers your chance of winning.
 
 **Accuracy** is a score out of 100 for the whole game. It is tuned to be close to Chess.com's, but it won't be identical: in testing it was about 6 points away on average. Move ratings can differ too, because Chess.com doesn't publish its full method.
 
-**Played like about 1450** is a rough guess of how strong a player was in this one game. It starts at the average rating of both players, then goes up or down by how unusual their accuracy is at that level and in a game of that length. One game says little: an easy game can make it too high, and a hard one too low. It only shows when both ratings are known and both players made at least ten moves. Your average over more games, in **Your progress** on the Train page, says more.
+**Played like about 1450** is a rough guess of how strong a player was in this one game. It starts at the average rating of both players, then goes up or down by how unusual their accuracy is at that level and in a game of that length. A short game counts for less: it has its full effect from 30 moves each. One game says little: an easy game can make it too high, and a hard one too low. It only shows when both ratings are known and both players made at least ten moves. Your average over more games, in **Your progress** on the Train page, says more.
 
 ## Exploring your own ideas
 

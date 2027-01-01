@@ -207,12 +207,15 @@ function Games({ games }) {
   const before = averages(games.slice(-2 * half, -half)).accuracy;
   const recent = averages(games.slice(-half)).accuracy;
   const change = recent - before;
-  const usual = usualLevel(games);
+  const usual = usualLevel(gameLog());
   return (
     <div className="card games-table">
       {usual && (
         <p>
-          In your last {usual.games} rated games you played like about <strong>{usual.rating}</strong>.
+          In your last {usual.games} rated games you played like{' '}
+          <b className="stat">
+            <small>about</small> {usual.rating}
+          </b>
         </p>
       )}
       {half >= 3 && (

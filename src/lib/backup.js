@@ -36,7 +36,8 @@ const VALID = {
     texts(g.user, g.date, g.foe, g.result) &&
     isRoute(g.route) &&
     Number.isFinite(g.accuracy) &&
-    Number.isFinite(g.serious),
+    Number.isFinite(g.serious) &&
+    (g.like == null || Number.isFinite(g.like)),
   trained: (x) => x === true,
   lessons: Number.isInteger,
   puzzles: Number.isInteger,
@@ -47,6 +48,7 @@ const VALID = {
 // When both sides have an entry, the one with more practice behind it stays.
 const BETTER = {
   cards: (a, b) => (a.learned ? Infinity : a.due) >= (b.learned ? Infinity : b.due),
+  log: (a, b) => !!a.like && !b.like, // reviewed again since the backup
   lessons: (a, b) => a >= b,
   best: (a, b) => a >= b,
   puzzles: (a, b) => a === 0 || b !== 0,

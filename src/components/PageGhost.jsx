@@ -175,14 +175,20 @@ export function SummaryGhost() {
               <span>
                 <Words n={11} />
               </span>
-              <strong>
-                <Words n={4} />
-              </strong>
               <p>
+                <strong>
+                  <Words n={4} />
+                </strong>{' '}
                 <small>
-                  <Words n={22} />
+                  <Words n={8} />
                 </small>
               </p>
+              <small>
+                <Words n={11} />{' '}
+                <b className="stat">
+                  <Words n={10} />
+                </b>
+              </small>
               <Bone className="share" w="100%" h="10px" />
             </div>
           ))}

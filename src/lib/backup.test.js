@@ -114,3 +114,15 @@ test('a backup is due once there is enough to lose, and again a month after the 
   kept.backup = String(today() - 30);
   assert.equal(backupDue(), true);
 });
+
+test('an older backup leaves the ratings of reviewed games alone', async () => {
+  const game = { user: 'ann', date: '', foe: 'Bob', result: 'Won', route: '#/game/1', accuracy: 80, serious: 1 };
+  kept.log = JSON.stringify({ a: { ...game, like: 1200 }, b: game });
+  const log = { a: game, b: { ...game, like: 1300 }, c: { ...game, like: '1500' } };
+  await restoreBackup(JSON.stringify({ app: 'postgame', log }));
+  const after = Object.entries(JSON.parse(kept.log)).map(([id, g]) => [id, g.like]);
+  assert.deepEqual(after, [
+    ['a', 1200],
+    ['b', 1300],
+  ]);
+});

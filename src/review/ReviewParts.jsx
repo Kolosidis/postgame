@@ -48,7 +48,8 @@ export function LearnTab({ moves, review, headers, lesson, attack }) {
       <h2>What “played like” means</h2>
       <p>
         A rough guess from this one game. It starts at the average rating of both players, and goes up or down by how
-        unusual the accuracy is at that level. An easy game can make it too high, and a hard one too low.
+        unusual the accuracy is at that level, less in a short game. An easy game can make it too high, and a hard one
+        too low.
       </p>
       <h2>What the ratings mean</h2>
       <dl className="key">
@@ -378,7 +379,14 @@ function Overview({ moves, review, headers }) {
             <p>
               <strong>{review.accuracy[color]?.toFixed(1) ?? '–'}</strong> <small>accuracy</small>
             </p>
-            {like && <small>Played like about {like}</small>}
+            {like && (
+              <small>
+                Played like{' '}
+                <b className="stat">
+                  <small>about</small> {like}
+                </b>
+              </small>
+            )}
             <div className="parts share" aria-hidden="true">
               {rows
                 .filter((r) => r[color])

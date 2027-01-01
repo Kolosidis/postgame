@@ -365,7 +365,7 @@ test('the progress cards compare two weeks and lead to the games', async ({ page
   await expect(progress).toContainText('75.0');
   await expect(progress).toContainText('15.0 better than the week before');
   await expect(progress).toContainText('down from 4.0 the week before');
-  await expect(progress).toContainText('In your last 5 rated games you played like about 1050.');
+  await expect(progress).toContainText('In your last 5 rated games you played like about 1050');
   await expect(progress.getByRole('link', { name: 'Practise forks' })).toHaveAttribute('href', '#/train/puzzles-fork');
   await expect(progress.getByRole('link', { name: 'Won against Bob' })).toHaveCount(5);
   await progress.getByText('Show as a table').click();
@@ -375,6 +375,25 @@ test('the progress cards compare two weeks and lead to the games', async ({ page
     await page.setViewportSize({ width, height: 800 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
   }
+});
+
+test('the rating you played like looks past games that have none', async ({ page }) => {
+  const game = (n, like) => ({
+    user: like ? 'ann' : '',
+    side: 'white',
+    route: `#/game/chesscom/${n}`,
+    accuracy: 70,
+    like,
+    serious: 1,
+    foe: 'Bob',
+    result: 'Won',
+    date: `2026.01.${String(n).padStart(2, '0')}`,
+  });
+  const games = [...Array(31).keys()].map((i) => [`g${i}`, game(i + 1, i < 5 ? 1200 : null)]);
+  const bots = [...Array(10).keys()].map((i) => [`b${i}`, game(31, null)]);
+  await remember(page, { username: 'Ann', log: JSON.stringify(Object.fromEntries([...games, ...bots])) });
+  await page.goto('/#/train');
+  await expect(page.locator('.progress')).toContainText('In your last 5 rated games you played like about 1200');
 });
 
 test('the last part of the plan ends it', async ({ page }) => {
@@ -832,7 +851,7 @@ test('a review rates the game, and a bot plays on at the rating of the opponent'
   await page.getByLabel('More actions').click({ timeout: 40000 });
   await expect(page.getByRole('link', { name: /against a bot rated about 1700/ })).toBeVisible();
   await page.getByRole('button', { name: 'First position' }).click();
-  await expect(page.locator('.overview').getByText(/^Played like about \d+[05]0$/)).toHaveCount(2);
+  await expect(page.locator('.overview .side').filter({ hasText: /Played like about \d+[05]0$/ })).toHaveCount(2);
   await expect(page.locator('.evalbar span')).toHaveText(/^(0\.0|[+-]\d+\.\d)$/);
   for (let i = 0; i < 3; i++) await page.getByRole('button', { name: 'Next move' }).click();
   await more(page);
