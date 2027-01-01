@@ -17,8 +17,21 @@ globalThis.localStorage = {
   },
 };
 const { finish, solution, tick, today, todaysPlan } = await import('./train.js');
-const { answerPuzzle, bests, levels, listOf, nextPuzzle, rushPuzzle, saveBest, solvedOf, TOPICS, weakSpot } =
-  await import('./puzzles.js');
+const {
+  answerDaily,
+  answerPuzzle,
+  bests,
+  dailyPuzzle,
+  dailyResult,
+  levels,
+  listOf,
+  nextPuzzle,
+  rushPuzzle,
+  saveBest,
+  solvedOf,
+  TOPICS,
+  weakSpot,
+} = await import('./puzzles.js');
 const load = (name) => JSON.parse(readFileSync(new URL(name, import.meta.url)));
 const all = load('../content/puzzles.json');
 
@@ -143,4 +156,18 @@ test('the weak spot is the topic of most saved mistakes', () => {
   cards({ idea: 'fork' }, { idea: 'pin' }, { theme: 'tactics' }, { idea: 'pin', learned: true }, { theme: 'plan' });
   assert.equal(weakSpot(), 'fork');
   delete kept.cards;
+});
+
+test('the puzzle of the day changes daily, comes back late, and counts once', () => {
+  const ids = [...Array(1000).keys()].map((n) => dailyPuzzle(all, today() + n)[0]);
+  assert.equal(new Set(ids).size, 1000);
+  assert.equal(dailyPuzzle(all)[0], ids[0]);
+  delete kept.puzzles;
+  assert.equal(dailyResult(), null);
+  answerDaily(ids[0], today(), false);
+  answerDaily(ids[0], today(), true); // a second try
+  assert.equal(dailyResult(), false);
+  assert.equal(JSON.parse(kept.puzzles)[ids[0]], today());
+  kept.puzzles = JSON.stringify({ ...JSON.parse(kept.puzzles), _daily: today() - 1 });
+  assert.equal(dailyResult(), null);
 });

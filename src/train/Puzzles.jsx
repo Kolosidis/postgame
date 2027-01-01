@@ -7,17 +7,29 @@ import Board from '../components/Board.jsx';
 import { PlanNext } from './Plan.jsx';
 import Puzzle from './Puzzle.jsx';
 import all from '../content/puzzles.json';
-import { answerPuzzle, answerSafe, listOf, nextPuzzle, safeAt, solvedOf, TOPICS } from '../lib/puzzles.js';
+import {
+  answerDaily,
+  answerPuzzle,
+  answerSafe,
+  dailyPuzzle,
+  listOf,
+  nextPuzzle,
+  safeAt,
+  solvedOf,
+  TOPICS,
+} from '../lib/puzzles.js';
+import { dateText, dayOf } from '../lib/periods.js';
 import drill from '../content/safe.json';
 import { positionRoute } from '../lib/route.js';
 import { useSay } from '../lib/say.js';
 import { playMove } from '../lib/sound.js';
 import { useTitle } from '../lib/title.js';
-import { solution } from '../lib/train.js';
+import { solution, today } from '../lib/train.js';
 
-// `topic`: '' for the list, 'safe' for the drill, else a key of TOPICS.
+// `topic`: '' for the list, 'safe' for the drill, 'daily' for the puzzle of the day, else a key of TOPICS.
 export default function Puzzles({ topic }) {
   if (topic === 'safe') return <Safe />;
+  if (topic === 'daily') return <Daily />;
   return TOPICS[topic] ? <Trainer key={topic} topic={topic} /> : <Index />;
 }
 
@@ -85,6 +97,17 @@ function reasons({ fen, line }) {
   const score = makeScore(mate ? { mate } : { cp: 300 }, moves[0].color);
   return suggest(start, { score, lines: [{ score, pv: moves.map((m) => m.lan) }] }).reasons.join(' ');
 }
+// A puzzle from the list, as `Puzzle` takes it.
+function taskOf([, , fen, line]) {
+  const p = { fen, line };
+  return { ...p, text: reasons(p) };
+}
+
+const OnLichess = ({ id }) => (
+  <a className="button" href={`https://lichess.org/training/${id}`} target="_blank" rel="noreferrer">
+    See it on Lichess
+  </a>
+);
 
 // How the player is doing on this visit: the right answers and the tries.
 const Tally = ({ of: [right, tried] }) =>
@@ -99,11 +122,7 @@ function Trainer({ topic }) {
   const list = listOf(all, topic);
   const [now, setNow] = useState(() => nextPuzzle(list));
   const [tally, setTally] = useState([0, 0]); // right, tried
-  const puzzle = useMemo(() => {
-    if (!now) return null;
-    const p = { fen: now[2], line: now[3] };
-    return { ...p, text: reasons(p) };
-  }, [now]);
+  const puzzle = useMemo(() => now && taskOf(now), [now]);
   function onAnswer(right) {
     answerPuzzle(now[0], right);
     setTally(([a, b]) => [a + right, b + 1]);
@@ -120,9 +139,7 @@ function Trainer({ topic }) {
             next={{ label: 'Next puzzle', onClick: () => setNow(nextPuzzle(list)) }}
             more="More puzzles"
           >
-            <a className="button" href={`https://lichess.org/training/${now[0]}`} target="_blank" rel="noreferrer">
-              See it on Lichess
-            </a>
+            <OnLichess id={now[0]} />
           </PlanNext>
         </Puzzle>
       ) : (
@@ -138,6 +155,27 @@ function Trainer({ topic }) {
           </div>
         </section>
       )}
+    </main>
+  );
+}
+
+function Daily() {
+  useTitle('Puzzle of the day');
+  const [day] = useState(today); // stays when midnight passes, and so does the date
+  const [date] = useState(() => dateText(dayOf(new Date())));
+  const now = dailyPuzzle(all, day);
+  const puzzle = useMemo(() => taskOf(now), [now]);
+  return (
+    <main className="review lesson">
+      <LessonHead>
+        Puzzle of the day <small>{date}</small>
+      </LessonHead>
+      <Puzzle puzzle={puzzle} title={`Level ${now[1]}`} onAnswer={(right) => answerDaily(now[0], day, right)}>
+        <p>A new one comes tomorrow.</p>
+        <PlanNext kind="puzzles" next={{ label: 'More puzzles', href: '#/train/puzzles-mix' }} more="More puzzles">
+          <OnLichess id={now[0]} />
+        </PlanNext>
+      </Puzzle>
     </main>
   );
 }

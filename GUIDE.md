@@ -233,6 +233,8 @@ Press **Train** at the top of any page.
 
 ![A puzzle](docs/images/puzzle.png)
 
+**Puzzle of the day.** One position a day, below today's plan, and the same for everyone. It is neither very easy nor very hard. Only your first try counts: it changes your puzzle level and counts as one of the day's five puzzles. You can look at it again until the next one comes at midnight.
+
 **Is this move safe?** You see a position and a move, and decide whether it loses a piece. Then you see the opponent's best answer. This trains the check that prevents most beginner mistakes.
 
 ![The drill: a position, a move and two answers](docs/images/safe-moves.png)

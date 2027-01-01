@@ -48,6 +48,24 @@ function near(list, level, random) {
   return best[Math.floor(random() * best.length)] ?? null;
 }
 
+// The same puzzle for everyone on a day, neither very easy nor very hard. The step is a prime, so that none comes
+// back before all of them had their day, and the next day's has another topic.
+export function dailyPuzzle(all, day = today()) {
+  const list = listOf(all, 'mix').filter(([, rating]) => rating >= 800 && rating <= 1300);
+  return list[(day * 7919) % list.length];
+}
+// The first try at today's: true when it was right, false when it was missed, null before it.
+export function dailyResult() {
+  const { _daily, _dailyRight } = read();
+  return _daily === today() ? !!_dailyRight : null;
+}
+// Once it counts like any other puzzle. `day` is the one it was opened on: midnight may have passed since.
+export function answerDaily(id, day, right) {
+  if (read()._daily >= day) return;
+  answerPuzzle(id, right);
+  save('puzzles', JSON.stringify({ ...read(), _daily: day, _dailyRight: +right }));
+}
+
 // Puzzle sprint: easy at first, harder with every solved one. `used` holds the ids already shown.
 export const rushPuzzle = (list, solved, used, random = Math.random) =>
   near(

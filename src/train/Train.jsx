@@ -1,4 +1,4 @@
-import { RotateCcw } from 'lucide-react';
+import { CalendarDays, Check, RotateCcw } from 'lucide-react';
 import { lazy, Suspense } from 'react';
 import PageGhost from '../components/PageGhost.jsx';
 import { Ring } from '../components/Ring.jsx';
@@ -15,6 +15,7 @@ import Practice, { DAILY } from './Practice.jsx';
 import Progress from './Progress.jsx';
 import { usePlace } from '../lib/place.js';
 import { saveSettings, useSettings } from '../lib/settings.js';
+import { dailyResult } from '../lib/puzzles.js';
 import { cardStats, dueCards } from '../lib/train.js';
 import { useTitle } from '../lib/title.js';
 import { plural } from '../lib/words.js';
@@ -72,6 +73,9 @@ function Index() {
       <section>
         <Plan />
       </section>
+      <section>
+        <Daily />
+      </section>
       <KeepSafe />
       <section>
         <h2>Practise and play</h2>
@@ -90,6 +94,26 @@ function Index() {
         <Progress />
       </section>
     </main>
+  );
+}
+
+// The way to the puzzle of the day, and how it went.
+function Daily() {
+  const right = dailyResult();
+  const done = right !== null;
+  return (
+    <div className="card wide">
+      <Ring share={+done}>{right ? <Check /> : <CalendarDays />}</Ring>
+      <p>
+        <strong>Puzzle of the day.</strong>{' '}
+        {done
+          ? `${right ? 'Solved at the first try.' : 'Missed at the first try.'} A new one comes tomorrow.`
+          : 'One position from a real game, the same for everyone today.'}
+      </p>
+      <a className="button" href="#/train/puzzles-daily">
+        {done ? 'See it again' : 'Solve it'}
+      </a>
+    </div>
   );
 }
 

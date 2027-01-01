@@ -697,6 +697,36 @@ test('other pieces can be chosen, and a right move lights up', async ({ page }) 
   expect(await page.evaluate(() => window.lit)).toMatch(/#3fae5a|#d9483b/);
 });
 
+test('the puzzle of the day is the same for everyone, and counts once', async ({ page }) => {
+  const list = Object.values(JSON.parse(readFileSync('src/content/puzzles.json')))
+    .flat()
+    .filter((p) => p[1] >= 800 && p[1] <= 1300);
+  await page.goto('/#/train');
+  const day = await page.evaluate(() => Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 86400000));
+  const [, , , line] = list[(day * 7919) % list.length];
+  const card = page.locator('.card.wide').filter({ hasText: 'Puzzle of the day' });
+  for (const width of [1240, 800, 390, 320]) {
+    await page.setViewportSize({ width, height: 800 });
+    await expect(card).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  }
+  await card.getByRole('link', { name: 'Solve it' }).click();
+  await expect(page.getByRole('heading', { name: 'Puzzle of the day' })).toBeVisible();
+  const mine = line.split(' ').filter((_, i) => i % 2);
+  for (const uci of mine) {
+    await expect(page.getByLabel('Type a move')).toBeVisible();
+    await square(page, uci.slice(0, 2)).click();
+    await square(page, uci.slice(2, 4)).click();
+    const queen = page.getByRole('button', { name: 'queen', exact: true });
+    if (uci[4]) await queen.click();
+  }
+  await expect(page.getByText('A new one comes tomorrow.')).toBeVisible();
+  await expect(page.getByText('Today’s plan: 1 of 5')).toBeVisible();
+  await page.goBack();
+  await expect(card).toContainText('Solved at the first try.');
+  await expect(card.getByRole('link', { name: 'See it again' })).toBeVisible();
+});
+
 test('puzzle sprint counts a solved puzzle and moves on after a wrong move', async ({ page }) => {
   await page.addInitScript(() => {
     Math.random = () => 0;
@@ -1660,6 +1690,7 @@ for (const [name, address, file, username] of [
   ['the guide', '#/guide', 'Guide'],
   ['the puzzles', '#/train/puzzles', 'Puzzles'],
   ['a puzzle', '#/train/puzzles-fork', 'Puzzles'],
+  ['the puzzle of the day', '#/train/puzzles-daily', 'Puzzles'],
   ['a timed game', '#/train/rush', 'Timed'],
   ['a review', `#/pgn/${encodeURIComponent('1. e4 e5 2. Nf3 Nc6 1-0')}`, 'Review'],
 ])
