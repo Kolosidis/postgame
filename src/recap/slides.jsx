@@ -8,6 +8,7 @@ import {
   Clover,
   Crosshair,
   Crown,
+  DoorOpen,
   Flag,
   Flame,
   Gift,
@@ -15,6 +16,8 @@ import {
   Handshake,
   History,
   Hourglass,
+  IdCard,
+  LifeBuoy,
   MapPin,
   Maximize2,
   Medal,
@@ -22,6 +25,7 @@ import {
   Mountain,
   MoveDiagonal,
   Repeat,
+  Scale,
   Search,
   Shuffle,
   Sparkles,
@@ -42,8 +46,8 @@ import { Mini } from '../components/Cards.jsx';
 import { usePieces } from '../components/pieces.jsx';
 import { noon } from '../lib/periods.js';
 import { capital, plural } from '../lib/words.js';
-import { LEGENDS } from './legends.js';
-import { legendOf, photoOf } from './portraits.js';
+import { LEGENDS, likeOf } from './legends.js';
+import { legendOf, namesOf, photoOf } from './portraits.js';
 import SharePicture from './SharePicture.jsx';
 
 // What two players share, as [icon, more of it than usual, less of it].
@@ -101,6 +105,28 @@ const FOCUS = {
   ],
 };
 
+// How games end: [icon, name, the same in a title].
+const ENDS = {
+  resigned: [Flag, 'Resigned', 'by resigning'],
+  mate: [Crown, 'Mate', 'by mate'],
+  time: [Clock, 'On time', 'on time'],
+  draw: [Handshake, 'Draw', 'in a draw'],
+  left: [DoorOpen, 'Left', 'by leaving'],
+};
+const endLine = ([ending, games, won]) =>
+  ending === 'draw' ? `${plural(games, 'game')} without a winner.` : `That way you won ${won} and lost ${games - won}.`;
+// The styles of type.js: [what it means, its pieces, the name of its score].
+const TYPES = {
+  attacker: ['Checks, captures and sacrifices: you go for the king.', 'NQ', 'attack'],
+  defender: ['First your king is safe. Then nothing is given away.', 'KR', 'safety'],
+  sprinter: ['You want it decided, and soon.', 'QB', 'speed'],
+  marathoner: ['The longer the game, the better you feel.', 'KP', 'stamina'],
+};
+const VERSUS = { games: 'Games', score: 'Score', rating: 'Best rating', time: 'Lost on time' };
+// How many rows one of the two years wins: this one, or with -1 the one before. They share a row that is even.
+const ahead = (rows, side = 1) =>
+  rows.reduce((sum, [, before, now, less]) => sum + (1 + side * Math.sign(now - before) * (less ? -1 : 1)) / 2, 0);
+
 const number = (n) => n.toLocaleString('en');
 const signed = (n) => (n > 0 ? '+' : n < 0 ? '−' : '±') + Math.abs(n);
 const percent = (share) => `${Math.round(share * 100)}%`;
@@ -126,7 +152,11 @@ export function slidesOf(recap) {
     hours,
     mates,
     legend,
+    self,
   } = recap;
+  const like = likeOf(recap);
+  const star = legend && legendOf(self ?? like[0].id);
+  const others = legend?.filter((l) => l.id !== self);
   const over = year < new Date().getFullYear();
   const change = changeOf(rating);
   const [focus, why, picture, to, train] = FOCUS[recap.focus.kind](recap.focus);
@@ -237,6 +267,27 @@ export function slidesOf(recap) {
         </>
       ),
     },
+    recap.ends && {
+      id: 'ends',
+      colour: 'cream',
+      icon: Flag,
+      kicker: 'Most of your games end',
+      title: ENDS[recap.ends[0][0]][2],
+      line: endLine(recap.ends[0]),
+      art: (
+        <Bars
+          rows={recap.ends.map(([ending, n]) => {
+            const [Icon, name] = ENDS[ending];
+            return [
+              <>
+                <Icon /> {name}
+              </>,
+              n,
+            ];
+          })}
+        />
+      ),
+    },
     rating && {
       id: 'rating',
       colour: 'mint',
@@ -256,6 +307,22 @@ export function slidesOf(recap) {
               your peak, {dayIn(rating.day, 'short')}
             </Fact>
           </Facts>
+        </>
+      ),
+    },
+    recap.versus && {
+      id: 'versus',
+      colour: 'green',
+      icon: Scale,
+      kicker: 'You against last year’s you',
+      title: `${points(ahead(recap.versus))} to ${points(ahead(recap.versus, -1))}`,
+      line: ['Last year’s you wins.', 'Nobody wins.', 'This year’s you wins.'][
+        1 + Math.sign(ahead(recap.versus) - ahead(recap.versus, -1))
+      ],
+      art: (
+        <>
+          <Versus rows={recap.versus} year={year} />
+          {!over && <p className="note">Both years up to this day.</p>}
         </>
       ),
     },
@@ -297,6 +364,24 @@ export function slidesOf(recap) {
             </Fact>
             <Fact icon={Crown} name={upset.foe}>
               your opponent
+            </Fact>
+          </Facts>
+        </>
+      ),
+    },
+    recap.comebacks && {
+      id: 'comebacks',
+      colour: 'red',
+      icon: LifeBuoy,
+      kicker: 'You were lost. Then you won',
+      title: recap.comebacks.games,
+      line: `${recap.comebacks.games === 1 ? 'game' : 'games'} after being a whole rook or more behind.`,
+      art: (
+        <>
+          <Mini {...WHOLE} {...recap.comebacks.board} />
+          <Facts>
+            <Fact icon={Trophy} name={`Down ${recap.comebacks.behind >= 9 ? 'a queen' : 'a rook'} or more`}>
+              and still beat {recap.comebacks.name}, {dayIn(recap.comebacks.day)}
             </Fact>
           </Facts>
         </>
@@ -371,48 +456,85 @@ export function slidesOf(recap) {
         </>
       ),
     },
+    recap.type && {
+      id: 'type',
+      colour: 'night',
+      icon: IdCard,
+      kicker: 'If your chess had a name',
+      title: recap.type.name,
+      line: TYPES[recap.type.style][0],
+      art: (
+        <>
+          <div className="five pair">
+            {[...TYPES[recap.type.style][1]].map((p) => (
+              <Piece key={p} name={p} />
+            ))}
+          </div>
+          <Bars
+            most={100}
+            rows={Object.entries(recap.type.scores).map(([style, n]) => [
+              capital(TYPES[style][2]),
+              n,
+              style === recap.type.style ? 'good' : undefined,
+            ])}
+          />
+          <p className="note">
+            50 is usual for players online. You play {percent(recap.type.share)} of your games{' '}
+            {recap.type.part === 'night' ? 'at night' : `in the ${recap.type.part}`}.
+          </p>
+        </>
+      ),
+    },
     legend && {
       id: 'legends',
       colour: 'dark',
       icon: Search,
       kicker: `We looked at ${LEGENDS.length} legends`,
-      title: 'One plays like you',
+      title: self ? 'One of them is you' : like.length > 1 ? 'Three play like you' : 'One plays like you',
       art: (
         <div className="wall">
           {LEGENDS.map(({ id }) => (
-            <Portrait key={id} id={id} className={id === legend[0].id ? 'found' : undefined} />
+            <Portrait
+              key={id}
+              id={id}
+              className={(self ? id === self : like.some((l) => l.id === id)) ? 'found' : undefined}
+            />
           ))}
         </div>
       ),
     },
-    legend && {
-      id: 'legend',
-      colour: 'red',
-      icon: Crown,
-      kicker: 'This year you played like',
-      title: legendOf(legend[0].id).name,
-      line: legendOf(legend[0].id).about,
-      art: (
-        <>
-          <Portrait id={legend[0].id} className="large" />
-          <Facts>
-            {legend[0].shared.slice(0, 2).map((habit) => (
-              <Shared key={habit[0]} habit={habit} />
-            ))}
-          </Facts>
-          <p className="note">This is about style, not strength. {creditOf(legendOf(legend[0].id))}</p>
-        </>
-      ),
-    },
+    legend &&
+      (self || like.length === 1) && {
+        id: 'legend',
+        colour: 'red',
+        icon: Crown,
+        kicker: self ? 'No need to guess. You are' : 'This year you played like',
+        title: star.name,
+        line: star.about,
+        art: (
+          <>
+            <Portrait id={star.id} className="large" />
+            <Facts>
+              {legend
+                .find((l) => l.id === star.id)
+                .shared.slice(0, 2)
+                .map((habit) => (
+                  <Shared key={habit[0]} habit={habit} />
+                ))}
+            </Facts>
+            <p className="note">This is about style, not strength. {creditOf(star)}</p>
+          </>
+        ),
+      },
     legend && {
       id: 'others',
       colour: 'peach',
       icon: Medal,
-      kicker: 'And a little like',
+      kicker: self ? 'Who plays like you?' : like.length > 1 ? 'This year you were a mix of' : 'And a little like',
       title: 'these three',
       art: (
         <ul className="three">
-          {legend.slice(1, 4).map(({ id, shared }) => (
+          {(self || like.length > 1 ? others.slice(0, 3) : others.slice(1, 4)).map(({ id, shared }) => (
             <li key={id}>
               <Portrait id={id} />
               <p>
@@ -451,9 +573,9 @@ export function slidesOf(recap) {
           <div className="sum">
             {legend && (
               <p>
-                <Portrait id={legend[0].id} />
+                <Portrait id={like[0].id} />
                 <span>
-                  <b>{legendOf(legend[0].id).name}</b>
+                  <b>{namesOf(like)}</b>
                   you played like
                 </span>
               </p>
@@ -559,8 +681,30 @@ function Heat({ name, visits, piece, counts }) {
     </div>
   );
 }
-function Bars({ rows }) {
-  const most = Math.max(...rows.map(([, n]) => n));
+function Versus({ rows, year }) {
+  const show = (what, n) => (what === 'score' || what === 'time' ? percent(n) : number(n));
+  return (
+    <table className="compared">
+      <thead>
+        <tr>
+          <td />
+          <th scope="col">{year - 1}</th>
+          <th scope="col">{year}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map(([what, before, now, less]) => (
+          <tr key={what}>
+            <th scope="row">{VERSUS[what]}</th>
+            <td className={(less ? before < now : before > now) ? 'better' : undefined}>{show(what, before)}</td>
+            <td className={(less ? now < before : now > before) ? 'better' : undefined}>{show(what, now)}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+function Bars({ rows, most = Math.max(...rows.map(([, n]) => n)) }) {
   return (
     <ul className="bars">
       {rows.map(([name, n, tone], i) => (

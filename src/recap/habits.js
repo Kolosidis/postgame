@@ -43,6 +43,16 @@ export function capturesIn(sans) {
   });
 }
 
+// Who is ahead after each move, in pawns, seen from the side that moves on the even (0) or odd (1) half-moves.
+export function balanceOf(sans, me, taken = capturesIn(sans)) {
+  let balance = 0;
+  return taken.map((piece, i) => {
+    const promoted = /=([QRBN])/.exec(sans[i])?.[1];
+    const gain = worth(piece) + (promoted ? worth(promoted) - 1 : 0);
+    return (balance += i % 2 === me ? gain : -gain);
+  });
+}
+
 // One game from one side: a number for each habit, or null where the game says nothing about it. Draws are left out:
 // many of them are agreed early, which hides how somebody plays.
 export function habitsOf(sans, side, result) {
@@ -53,13 +63,9 @@ export function habitsOf(sans, side, result) {
   const castled = [0, 1].map((who) => sans.find((san, i) => i % 2 === who && san.startsWith('O-O'))?.slice(0, 5));
   const taken = capturesIn(sans);
 
-  let balance = 0;
   let behind = 0;
   let gave = false;
-  taken.forEach((piece, i) => {
-    const promoted = /=([QRBN])/.exec(sans[i])?.[1];
-    const gain = worth(piece) + (promoted ? worth(promoted) - 1 : 0);
-    balance += i % 2 === me ? gain : -gain;
+  balanceOf(sans, me, taken).forEach((balance) => {
     behind = balance <= -BEHIND ? behind + 1 : 0;
     gave ||= behind >= FOR;
   });

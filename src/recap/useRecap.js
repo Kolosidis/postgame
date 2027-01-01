@@ -11,7 +11,7 @@ const WAITS = [2000, 8000]; // ms before asking again, when a site refuses or th
 // Finished recaps are kept in this browser, because making one asks the site for every month of the year.
 // Change the number when what recapOf() returns changes.
 // ponytail: they are never cleared, at some 20 kB each. Drop the oldest if people look up hundreds of players.
-const keyOf = (site, user, year) => `recap1:${site}/${user.toLowerCase()}/${year}`;
+const keyOf = (site, user, year) => `recap2:${site}/${user.toLowerCase()}/${year}`;
 
 // A recap made after the year was over stays. Before that it gets new games once a day.
 export const isFresh = (at, year, now = Date.now()) => at >= Date.UTC(year + 1, 0, 2) || now - at < DAY;
@@ -41,22 +41,26 @@ async function gamesOf({ site, user }, month, signal, max) {
 
 async function makeRecap(player, year, signal, onProgress) {
   const { user, months } = player;
-  const inYear = months.filter((m) => m.startsWith(`${year}/`));
-  const games = [];
-  for (const [i, month] of inYear.entries()) {
-    onProgress(i / inYear.length);
-    games.push(...(await gamesOf(player, month, signal, MOST)));
+  const wanted = months.filter((m) => m >= `${year - 1}/` && m < `${year + 1}/`);
+  const all = [];
+  for (const [i, month] of wanted.entries()) {
+    onProgress(i / wanted.length);
+    all.push(...(await gamesOf(player, month, signal, MOST)));
   }
+  const gamesIn = (y) => all.filter((g) => g.month.startsWith(`${y}/`));
+  // While the year goes on, the year before counts only up to the same day.
+  const sameDay = new Date().setFullYear(new Date().getFullYear() - 1) / 1000;
+  const before = gamesIn(year - 1).filter((g) => year < new Date().getFullYear() || g.end_time <= sameDay);
   // The rating before the year: of the last game at that speed in the twelve months played before it.
   const earlier = async (speed) => {
     for (const month of months.filter((m) => m < `${year}/`).slice(0, 12)) {
-      const last = (await gamesOf(player, month, signal)).find((g) => g.time_class === speed);
+      const last = (await gamesOf(player, month, signal, MOST)).find((g) => g.time_class === speed);
       const me = last && [last.white, last.black].find((p) => p.username.toLowerCase() === user.toLowerCase());
       if (Number.isFinite(me?.rating)) return me.rating;
     }
     return null;
   };
-  const recap = await recapOf(games, user, year, earlier);
+  const recap = await recapOf(gamesIn(year), user, year, earlier, before);
   read.clear(); // the recap is all that is needed from here on
   return recap;
 }

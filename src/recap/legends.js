@@ -1,4 +1,5 @@
 // The players the recap compares with. Their habits are in habits.json, measured by scripts/legends.js.
+import { siteOf } from '../lib/sites.js';
 import habits from './habits.json' with { type: 'json' };
 
 // Portraits from Wikimedia Commons, cropped and made black and white. `by` is missing where nobody knows the photographer.
@@ -274,6 +275,18 @@ export const LEGENDS = [
     },
   },
 ];
+
+// Accounts that are known to belong to a legend. Anybody can take a famous name, so only add one that is confirmed.
+const ACCOUNTS = { 'chesscom/magnuscarlsen': 'carlsen', 'lichess/drnykterstein': 'carlsen' };
+export const ownerOf = (url, user) => ACCOUNTS[`${siteOf(url)}/${user.toLowerCase()}`];
+
+// Who a recap says the player is like: the closest legend, or the first three when they are about as close.
+// A legend's own account is like the others.
+const NEAR = 1.15;
+export function likeOf({ legend, self }) {
+  const others = (legend ?? []).filter((l) => l.id !== self);
+  return others.slice(0, others[2]?.far <= others[0]?.far * NEAR ? 3 : 1);
+}
 
 const ENOUGH = 20; // games; from fewer the answer is mostly chance
 const MOST = 2.5; // a habit further from the usual than this says no more

@@ -186,7 +186,7 @@ Games you haven't reviewed can take up to a minute each, so the first run may ta
 
 ## Your year in chess
 
-Open **Recap** in the menu to see a recap of each year you played. It shows the player you searched for first, or the one you marked with **This is me**. Choose a year at the top. The recap of a year opens on its 1 December. It shows your wins, draws and losses, the square your pieces visited most, the pieces you captured, the player you met most, your rating, your favourite openings, your biggest upset, your best run, the hours you play best, the piece that gave the most checkmates, the chess legend you play like, and one thing to work on.
+Open **Recap** in the menu to see a recap of each year you played. It shows the player you searched for first, or the one you marked with **This is me**. Choose a year at the top. The recap of a year opens on its 1 December. It shows your wins, draws and losses, the square your pieces visited most, the pieces you captured, the player you met most, how your games end, your rating, this year against last year, your favourite openings, your biggest upset, the games you won from far behind, your best run, the hours you play best, the piece that gave the most checkmates, your chess type, the chess legend you play like, and one thing to work on.
 
 From 1 December until 10 January, the recap is also a story on your picture, next to your name on the **Games** page. Press the picture to watch it:
 
@@ -194,10 +194,15 @@ From 1 December until 10 January, the recap is also a story on your picture, nex
 - hold to pause
 - swipe down, or press **×** or `Esc`, to close
 
-**Watch as a story** on the **Recap** page does the same for any year. The last screen sums up your year and has **Share as a picture**. On a phone, and on computers that have a share menu, it opens the menu with your apps. Elsewhere the picture is copied and saved, and buttons open WhatsApp, Telegram, X or Facebook, where you can paste it.
+**Watch as a story** on the **Recap** page does the same for any year. The last screen sums up your year and has **Share as a picture**. The picture also shows your wins and losses as a bar, the player you met most, your comebacks and your chess type. On a phone, and on computers that have a share menu, it opens the menu with your apps. Elsewhere the picture is copied and saved, and buttons open WhatsApp, Telegram, X or Facebook, where you can paste it.
 
-**How the legend is found.** The app measures twelve habits in your games, such as how often you capture, give up material, trade queens early or castle late. It measured the same habits in the games of 27 great players, and picks the closest. It compares style, not strength. It needs 20 games, and is much surer with 100 or more.
+**How the legend is found.** The app measures twelve habits in your games, such as how often you capture, give up material, trade queens early or castle late. It measured the same habits in the games of 27 great players, and picks the closest, or a mix of three when they are about equally close. It compares style, not strength. It needs 20 games, and is much surer with 100 or more.
 
+**Your chess type.** The name joins the time of day you play most and the style that stands out most: attacker, defender, sprinter or marathoner. Each style has a score from 0 to 100, and 50 is usual for players online.
+
+**Comebacks** are games you won after being a rook or more behind for at least three moves.
+
+- This year against last year needs ten games in both years. In December it counts both years up to the same day.
 - A finished recap is saved in your browser, so the next time it opens at once. Until the year is over it is made again once a day, with your new games.
 - A screen is left out when there are too few games for it.
 - The rating change needs games from before that year.

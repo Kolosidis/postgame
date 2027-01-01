@@ -269,6 +269,43 @@
     text-align: center;
     --size: 2.5em;
   }
+  .pair {
+    --size: 4em;
+  }
+  .compared {
+    margin: 0;
+    border-collapse: separate;
+    border-spacing: 0 0.5em;
+    color: inherit;
+    :is(th, td) {
+      padding: 0.55em 0.5em;
+      border: 0;
+      background: none;
+      color: inherit;
+      font-weight: 700;
+      text-align: left;
+    }
+    thead :is(th, td) {
+      padding-block: 0;
+    }
+    tbody tr > * {
+      background: var(--soft);
+      &:first-child {
+        padding-left: 0.8em;
+        border-radius: 0.8em 0 0 0.8em;
+      }
+      &:last-child {
+        border-radius: 0 0.8em 0.8em 0;
+      }
+    }
+    tbody td {
+      font-size: 1.25em;
+      font-weight: 900;
+    }
+    .better {
+      color: #ffd15c;
+    }
+  }
   .facts {
     display: flex;
     gap: 0.5em;

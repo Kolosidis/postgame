@@ -1002,7 +1002,9 @@ test('coming back to an open app offers the new version', async ({ page }) => {
 });
 
 test('Train reminds of a backup once there is progress to lose', async ({ page }) => {
-  await page.addInitScript(() => (navigator.storage.persisted = async () => !!window.name));
+  let kept = false; // whether the browser promises to keep the data
+  await page.exposeFunction('isKept', () => kept);
+  await page.addInitScript(() => (navigator.storage.persisted = () => window.isKept()));
   await page.goto('/#/train');
   const reminder = page.getByText('Keep your progress safe.');
   await expect(page.getByRole('heading', { name: 'Train', exact: true })).toBeVisible();
@@ -1022,11 +1024,11 @@ test('Train reminds of a backup once there is progress to lose', async ({ page }
   );
   await page.reload();
   await expect(reminder).toBeVisible();
-  await page.evaluate(() => (window.name = 'kept')); // stays after a reload: now the browser keeps the data
+  kept = true;
   await page.reload();
   await expect(page.getByRole('heading', { name: 'Train', exact: true })).toBeVisible();
   await expect(reminder).toHaveCount(0);
-  await page.evaluate(() => (window.name = ''));
+  kept = false;
   await page.reload();
   const file = page.waitForEvent('download');
   await page.locator('main').getByRole('button', { name: 'Save a backup' }).click();
@@ -1920,4 +1922,32 @@ test('a finished month is asked for once, also after a reload', async ({ page, c
     await expect.poll(() => page.evaluate(savedMonths)).toBe(2);
   }
   expect(asked.toSorted()).toEqual(['2025/06', '2025/07']);
+});
+
+test('a recap with many games has the year before, the endings and the chess type', async ({ page, context }) => {
+  await page.clock.setFixedTime(new Date(2027, 0, 5, 12));
+  const long =
+    '1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. O-O Nf6 5. d3 d6 6. c3 a6 7. a4 h6 8. h3 O-O 9. Re1 Re8 10. Nbd2 Be6 1-0';
+  await context.route('https://api.chess.com/**', (route) => {
+    const url = route.request().url();
+    if (url.endsWith('/archives')) return route.fulfill({ json: { archives: ['x/2025/06', 'x/2026/06'] } });
+    const m = /games\/(.*)$/.exec(url)?.[1];
+    if (!m) return route.fulfill({ json: {} });
+    const games = [...Array(m.startsWith('2025') ? 12 : 24).keys()].map((i) => ({
+      ...GAME,
+      pgn: long,
+      url: `${URL}${m}${i}`,
+      end_time: new Date(`${m}/${i + 1} 21:00`) / 1000,
+    }));
+    return route.fulfill({ json: { games } });
+  });
+  await remember(page, { username: 'Ann' });
+  await page.setViewportSize({ width: 320, height: 700 });
+  await page.goto('/#/recap');
+  const recap = page.locator('.recaps');
+  await expect(recap.getByText('You against last year’s you')).toBeVisible();
+  await expect(recap.getByRole('row', { name: 'Games 12 24' })).toBeVisible();
+  await expect(recap.getByText('Most of your games end')).toBeVisible();
+  await expect(recap.getByRole('heading', { name: /^The evening / })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
 });
