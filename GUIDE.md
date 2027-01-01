@@ -153,6 +153,8 @@ Most ratings depend on how much a move lowers your chance of winning.
 
 **Accuracy** is a score out of 100 for the whole game. It is tuned to be close to Chess.com's, but it won't be identical: in testing it was about 6 points away on average. Move ratings can differ too, because Chess.com doesn't publish its full method.
 
+**Played like about 1450** is a rough guess of how strong a player was in this one game. It starts at the average rating of both players, then goes up or down by how unusual their accuracy is at that level and in a game of that length. One game says little: an easy game can make it too high, and a hard one too low. It only shows when both ratings are known and both players made at least ten moves. Your average over more games, in **Your progress** on the Train page, says more.
+
 ## Exploring your own ideas
 
 ![Exploring: a move tried on the board, with the engine's verdict](docs/images/review-explore.png)
@@ -273,7 +275,7 @@ To add many positions at once, run **Patterns** next to your game list. You only
 
 ![An endgame against the engine: checkmate with a queen](docs/images/endgame.png)
 
-**Your progress.** Three cards show your accuracy, your serious mistakes a game (mistakes, misses and blunders) and your puzzle level. The first two are about the last seven days, compared with the seven before. After three reviewed games they get a chart of your last 30 reviewed games: pick a game in it to open its review, or press **Show as a table**. The puzzle level gets its chart on your second day of puzzles. Below the cards is one thing to work on, with puzzles about it.
+**Your progress.** Three cards show your accuracy, your serious mistakes a game (mistakes, misses and blunders) and your puzzle level. The first two are about the last seven days, compared with the seven before. After three reviewed games they get a chart of your last 30 reviewed games: pick a game in it to open its review, or press **Show as a table**. After five reviewed games with ratings it also says what rating you played like on average, over the last 20 at most. A game you reviewed before this was added counts once you open its review again. The puzzle level gets its chart on your second day of puzzles. Below the cards is one thing to work on, with puzzles about it.
 
 ## Learning an opening
 

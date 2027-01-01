@@ -3,6 +3,7 @@ import { useEffect, useRef } from 'react';
 import { Ellipsis } from 'lucide-react';
 import { CLASSES, isBad, moveNumber, SIDE, THEMES } from '../chess/analysis.js';
 import { ATTACKS, BASICS, HABITS } from '../content/basics.js';
+import { playedLike } from '../chess/level.js';
 import { Badge, COLORS } from '../components/ratings.jsx';
 import Line from '../components/Line.jsx';
 import San from '../components/San.jsx';
@@ -44,6 +45,11 @@ export function LearnTab({ moves, review, headers, lesson, attack }) {
           <Overview moves={moves} review={review} headers={headers} />
         </>
       )}
+      <h2>What “played like” means</h2>
+      <p>
+        A rough guess from this one game. It starts at the average rating of both players, and goes up or down by how
+        unusual the accuracy is at that level. An easy game can make it too high, and a hard one too low.
+      </p>
       <h2>What the ratings mean</h2>
       <dl className="key">
         {Object.entries(CLASSES).map(([k, c]) => (
@@ -365,12 +371,14 @@ function Overview({ moves, review, headers }) {
     <div className="overview">
       {['White', 'Black'].map((key) => {
         const color = key[0].toLowerCase();
+        const like = playedLike(color, { accuracy: review.accuracy, headers, moves });
         return (
           <div key={key} className="side">
             <span>{playerName(headers, key)}</span>
             <p>
               <strong>{review.accuracy[color]?.toFixed(1) ?? '–'}</strong> <small>accuracy</small>
             </p>
+            {like && <small>Played like about {like}</small>}
             <div className="parts share" aria-hidden="true">
               {rows
                 .filter((r) => r[color])

@@ -2,6 +2,7 @@ import { Target, TrendingDown, TrendingUp } from 'lucide-react';
 import { Mini } from '../components/Cards.jsx';
 import { Ring } from '../components/Ring.jsx';
 import { Tile } from '../components/Tile.jsx';
+import { usualLevel } from '../chess/level.js';
 import { BASICS } from '../content/basics.js';
 import { levels, TOPICS, weakSpot } from '../lib/puzzles.js';
 import { averages, gameLog, weeks } from '../lib/train.js';
@@ -206,8 +207,14 @@ function Games({ games }) {
   const before = averages(games.slice(-2 * half, -half)).accuracy;
   const recent = averages(games.slice(-half)).accuracy;
   const change = recent - before;
+  const usual = usualLevel(games);
   return (
     <div className="card games-table">
+      {usual && (
+        <p>
+          In your last {usual.games} rated games you played like about <strong>{usual.rating}</strong>.
+        </p>
+      )}
       {half >= 3 && (
         <p>
           <strong>

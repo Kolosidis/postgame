@@ -341,6 +341,7 @@ test('the progress cards compare two weeks and lead to the games', async ({ page
     side: 'white',
     route: `#/game/chesscom/${ago}`,
     accuracy,
+    like: 1000 + accuracy,
     serious,
     foe: 'Bob',
     result: 'Won',
@@ -349,7 +350,13 @@ test('the progress cards compare two weeks and lead to the games', async ({ page
   const card = (n) => ({ user: 'ann', idea: 'fork', due: 0, streak: 0, loss: 20, move: { color: 'w', san: `N${n}` } });
   await remember(page, {
     username: 'Ann',
-    log: JSON.stringify({ a: game(9, 60, 4), b: game(3, 70, 2), c: game(2, 80, 1) }),
+    log: JSON.stringify({
+      y: game(20, 60, 4),
+      z: game(19, 60, 4),
+      a: game(9, 60, 4),
+      b: game(3, 70, 2),
+      c: game(2, 80, 1),
+    }),
     cards: JSON.stringify({ 'b#1': card(1), 'c#1': card(2) }),
   });
   await page.goto('/#/train');
@@ -358,11 +365,12 @@ test('the progress cards compare two weeks and lead to the games', async ({ page
   await expect(progress).toContainText('75.0');
   await expect(progress).toContainText('15.0 better than the week before');
   await expect(progress).toContainText('down from 4.0 the week before');
+  await expect(progress).toContainText('In your last 5 rated games you played like about 1050.');
   await expect(progress.getByRole('link', { name: 'Practise forks' })).toHaveAttribute('href', '#/train/puzzles-fork');
-  await expect(progress.getByRole('link', { name: 'Won against Bob' })).toHaveCount(3);
+  await expect(progress.getByRole('link', { name: 'Won against Bob' })).toHaveCount(5);
   await progress.getByText('Show as a table').click();
   await expect(page.locator('table.stats')).toHaveCSS('display', 'table'); // no other style shares its name
-  await expect(progress.getByRole('row')).toHaveCount(4);
+  await expect(progress.getByRole('row')).toHaveCount(6);
   for (const width of [1240, 800, 390, 320]) {
     await page.setViewportSize({ width, height: 800 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
@@ -824,6 +832,7 @@ test('a review rates the game, and a bot plays on at the rating of the opponent'
   await page.getByLabel('More actions').click({ timeout: 40000 });
   await expect(page.getByRole('link', { name: /against a bot rated about 1700/ })).toBeVisible();
   await page.getByRole('button', { name: 'First position' }).click();
+  await expect(page.locator('.overview').getByText(/^Played like about \d+[05]0$/)).toHaveCount(2);
   await expect(page.locator('.evalbar span')).toHaveText(/^(0\.0|[+-]\d+\.\d)$/);
   for (let i = 0; i < 3; i++) await page.getByRole('button', { name: 'Next move' }).click();
   await more(page);

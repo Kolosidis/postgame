@@ -1,6 +1,7 @@
 // Practice from the player's own mistakes, and a record of reviewed games. Kept in this browser.
 import { Chess } from 'chess.js';
 import { explain, toMove } from '../chess/analysis.js';
+import { playedLike } from '../chess/level.js';
 import { ENDGAMES } from '../content/basics.js';
 import { storage } from './storage.js';
 import { readObject, save } from './store.js';
@@ -80,6 +81,7 @@ export function recordGame({ id, side, moves, evals, items, accuracy, headers, r
           side,
           route,
           accuracy: accuracy[side[0]],
+          like: playedLike(side[0], { accuracy, headers, moves }),
           serious: count(...SERIOUS),
           foe: headers[side === 'white' ? 'Black' : 'White'],
           result: !won ? 'Drew' : won === side ? 'Won' : 'Lost',
