@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ChevronDown } from 'lucide-react';
 import html, { contents } from '../../GUIDE.md'; // made into HTML by vite.config.js
+import PhotoCredits from '../recap/PhotoCredits.jsx';
 import { useTitle } from '../lib/title.js';
 import { plain } from '../lib/words.js';
 
@@ -57,6 +58,7 @@ export default function Guide({ at }) {
       </button>
       <Topics reading={reading} />
       <article dangerouslySetInnerHTML={{ __html: article }} />
+      <PhotoCredits />
     </main>
   );
 }

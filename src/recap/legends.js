@@ -276,6 +276,9 @@ export const LEGENDS = [
   },
 ];
 
+// Photos in the public domain and under CC0 are free to use without naming anybody.
+export const needsCredit = ({ photo }) => photo.licence.startsWith('CC BY');
+
 // Accounts that are known to belong to a legend. Anybody can take a famous name, so only add one that is confirmed.
 const ACCOUNTS = { 'chesscom/magnuscarlsen': 'carlsen', 'lichess/drnykterstein': 'carlsen' };
 export const ownerOf = (url, user) => ACCOUNTS[`${siteOf(url)}/${user.toLowerCase()}`];

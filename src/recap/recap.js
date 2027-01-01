@@ -73,26 +73,19 @@ export async function recapOf(games, user, year, earlier = () => null, before = 
 
 const isMine = (i, side) => i % 2 === (side === 'white' ? 0 : 1);
 
-// Where a move lands, and with what. Castling counts for the king.
-function landing(san, side) {
-  if (!san.startsWith('O-O')) return { to: san.match(/[a-h][1-8]/g).at(-1), piece: pieceOf(san) };
-  return { to: (san.startsWith('O-O-O') ? 'c' : 'g') + (side === 'white' ? 1 : 8), piece: 'K' };
-}
+// Where a move lands. Castling counts for the king.
+const landing = (san, side) =>
+  san.startsWith('O-O')
+    ? (san.startsWith('O-O-O') ? 'c' : 'g') + (side === 'white' ? 1 : 8)
+    : san.match(/[a-h][1-8]/g).at(-1);
 
-// How often the player's own pieces landed on each square, and the favourite with its most frequent guest.
+// The square the player's own pieces landed on most, in an object because saved recaps have it that way.
 function squareIn(all) {
   const landings = all.flatMap(({ sans, side }) =>
     sans.filter((_, i) => isMine(i, side)).map((san) => landing(san, side)),
   );
-  const squares = Object.groupBy(landings, (l) => l.to);
-  const favourite = largest(squares);
-  if (!favourite) return null;
-  return {
-    name: favourite[0].to,
-    visits: favourite.length,
-    piece: largest(Object.groupBy(favourite, (l) => l.piece))[0].piece,
-    counts: Object.fromEntries(Object.entries(squares).map(([square, list]) => [square, list.length])),
-  };
+  const favourite = largest(Object.groupBy(landings, (square) => square));
+  return favourite ? { name: favourite[0] } : null;
 }
 
 // The pieces captured, by the player and by the opponents: { total, lost, pieces: [['Q', 12], …] }.

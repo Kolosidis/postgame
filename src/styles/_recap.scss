@@ -116,12 +116,6 @@
     box-shadow: inset 0 0 0 1px #14231b26; // the page has nearly the same colour
   }
 }
-.credits ul {
-  @include list(0.2rem);
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
-  margin-top: 0.5rem;
-  font-size: 0.9rem;
-}
 
 // A screen. Everything in it is measured in letters, so it grows with the size of the text around it. That size follows
 // the browser window: sizes that follow the box itself (container units) took seconds to work out.
@@ -186,9 +180,6 @@
   }
   > * {
     position: relative;
-  }
-  a:not(.go) {
-    color: inherit;
   }
   svg {
     flex: none;
@@ -364,22 +355,6 @@
     }
     b {
       text-align: right;
-    }
-  }
-  .popular {
-    display: grid;
-    grid-template: repeat(8, minmax(0, 1fr)) / repeat(8, minmax(0, 1fr));
-    gap: 0.15em;
-    width: 16em;
-    height: 16em;
-    margin: 0 auto;
-    --size: 100%;
-    > span {
-      border-radius: 0.3em;
-      background: color-mix(in srgb, #14523d var(--heat), #dbdecb);
-    }
-    .loved {
-      outline: 0.2em solid #ffd15c;
     }
   }
   .duel {

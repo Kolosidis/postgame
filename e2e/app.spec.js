@@ -156,6 +156,8 @@ test.describe('offline', () => {
     await expect(page.getByRole('heading', { name: 'Learn an opening' })).toBeVisible();
     await page.getByRole('link', { name: 'Guide', exact: true }).click();
     await expect(page.getByRole('heading', { name: 'Postgame user guide' })).toBeVisible();
+    await page.getByText('Photo credits').click();
+    await expect(page.getByRole('link', { name: /, CC BY-SA 2.0$/ }).first()).toBeVisible();
   });
 });
 
@@ -1004,7 +1006,8 @@ test('coming back to an open app offers the new version', async ({ page }) => {
 test('Train reminds of a backup once there is progress to lose', async ({ page }) => {
   let kept = false; // whether the browser promises to keep the data
   await page.exposeFunction('isKept', () => kept);
-  await page.addInitScript(() => (navigator.storage.persisted = () => window.isKept()));
+  // On the prototype: Safari's engine now and then makes navigator.storage anew, without what was put on it.
+  await page.addInitScript(() => (StorageManager.prototype.persisted = () => window.isKept()));
   await page.goto('/#/train');
   const reminder = page.getByText('Keep your progress safe.');
   await expect(page.getByRole('heading', { name: 'Train', exact: true })).toBeVisible();
@@ -1782,7 +1785,6 @@ test('the recap of a year: a story on the picture, and a page with every year', 
   await expect(story).toHaveCount(0);
 
   await page.getByRole('link', { name: 'Recap' }).click();
-  await expect(page.locator('.recaps').getByText('Your favourite square')).toBeVisible();
   await expect(page.locator('.recaps').getByText('You captured')).toBeVisible();
   await expect(page.locator('.years button')).toHaveText(['2026', '2025']); // 2027 opens on its 1 December
   await page.getByRole('button', { name: '2025' }).click();

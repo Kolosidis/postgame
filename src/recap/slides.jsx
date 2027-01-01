@@ -18,7 +18,6 @@ import {
   Hourglass,
   IdCard,
   LifeBuoy,
-  MapPin,
   Maximize2,
   Medal,
   Moon,
@@ -142,7 +141,6 @@ export function slidesOf(recap) {
     won,
     drawn,
     lost,
-    square,
     taken,
     rival,
     rating,
@@ -218,20 +216,6 @@ export function slidesOf(recap) {
               </Fact>
             </Facts>
           )}
-        </>
-      ),
-    },
-    square && {
-      id: 'square',
-      colour: 'cream',
-      icon: MapPin,
-      kicker: 'Your favourite square',
-      title: square.name,
-      line: `Your pieces landed there ${plural(square.visits, 'time')}, most often a ${nameOf(square.piece)}.`,
-      art: (
-        <>
-          <Heat {...square} />
-          <p className="note">The darker a square, the more often you moved there.</p>
         </>
       ),
     },
@@ -522,7 +506,7 @@ export function slidesOf(recap) {
                   <Shared key={habit[0]} habit={habit} />
                 ))}
             </Facts>
-            <p className="note">This is about style, not strength. {creditOf(star)}</p>
+            <p className="note">This is about style, not strength.</p>
           </>
         ),
       },
@@ -621,13 +605,6 @@ function sumOf({ total, won, rating, streak, taken, square, upset, mates, hours 
   return facts.slice(0, facts.length - (facts.length % 3));
 }
 
-export const creditOf = ({ photo: { by, licence, page } }) => (
-  <a href={page}>
-    Photo: {by && `${by}, `}
-    {licence}
-  </a>
-);
-
 // The year is known here, so days go without it.
 const dayIn = (day, month = 'long') => noon(day).toLocaleDateString('en-GB', { day: 'numeric', month });
 const monthOf = (day) => noon(day).toLocaleDateString('en', { month: 'long' });
@@ -662,23 +639,6 @@ function Shared({ habit }) {
       <Icon />
       <span>{habitText(habit)}</span>
     </p>
-  );
-}
-// A board where each square is as dark as it was popular.
-function Heat({ name, visits, piece, counts }) {
-  const squares = [8, 7, 6, 5, 4, 3, 2, 1].flatMap((rank) => [...'abcdefgh'].map((file) => file + rank));
-  return (
-    <div className="popular" aria-hidden="true">
-      {squares.map((square) => (
-        <span
-          key={square}
-          className={square === name ? 'loved' : undefined}
-          style={{ '--heat': `${((counts[square] ?? 0) / visits) * 100}%` }}
-        >
-          {square === name && <Piece name={piece} />}
-        </span>
-      ))}
-    </div>
   );
 }
 function Versus({ rows, year }) {

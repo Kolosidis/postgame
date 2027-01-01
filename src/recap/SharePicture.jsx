@@ -2,7 +2,7 @@ import { useEffect, useEffectEvent, useState } from 'react';
 import { Share2 } from 'lucide-react';
 import { download } from '../lib/download.js';
 import { capital } from '../lib/words.js';
-import { likeOf } from './legends.js';
+import { likeOf, needsCredit } from './legends.js';
 import { legendOf, namesOf, photoOf } from './portraits.js';
 
 const [WIDTH, HEIGHT] = [1080, 1920]; // the shape of a story on a phone
@@ -112,11 +112,9 @@ async function draw(recap, facts) {
   }
 
   // A line for each photo: on one line, three would be too small to read.
-  for (const [i, { id }] of like.toReversed().entries()) {
-    const { by, licence } = legendOf(id).photo;
-    const credit = [by, licence].filter(Boolean).join(', ');
-    write(`Photo: ${credit}`, EDGE, HEIGHT - 50 - i * 32, 24, { weight: 500, room: 640 });
-  }
+  const credited = like.map(({ id }) => legendOf(id)).filter(needsCredit);
+  for (const [i, { photo }] of credited.toReversed().entries())
+    write(`Photo: ${photo.by}, ${photo.licence}`, EDGE, HEIGHT - 50 - i * 32, 24, { weight: 500, room: 640 });
   write('Postgame', WIDTH - EDGE - 190, HEIGHT - 50, 40, { colour: YELLOW });
   return new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
 }

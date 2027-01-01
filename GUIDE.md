@@ -186,7 +186,7 @@ Games you haven't reviewed can take up to a minute each, so the first run may ta
 
 ## Your year in chess
 
-Open **Recap** in the menu to see a recap of each year you played. It shows the player you searched for first, or the one you marked with **This is me**. Choose a year at the top. The recap of a year opens on its 1 December. It shows your wins, draws and losses, the square your pieces visited most, the pieces you captured, the player you met most, how your games end, your rating, this year against last year, your favourite openings, your biggest upset, the games you won from far behind, your best run, the hours you play best, the piece that gave the most checkmates, your chess type, the chess legend you play like, and one thing to work on.
+Open **Recap** in the menu to see a recap of each year you played. It shows the player you searched for first, or the one you marked with **This is me**. Choose a year at the top. The recap of a year opens on its 1 December. It shows your wins, draws and losses, the pieces you captured, the player you met most, how your games end, your rating, this year against last year, your favourite openings, your biggest upset, the games you won from far behind, your best run, the hours you play best, the piece that gave the most checkmates, your chess type, the chess legend you play like, and one thing to work on.
 
 From 1 December until 10 January, the recap is also a story on your picture, next to your name on the **Games** page. Press the picture to watch it:
 

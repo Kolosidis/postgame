@@ -5,9 +5,8 @@ import { RecapGhost } from '../components/PageGhost.jsx';
 import { yearsOf } from '../lib/periods.js';
 import { savedPlayer } from '../lib/store.js';
 import { useTitle } from '../lib/title.js';
-import { LEGENDS } from './legends.js';
 import RecapStory from './RecapStory.jsx';
-import { creditOf, Slide, slidesOf } from './slides.jsx';
+import { Slide, slidesOf } from './slides.jsx';
 import { adviceFor, useMonths, useRecap } from './useRecap.js';
 
 // The page with the years of the remembered player.
@@ -84,17 +83,6 @@ function Years({ user, site }) {
               <Slide key={s.id} slide={s} />
             ))}
           </div>
-          <details className="credits">
-            <summary>Photos of the legends</summary>
-            <p>From Wikimedia Commons, cropped and made black and white.</p>
-            <ul>
-              {LEGENDS.map((l) => (
-                <li key={l.id}>
-                  {l.name}. {creditOf(l)}
-                </li>
-              ))}
-            </ul>
-          </details>
         </>
       )}
       {watching && <RecapStory player={player} year={watching} onClose={() => setWatching(null)} />}
