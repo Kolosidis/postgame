@@ -4,7 +4,7 @@ import { openingFamily } from '../chess/patterns.js';
 import { lastPosition } from '../chess/position.js';
 import { openingName, viewFrom } from '../lib/chesscom.js';
 import { endDay } from '../lib/periods.js';
-import { habitsOf, averageOf, sansOf } from './habits.js';
+import { averageOf, capturesIn, habitsOf, pieceOf, sansOf } from './habits.js';
 import { closest } from './legends.js';
 
 const POINTS = { Won: 1, Drew: 0.5, Lost: 0 };
@@ -33,9 +33,8 @@ export async function recapOf(games, user, year, earlier = () => null) {
     lost: by('Lost').length,
     moves: all.reduce((sum, g) => sum + Math.ceil(g.sans.length / 2), 0),
     busiest: { day: busiest[0].day, games: busiest.length },
-    foes: Object.fromEntries(
-      Object.entries(Object.groupBy(people, (g) => g.foe.username)).map(([name, list]) => [name, list.length]),
-    ),
+    square: squareIn(all),
+    taken: takenIn(all),
     rival: rivalIn(people),
     rating: await ratingIn(all, earlier),
     openings: ['white', 'black'].map((side) => openingIn(all.filter((g) => g.side === side))).filter(Boolean),
@@ -46,6 +45,44 @@ export async function recapOf(games, user, year, earlier = () => null) {
     mates: matesIn(all),
     legend: closest(averageOf(all.map((g) => habitsOf(g.sans, g.side, g.result))), all.length),
     focus: focusIn(all),
+  };
+}
+
+const isMine = (i, side) => i % 2 === (side === 'white' ? 0 : 1);
+
+// Where a move lands, and with what. Castling counts for the king.
+function landing(san, side) {
+  if (!san.startsWith('O-O')) return { to: san.match(/[a-h][1-8]/g).at(-1), piece: pieceOf(san) };
+  return { to: (san.startsWith('O-O-O') ? 'c' : 'g') + (side === 'white' ? 1 : 8), piece: 'K' };
+}
+
+// How often the player's own pieces landed on each square, and the favourite with its most frequent guest.
+function squareIn(all) {
+  const landings = all.flatMap(({ sans, side }) =>
+    sans.filter((_, i) => isMine(i, side)).map((san) => landing(san, side)),
+  );
+  const squares = Object.groupBy(landings, (l) => l.to);
+  const favourite = largest(squares);
+  if (!favourite) return null;
+  return {
+    name: favourite[0].to,
+    visits: favourite.length,
+    piece: largest(Object.groupBy(favourite, (l) => l.piece))[0].piece,
+    counts: Object.fromEntries(Object.entries(squares).map(([square, list]) => [square, list.length])),
+  };
+}
+
+// The pieces captured, by the player and by the opponents: { total, lost, pieces: [['Q', 12], …] }.
+function takenIn(all) {
+  const captures = all
+    .flatMap(({ sans, side }) => capturesIn(sans).map((piece, i) => ({ piece, mine: isMine(i, side) })))
+    .filter((c) => c.piece);
+  const mine = captures.filter((c) => c.mine);
+  if (!mine.length) return null;
+  return {
+    total: mine.length,
+    lost: captures.length - mine.length,
+    pieces: [...'QRBNP'].map((piece) => [piece, mine.filter((c) => c.piece === piece).length]),
   };
 }
 
@@ -140,11 +177,11 @@ function hoursIn(all) {
 // Checkmates by piece, the most deadly first. Castling counts for the rook.
 function matesIn(all) {
   const mates = all.filter((g) => g.result === 'Won' && g.sans.at(-1).endsWith('#'));
-  const pieceOf = ({ sans }) => {
+  const mateBy = ({ sans }) => {
     const san = sans.at(-1);
-    return san.startsWith('O') ? 'R' : (/=([QRBN])/.exec(san)?.[1] ?? (/^[KQRBN]/.test(san) ? san[0] : 'P'));
+    return san.startsWith('O') ? 'R' : (/=([QRBN])/.exec(san)?.[1] ?? pieceOf(san));
   };
-  const pieces = Object.entries(Object.groupBy(mates, pieceOf)).sort(([, a], [, b]) => b.length - a.length);
+  const pieces = Object.entries(Object.groupBy(mates, mateBy)).sort(([, a], [, b]) => b.length - a.length);
   return pieces.length
     ? { pieces: pieces.map(([piece, list]) => [piece, list.length]), board: endOf(pieces[0][1].at(-1)) }
     : null;

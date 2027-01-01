@@ -76,4 +76,8 @@ export function storyYear(now = new Date()) {
 }
 
 // The years a player has games in, newest first, from the site's months ("2026/12").
-export const yearsOf = (months) => [...new Set(months.map((m) => +m.slice(0, 4)))].sort((a, b) => b - a);
+// A year counts from its 1 December on, when its recap opens.
+export function yearsOf(months, now = new Date()) {
+  const last = now.getFullYear() - (now.getMonth() === 11 ? 0 : 1);
+  return [...new Set(months.map((m) => +m.slice(0, 4)))].filter((y) => y <= last).sort((a, b) => b - a);
+}

@@ -1745,13 +1745,14 @@ test('the recap of a year: a story on the picture, and a page with every year', 
   }));
   await context.route('https://api.chess.com/**', (route) => {
     const url = route.request().url();
-    if (url.endsWith('/archives')) return route.fulfill({ json: { archives: ['x/2025/06', 'x/2026/06'] } });
+    if (url.endsWith('/archives'))
+      return route.fulfill({ json: { archives: ['x/2025/06', 'x/2026/06', 'x/2027/01'] } });
     const year = /games\/(\d{4})/.exec(url)?.[1];
     if (year)
       return route.fulfill({
         json: { games: games.filter((g) => new Date(g.end_time * 1000).getFullYear() === +year) },
       });
-    return route.fulfill({ json: { country: 'https://api.chess.com/pub/country/GR' } });
+    return route.fulfill({ json: {} });
   });
   await remember(page, { username: 'Ann', site: 'chesscom' });
   await page.goto('/');
@@ -1776,7 +1777,9 @@ test('the recap of a year: a story on the picture, and a page with every year', 
   await expect(story).toHaveCount(0);
 
   await page.getByRole('button', { name: 'Years' }).click();
-  await expect(page.locator('.recaps').getByText('Greece')).toBeVisible();
+  await expect(page.locator('.recaps').getByText('Your favourite square')).toBeVisible();
+  await expect(page.locator('.recaps').getByText('You captured')).toBeVisible();
+  await expect(page.locator('.years button')).toHaveText(['2026', '2025']); // 2027 opens on its 1 December
   await page.getByRole('button', { name: '2025' }).click();
   await expect(page.getByRole('heading', { name: 'your 2025' }).first()).toBeVisible();
   for (const width of [320, 1280]) {
@@ -1791,4 +1794,40 @@ test('outside the holidays the picture is no story', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('.avatar')).toBeVisible();
   await expect(page.locator('.avatar.story')).toHaveCount(0);
+});
+
+test('a first year has no recap before 1 December', async ({ page }) => {
+  await page.clock.setFixedTime(new Date(+month().slice(0, 4), 5, 15, 12)); // the one game is from this year
+  await remember(page, { username: 'Ann' });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Years' }).click();
+  await expect(page.getByText('Your first recap opens on 1 December.')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Watch as a story' })).toHaveCount(0);
+});
+
+test('the recap opens the share menu of a device, or offers apps where there is none', async ({ page }) => {
+  await page.clock.setFixedTime(new Date(+month().slice(0, 4), 11, 15, 12)); // the one game is from this year
+  await page.addInitScript(() => {
+    navigator.canShare = () => !window.noMenu;
+    navigator.share = async ({ files }) => {
+      window.shared = files[0].type; // the message goes first while the picture is drawn
+    };
+  });
+  await remember(page, { username: 'Ann' });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Years' }).click();
+  const share = page.getByRole('button', { name: 'Share as a picture' });
+  await share.click();
+  await expect.poll(() => page.evaluate(() => window.shared)).toBe('image/png');
+  await page.evaluate(() => {
+    window.noMenu = true;
+  });
+  const saved = page.waitForEvent('download');
+  await share.click();
+  expect((await saved).suggestedFilename()).toMatch(/^my-\d{4}-in-chess\.png$/);
+  await expect(page.getByText(/^Picture (copied and )?saved/)).toBeVisible();
+  await expect(page.getByRole('link', { name: 'WhatsApp' })).toHaveAttribute(
+    'href',
+    /wa\.me\/\?text=My%20\d{4}%20in%20chess/,
+  );
 });

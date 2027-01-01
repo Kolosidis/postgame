@@ -23,6 +23,8 @@ export const sansOf = (pgn) =>
     .replace(/\{[^}]*\}/g, ' ')
     .match(/O-O(?:-O)?[+#]?|[KQRBN]?[a-h]?[1-8]?x?[a-h][1-8](?:=[QRBN])?[+#]?/g) ?? [];
 
+export const pieceOf = (san) => (/^[KQRBN]/.test(san) ? san[0] : 'P');
+
 // What each move captures, or ''. A piece that is taken is always the last one that came to its square.
 export function capturesIn(sans) {
   const on = { ...START };
@@ -32,7 +34,7 @@ export function capturesIn(sans) {
       return '';
     }
     const [, to, promoted] = /([a-h][1-8])(?:=([QRBN]))?[+#]?$/.exec(san);
-    const piece = /^[KQRBN]/.test(san) ? san[0] : 'P';
+    const piece = pieceOf(san);
     // En passant: a pawn takes on the square that the pawn beside it has just passed.
     const passed = piece === 'P' && 'd6 d3'.includes(`d${to[1]}`) && sans[i - 1] === to[0] + (to[1] === '6' ? 5 : 4);
     const taken = san.includes('x') ? (passed ? 'P' : (on[to] ?? 'P')) : '';

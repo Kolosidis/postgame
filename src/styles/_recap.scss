@@ -286,9 +286,14 @@
   }
   .bars {
     @include list(0.75em);
+    --size: 1.8em;
+    .piece {
+      display: inline-block;
+      vertical-align: middle;
+    }
     li {
       display: grid;
-      grid-template-columns: 6.6em 1fr 2.6em;
+      grid-template-columns: 6.6em 1fr 3.2em;
       align-items: center;
       gap: 0.5em;
       font-size: 1.05em;
@@ -317,12 +322,21 @@
       text-align: right;
     }
   }
-  .flags {
+  .popular {
     display: grid;
-    grid-template-columns: repeat(8, minmax(0, 1fr));
-    font-size: 1.75em;
-    line-height: 1.15;
-    text-align: center;
+    grid-template: repeat(8, minmax(0, 1fr)) / repeat(8, minmax(0, 1fr));
+    gap: 0.15em;
+    width: 16em;
+    height: 16em;
+    margin: 0 auto;
+    --size: 100%;
+    > span {
+      border-radius: 0.3em;
+      background: color-mix(in srgb, #14523d var(--heat), #dbdecb);
+    }
+    .loved {
+      outline: 0.2em solid #ffd15c;
+    }
   }
   .duel {
     display: grid;
@@ -526,6 +540,18 @@
     font-size: 1.12em;
     font-weight: 800;
     text-decoration: none;
+  }
+  .apps {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5em;
+    font-weight: 600;
+    p {
+      grid-column: 1 / -1;
+    }
+    .go {
+      padding: 0.5em;
+    }
   }
   &.mint .go {
     background: #14231b;

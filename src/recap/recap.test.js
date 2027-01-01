@@ -30,7 +30,8 @@ const GAMES = played([
 test('a year of games becomes its facts', async () => {
   const recap = await recapOf(GAMES, 'ann', 2026, () => 1480);
   assert.deepEqual([recap.total, recap.won, recap.drawn, recap.lost], [4, 3, 0, 1]);
-  assert.deepEqual(recap.foes, { Bob: 3, Cleo: 1 });
+  assert.deepEqual([recap.square.name, recap.square.visits, recap.square.piece], ['e4', 4, 'P']);
+  assert.deepEqual([recap.taken.total, recap.taken.lost], [1, 0]);
   assert.deepEqual([recap.rival.name, recap.rival.points, recap.rival.theirs], ['Bob', 2, 1]);
   assert.deepEqual([recap.rating.from, recap.rating.to, recap.rating.peak], [1480, 1520, 1530]);
   assert.deepEqual([recap.upset.gap, recap.upset.name], [190, 'Bob']);
@@ -81,10 +82,19 @@ test('each legend plays most like themselves', async () => {
 test('a computer or anonymous opponent is nobody you keep meeting', async () => {
   const recap = await recapOf(played(Array(3).fill([QUIET, 'win', 'Anonymous', 1500, '–'])), 'Ann', 2026);
   assert.equal(recap.rival, null);
-  assert.deepEqual(recap.foes, {});
 });
 
 test('a game that cannot be read still leaves a board to draw', async () => {
   const recap = await recapOf(played([['1. e4 e5 2. Qh8# 1-0', 'win', 'Bob', 1500, 1600]]), 'Ann', 2026);
   assert.ok(recap.upset.board.fen);
+});
+
+test('only the own moves count for the favourite square, and castling for the king', async () => {
+  const game = '1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. O-O Nxe4 1-0';
+  const { square, taken } = await recapOf(played([[game, 'win', 'Bob', 1500, 1500]]), 'Bob', 2026); // Bob is Black
+  assert.deepEqual(square.counts, { e5: 1, c6: 1, f6: 1, e4: 1 });
+  assert.deepEqual([taken.total, taken.pieces.at(-1)], [1, ['P', 1]]);
+  const white = await recapOf(played([[game, 'win', 'Bob', 1500, 1500]]), 'Ann', 2026);
+  assert.equal(white.square.counts.g1, 1);
+  assert.equal(white.taken, null);
 });

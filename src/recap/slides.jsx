@@ -11,11 +11,11 @@ import {
   Flag,
   Flame,
   Gift,
-  Globe,
   GraduationCap,
   Handshake,
   History,
   Hourglass,
+  MapPin,
   Maximize2,
   Medal,
   Moon,
@@ -45,7 +45,6 @@ import { capital, plural } from '../lib/words.js';
 import { LEGENDS } from './legends.js';
 import { legendOf, photoOf } from './portraits.js';
 import SharePicture from './SharePicture.jsx';
-import { flagOf, nameOf } from './useRecap.js';
 
 // What two players share, as [icon, more of it than usual, less of it].
 const HABITS = {
@@ -109,12 +108,28 @@ const points = (n) => `${Math.floor(n) || (n % 1 ? '' : 0)}${n % 1 ? '½' : ''}`
 const oclock = (hour) => `${String(hour).padStart(2, '0')}:00`;
 
 // The screens of a recap, in order: { id, colour, icon, kicker, title, line, art }. `title` is a number or some words.
-export function slidesOf(recap, countries) {
-  const { user, year, total, won, drawn, lost, rival, rating, upset, streak, slump, hours, mates, legend } = recap;
+export function slidesOf(recap) {
+  const {
+    user,
+    year,
+    total,
+    won,
+    drawn,
+    lost,
+    square,
+    taken,
+    rival,
+    rating,
+    upset,
+    streak,
+    slump,
+    hours,
+    mates,
+    legend,
+  } = recap;
   const over = year < new Date().getFullYear();
   const change = changeOf(rating);
   const [focus, why, picture, to, train] = FOCUS[recap.focus.kind](recap.focus);
-  const places = Object.entries(countries.games).sort(([, a], [, b]) => b - a);
   return [
     {
       id: 'cover',
@@ -176,37 +191,17 @@ export function slidesOf(recap, countries) {
         </>
       ),
     },
-    (places.length > 0 || !countries.done) && {
-      id: 'countries',
+    square && {
+      id: 'square',
       colour: 'cream',
-      icon: Globe,
-      kicker: 'Without leaving your chair',
-      title: places.length,
-      line: `${places.length === 1 ? 'country' : 'countries'} sat across from you.`,
+      icon: MapPin,
+      kicker: 'Your favourite square',
+      title: square.name,
+      line: `Your pieces landed there ${plural(square.visits, 'time')}, most often a ${nameOf(square.piece)}.`,
       art: (
         <>
-          <div className="flags" role="img" aria-label={places.map(([code]) => nameOf(code)).join(', ')}>
-            {places.slice(0, 48).map(([code]) => (
-              <span key={code}>{flagOf(code)}</span>
-            ))}
-          </div>
-          <Bars
-            rows={places.slice(0, 3).map(([code, n]) => [
-              <>
-                {flagOf(code)} {nameOf(code)}
-              </>,
-              n,
-            ])}
-          />
-          <p className="note" role="status">
-            {countries.done ? (
-              'Counting opponents who show where they are from.'
-            ) : (
-              <>
-                Still counting: {countries.checked} of {plural(countries.total, 'opponent')}.
-              </>
-            )}
-          </p>
+          <Heat {...square} />
+          <p className="note">The darker a square, the more often you moved there.</p>
         </>
       ),
     },
@@ -307,6 +302,24 @@ export function slidesOf(recap, countries) {
         </>
       ),
     },
+    taken && {
+      id: 'taken',
+      colour: 'blue',
+      icon: Swords,
+      kicker: 'You captured',
+      title: taken.total,
+      line: `${taken.total === 1 ? 'piece' : 'pieces'}. Your opponents took ${number(taken.lost)} of yours.`,
+      art: (
+        <Bars
+          rows={taken.pieces.map(([piece, n]) => [
+            <>
+              <Piece name={piece} black /> {capital(nameOf(piece))}s
+            </>,
+            n,
+          ])}
+        />
+      ),
+    },
     streak && {
       id: 'streak',
       colour: 'yellow',
@@ -342,7 +355,7 @@ export function slidesOf(recap, countries) {
       colour: 'cream',
       icon: Clover,
       kicker: 'Your luckiest piece',
-      title: `The ${NAME[mates.pieces[0][0].toLowerCase()]}`,
+      title: `The ${nameOf(mates.pieces[0][0])}`,
       line: `gave checkmate ${mates.pieces[0][1] === 1 ? 'once' : plural(mates.pieces[0][1], 'time')}.`,
       art: (
         <>
@@ -445,14 +458,14 @@ export function slidesOf(recap, countries) {
                 </span>
               </p>
             )}
-            {sumOf(recap, places.length).map(([n, what]) => (
+            {sumOf(recap).map(([n, what]) => (
               <p key={what}>
                 <b>{n}</b>
                 {what}
               </p>
             ))}
           </div>
-          <SharePicture recap={recap} facts={sumOf(recap, places.length)} />
+          <SharePicture key={year} recap={recap} facts={sumOf(recap)} />
         </>
       ),
     },
@@ -463,12 +476,12 @@ export function slidesOf(recap, countries) {
 const changeOf = (rating) => (rating?.from == null ? null : rating.to - rating.from);
 
 // The facts on the last screen and on the picture to share.
-function sumOf({ total, won, rating }, countries) {
+function sumOf({ total, won, rating, streak }) {
   const change = changeOf(rating);
   return [
     [number(total), total === 1 ? 'game' : 'games'],
     [number(won), won === 1 ? 'win' : 'wins'],
-    countries > 0 && [countries, countries === 1 ? 'country' : 'countries'],
+    streak && [streak.games, 'wins in a row'],
     rating && (change === null ? [rating.peak, 'best rating'] : [signed(change), `in ${rating.speed}`]),
   ].filter(Boolean);
 }
@@ -484,6 +497,7 @@ export const creditOf = ({ photo: { by, licence, page } }) => (
 const dayIn = (day, month = 'long') => noon(day).toLocaleDateString('en-GB', { day: 'numeric', month });
 const monthOf = (day) => noon(day).toLocaleDateString('en', { month: 'long' });
 
+const nameOf = (piece) => NAME[piece.toLowerCase()];
 function Piece({ name, black }) {
   const Shape = usePieces()[(black ? 'b' : 'w') + name];
   return (
@@ -513,6 +527,23 @@ function Shared({ habit }) {
       <Icon />
       <span>{habitText(habit)}</span>
     </p>
+  );
+}
+// A board where each square is as dark as it was popular.
+function Heat({ name, visits, piece, counts }) {
+  const squares = [8, 7, 6, 5, 4, 3, 2, 1].flatMap((rank) => [...'abcdefgh'].map((file) => file + rank));
+  return (
+    <div className="popular" aria-hidden="true">
+      {squares.map((square) => (
+        <span
+          key={square}
+          className={square === name ? 'loved' : undefined}
+          style={{ '--heat': `${((counts[square] ?? 0) / visits) * 100}%` }}
+        >
+          {square === name && <Piece name={piece} />}
+        </span>
+      ))}
+    </div>
   );
 }
 function Bars({ rows }) {
@@ -590,7 +621,7 @@ export const Slide = ({ slide: { colour, icon: Icon, kicker, title, line, art } 
         </span>
         {kicker}
       </p>
-      <h3 className={typeof title === 'number' || /^[±+−\d:]+$/.test(title) ? 'figure' : undefined}>
+      <h3 className={typeof title === 'number' || /^([±+−\d:]+|[a-h]\d)$/.test(title) ? 'figure' : undefined}>
         {typeof title === 'number' ? number(title) : title}
       </h3>
       {line && <p className="what">{line}</p>}

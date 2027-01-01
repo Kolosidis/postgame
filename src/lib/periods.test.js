@@ -74,6 +74,8 @@ test('the recap is a story from 1 December until 10 January', () => {
   assert.equal(storyYear(new Date(2027, 0, 11)), null);
 });
 
-test('the years with games, newest first', () => {
-  assert.deepEqual(yearsOf(['2025/11', '2025/12', '2027/01']), [2027, 2025]);
+test('the years with games, newest first, each from its 1 December on', () => {
+  const months = ['2025/11', '2025/12', '2027/01'];
+  assert.deepEqual(yearsOf(months, new Date(2027, 10, 30, 23)), [2025]);
+  assert.deepEqual(yearsOf(months, new Date(2027, 11, 1)), [2027, 2025]);
 });

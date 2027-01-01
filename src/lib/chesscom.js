@@ -14,8 +14,7 @@ async function get(url, signal) {
       },
     );
   }
-  if (res.status === 404)
-    throw new Error('Chess.com has no player with that username. Check the spelling.', { cause: 404 });
+  if (res.status === 404) throw new Error('Chess.com has no player with that username. Check the spelling.');
   if (!res.ok)
     throw new Error(
       `Chess.com is not answering right now (error ${res.status}). Try again in a minute, or paste the game’s PGN below.`,
@@ -42,24 +41,6 @@ export async function fetchGames(user, month, signal) {
 export async function fetchPicture(user, signal) {
   const { avatar } = await get(playerUrl(user), signal);
   return avatar ?? '';
-}
-
-// Where players come from, as [name, 'GR'] or [name, ''] when it is not known. The site answers for one player at a
-// time, so they come one by one. It stops early if the site keeps refusing.
-export async function* fetchCountries(users, signal) {
-  let refused = 0;
-  for (const user of users) {
-    try {
-      const { country } = await get(playerUrl(user), signal);
-      refused = 0;
-      yield [user, country.split('/').pop()];
-    } catch (err) {
-      if (signal.aborted) return;
-      if (err.cause === 404) yield [user, ''];
-      else if (++refused === 3) return;
-      else await new Promise((r) => setTimeout(r, 5000));
-    }
-  }
 }
 
 export function viewFrom(game, user) {

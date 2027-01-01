@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useEffectEvent, useState } from 'react';
 import { Share2 } from 'lucide-react';
 import { download } from '../lib/download.js';
 import { legendOf, photoOf } from './portraits.js';
@@ -55,27 +55,78 @@ async function draw({ user, year, legend }, facts) {
   return new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
 }
 
-// Phones get their own share sheet; elsewhere the picture is downloaded.
+// Apps that open with a message from an address. A website cannot hand them a picture, so that one is pasted.
+const APPS = {
+  WhatsApp: (text, url) => `https://wa.me/?text=${text}%20${url}`,
+  Telegram: (text, url) => `https://t.me/share/url?url=${url}&text=${text}`,
+  X: (text, url) => `https://x.com/intent/post?text=${text}&url=${url}`,
+  Facebook: (text, url) => `https://www.facebook.com/sharer/sharer.php?u=${url}`,
+};
+
+function messageOf({ year, legend }, facts) {
+  const numbers = facts.map((fact) => fact.join(' ')).join(', ');
+  return `My ${year} in chess: ${numbers}.${legend ? ` I played like ${legendOf(legend[0].id).name}.` : ''}`;
+}
+
+const focus = (el) => el?.focus(); // the button that had it is gone
+
+// Opens the share menu of the device. Without one, the picture is copied and saved, and the apps are offered here.
 export default function SharePicture({ recap, facts }) {
-  const [busy, setBusy] = useState(false);
-  const [failed, setFailed] = useState(false);
+  const [file, setFile] = useState(); // null if it could not be drawn
+  const [said, setSaid] = useState(''); // shown with the apps
+  // Drawn beforehand, because browsers only open the share menu right after the press.
+  const prepare = useEffectEvent(() => draw(recap, facts));
+  useEffect(() => {
+    let gone = false;
+    prepare().then(
+      (blob) => !gone && setFile(new File([blob], `my-${recap.year}-in-chess.png`, { type: 'image/png' })),
+      () => !gone && setFile(null), // the message can still be shared
+    );
+    return () => {
+      gone = true;
+    };
+  }, [recap]);
+
+  const message = messageOf(recap, facts);
+  const url = location.origin + location.pathname;
   async function share() {
-    if (busy) return;
-    setBusy(true);
-    setFailed(false);
-    try {
-      const file = new File([await draw(recap, facts)], `my-${recap.year}-in-chess.png`, { type: 'image/png' });
-      if (navigator.canShare?.({ files: [file] }) && matchMedia('(pointer: coarse)').matches)
-        await navigator.share({ files: [file] });
-      else download(file, file.name);
-    } catch (err) {
-      setFailed(err.name !== 'AbortError'); // that is a closed share sheet
+    const menu = file ? { files: [file] } : { text: message, url };
+    if (navigator.canShare?.(menu)) {
+      try {
+        return await navigator.share(menu);
+      } catch (err) {
+        if (err.name === 'AbortError') return; // closed again
+      }
     }
-    setBusy(false);
+    if (!file) return setSaid('Choose an app:');
+    download(file, file.name);
+    try {
+      await navigator.clipboard.write([new ClipboardItem({ [file.type]: file })]);
+      setSaid('Picture copied and saved. Open an app and paste it:');
+    } catch {
+      setSaid('Picture saved. Open an app and add it:');
+    }
   }
+  if (!said)
+    return (
+      <button className="go" onClick={share} disabled={file === undefined}>
+        <Share2 /> Share as a picture
+      </button>
+    );
   return (
-    <button className="go" onClick={share} aria-disabled={busy}>
-      <Share2 /> {failed ? 'That failed. Try again' : 'Share as a picture'}
-    </button>
+    <div className="apps" ref={focus} tabIndex={-1}>
+      <p role="status">{said}</p>
+      {Object.entries(APPS).map(([name, open]) => (
+        <a
+          key={name}
+          className="go"
+          href={open(encodeURIComponent(message), encodeURIComponent(url))}
+          target="_blank"
+          rel="noreferrer"
+        >
+          {name}
+        </a>
+      ))}
+    </div>
   );
 }
