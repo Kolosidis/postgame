@@ -2151,10 +2151,12 @@ test('the live site counts visits by page name only, and a copy of it counts not
   await expect(page.getByRole('heading', { name: 'Learn an opening' })).toBeVisible();
   expect(counted).toEqual([]);
 
-  // The built app, at the address of the live site.
+  // The built app, at the address of the live site. Without the headers: the test server refuses another site's name.
   const live = 'https://kolosidis.github.io/postgame/';
   await context.route(`${live}**`, async (route) =>
-    route.fulfill({ response: await route.fetch({ url: route.request().url().replace(live, `${baseURL}/`) }) }),
+    route.fulfill({
+      response: await route.fetch({ url: route.request().url().replace(live, `${baseURL}/`), headers: {} }),
+    }),
   );
   const pages = () => counted.map((url) => new globalThis.URL(url).searchParams.get('p'));
   await page.goto(`${live}#/game/Ann/${month()}/111`, { referer: 'https://www.example.com/member/Ann' });
