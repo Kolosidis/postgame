@@ -6,6 +6,7 @@ import { siteOf } from './sites.js';
 //   #/openings  and  #/openings/<lesson>             opening lessons
 //   #/train  and  #/train/<lesson>                 practice, basics and endgames
 //   #/recap                                       the years of the remembered player
+//   #/stats  and  #/stats/turning                the strength and the turning points of the remembered player
 //   #/play  and  #/play/<FEN with _ for spaces>     a game against a bot, or a new one from a position,
 //                                                 with /<FEN>_<white or black>_<rating> to choose the side and the bot
 //   #/guide  and  #/guide/<section>                 the user guide
@@ -20,6 +21,8 @@ export function parseRoute(hash) {
   if (a) return { analysis: (a[1] ?? '').replaceAll('_', ' ') };
   const u = /^#\/guide(?:\/([a-z0-9-]{1,60}))?$/.exec(hash);
   if (u) return { guide: u[1] ?? '' };
+  const s = /^#\/stats(?:\/(turning))?$/.exec(hash);
+  if (s) return { stats: s[1] ?? '' };
   if (hash === '#/recap') return { recap: '' };
   const c = /^#\/play(?:\/([\w/-]{1,120}))?$/.exec(hash);
   if (c) return { play: (c[1] ?? '').replaceAll('_', ' ') };

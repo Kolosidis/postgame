@@ -53,6 +53,12 @@ export function balanceOf(sans, me, taken = capturesIn(sans)) {
   });
 }
 
+// The least somebody was ahead in each stretch of moves that is too long for an exchange or a short sacrifice.
+export const ROOK = 5;
+export const LASTING = 6; // half-moves
+export const lastingLead = (balance) =>
+  balance.slice(LASTING - 1).map((_, i) => Math.min(...balance.slice(i, i + LASTING)));
+
 // One game from one side: a number for each habit, or null where the game says nothing about it. Draws are left out:
 // many of them are agreed early, which hides how somebody plays.
 export function habitsOf(sans, side, result) {

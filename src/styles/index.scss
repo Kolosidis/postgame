@@ -13,6 +13,7 @@
 @use 'train';
 @use 'guide';
 @use 'recap';
+@use 'stats';
 @use 'ghosts';
 
 // Pico sits in a layer of its own, so the app's rules above always win over it.

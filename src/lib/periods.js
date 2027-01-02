@@ -12,7 +12,7 @@ export const PERIODS = {
 export const dayOf = (date) => date.toLocaleDateString('sv');
 export const endDay = (game) => dayOf(new Date(game.end_time * 1000));
 export const noon = (day) => new Date(`${day}T12:00`);
-const shift = (day, n) => {
+export const shift = (day, n) => {
   const [y, m, d] = day.split('-').map(Number);
   return dayOf(new Date(y, m - 1, d + n));
 };

@@ -44,7 +44,7 @@ import { START } from '../chess/position.js';
 import { Mini } from '../components/Cards.jsx';
 import { usePieces } from '../components/pieces.jsx';
 import { noon } from '../lib/periods.js';
-import { capital, plural } from '../lib/words.js';
+import { capital, halves, percent, plural } from '../lib/words.js';
 import { LEGENDS, likeOf } from './legends.js';
 import { legendOf, namesOf, photoOf } from './portraits.js';
 import SharePicture from './SharePicture.jsx';
@@ -128,8 +128,6 @@ const ahead = (rows, side = 1) =>
 
 const number = (n) => n.toLocaleString('en');
 const signed = (n) => (n > 0 ? '+' : n < 0 ? '−' : '±') + Math.abs(n);
-const percent = (share) => `${Math.round(share * 100)}%`;
-const points = (n) => `${Math.floor(n) || (n % 1 ? '' : 0)}${n % 1 ? '½' : ''}`;
 const oclock = (hour) => `${String(hour).padStart(2, '0')}:00`;
 
 // The screens of a recap, in order: { id, colour, icon, kicker, title, line, art }. `title` is a number or some words.
@@ -231,12 +229,12 @@ export function slidesOf(recap) {
           <div className="duel">
             <p>
               <Piece name="K" />
-              <b>{points(rival.points)}</b>
+              <b>{halves(rival.points)}</b>
               You
             </p>
             <p>
               <Piece name="K" black />
-              <b>{points(rival.theirs)}</b>
+              <b>{halves(rival.theirs)}</b>
               <span>{rival.name}</span>
             </p>
           </div>
@@ -299,7 +297,7 @@ export function slidesOf(recap) {
       colour: 'green',
       icon: Scale,
       kicker: 'You against last year’s you',
-      title: `${points(ahead(recap.versus))} to ${points(ahead(recap.versus, -1))}`,
+      title: `${halves(ahead(recap.versus))} to ${halves(ahead(recap.versus, -1))}`,
       line: ['Last year’s you wins.', 'Nobody wins.', 'This year’s you wins.'][
         1 + Math.sign(ahead(recap.versus) - ahead(recap.versus, -1))
       ],

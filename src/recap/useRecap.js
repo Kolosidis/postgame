@@ -5,7 +5,7 @@ import { readObject, save } from '../lib/store.js';
 import { recapOf } from './recap.js';
 
 const DAY = 24 * 60 * 60 * 1000;
-const MOST = 1000; // games a month from Lichess, which sends about 25 a second
+export const MOST = 1000; // games a month from Lichess, which sends about 25 a second
 const WAITS = [2000, 8000]; // ms before asking again, when a site refuses or the connection drops
 
 // Finished recaps are kept in this browser, because making one asks the site for every month of the year.
@@ -25,7 +25,7 @@ function keptRecap(key, year) {
 // Only on the same day: a month that is not over gets new games.
 const read = new Map();
 
-async function gamesOf({ site, user }, month, signal, max) {
+export async function gamesOf({ site, user }, month, signal, max) {
   const key = [dayOf(new Date()), site, user, month, max].join('/');
   for (let tries = 0; !read.has(key); tries++) {
     try {

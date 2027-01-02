@@ -142,15 +142,17 @@
   border: 1px solid var(--line);
   border-radius: 13px;
   background: light-dark(#e9e7d6, #0d2c21);
-  button {
+  button,
+  .button {
     padding: 0.35rem 0.85rem;
     border-color: transparent;
     border-radius: 9px;
-    &:not(:hover, [aria-pressed='true']) {
+    &:not(:hover, [aria-pressed='true'], [aria-current]) {
       background: none;
     }
   }
-  [aria-pressed='true'] {
+  [aria-pressed='true'],
+  [aria-current] {
     border-color: var(--line);
     background: light-dark(var(--card), var(--raised));
     font-weight: 600;
@@ -213,10 +215,10 @@
 .tallybar {
   background: var(--line);
   .Won {
-    background: light-dark(#3f9465, #5fbf88);
+    background: var(--won);
   }
   .Lost {
-    background: #c05a50;
+    background: var(--lost);
   }
   .Drew {
     background: var(--muted);

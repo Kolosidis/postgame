@@ -37,6 +37,7 @@ function ghostOf(page) {
   if (name === 'analysis') return <AnalysisGhost />;
   if (name === 'guide') return <GuideGhost />;
   if (name === 'recap') return <RecapPageGhost />;
+  if (name === 'stats') return <StatsPageGhost />;
   if (name === 'play') return !id && storage.getItem('play') ? <BoardGhost /> : <BotsGhost from={id} />;
   if (name === 'openings') return id ? <LessonGhost /> : <OpeningsGhost />;
   if (id === 'rush' || id === 'squares') return <TimedGhost lead={id === 'rush' ? 172 : 132} />;
@@ -392,13 +393,17 @@ const GuideGhost = () => (
     </article>
   </main>
 );
-// A year of a player, while its games are read: `progress` goes from 0 to 1.
+// How far the games of a player are read: `progress` goes from 0 to 1.
+const Reading = ({ progress, children }) => (
+  <label className="reading">
+    <span>{children}</span>
+    <progress value={progress} max="1" />
+  </label>
+);
+// A year of a player, while its games are read.
 export const RecapGhost = ({ progress }) => (
   <div className="ghosts">
-    <label className="reading">
-      <span>Reading the games of the year…</span>
-      <progress value={progress} max="1" />
-    </label>
+    <Reading progress={progress}>Reading the games of the year…</Reading>
     <div className="slides" inert>
       {[...Array(8).keys()].map((i) => (
         <Bone key={i} className="slidebox" />
@@ -436,6 +441,51 @@ function RecapPageGhost() {
     </main>
   );
 }
+// The stats of a player, while the games are read.
+export const StatsGhost = ({ progress }) => (
+  <div className="statsview ghosts">
+    <Reading progress={progress}>Reading your games…</Reading>
+    <section inert>
+      <h2 className="headline">
+        <Words n={28} />
+      </h2>
+      <p className="lead">
+        <Words n={70} />
+      </p>
+      <Bone className="big" />
+    </section>
+    <section inert>
+      <h2>
+        <Words n={24} />
+      </h2>
+      <p className="lead">
+        <Words n={45} />
+      </p>
+      <Bone className="big" />
+    </section>
+  </div>
+);
+const StatsPageGhost = () =>
+  savedPlayer().user ? (
+    <main className="home listed statspage ghosts" inert>
+      <div className="statshead">
+        <h1>
+          <Words n={10} />
+        </h1>
+        <Bone w="14.5rem" h="46px" />
+        <div className="actions">
+          <Bones n={3} w="9rem" h="42px" />
+        </div>
+      </div>
+      <StatsGhost />
+    </main>
+  ) : (
+    <main className="home listed statspage ghosts" inert>
+      <Start title={10} lead={88}>
+        <Button w="12rem" />
+      </Start>
+    </main>
+  );
 export const PatternsGhost = () => (
   <div className="patterns ghosts">
     <p className="unseen" role="status">

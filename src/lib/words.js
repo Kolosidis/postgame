@@ -60,6 +60,9 @@ export function findTerm(text) {
   const meaning = TERMS.find(([p]) => new RegExp(`^(${p})$`, 'i').test(m[0]))[1];
   return [text.slice(0, m.index), m[0], text.slice(m.index + m[0].length), meaning];
 }
+export const percent = (share) => `${Math.round(share * 100)}%`;
+// Points as they are written in chess: 7.5 is "7½".
+export const halves = (n) => `${Math.floor(n) || (n % 1 ? '' : 0)}${n % 1 ? '½' : ''}`;
 export const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 // Text as it is compared in a search: without capitals, accents and apostrophes.
 export const plain = (text) => text.toLowerCase().replace(/[’']/g, '').normalize('NFD').replace(/\p{M}/gu, '');

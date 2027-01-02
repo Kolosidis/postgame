@@ -15,6 +15,9 @@ test('links survive a round trip and bad ones are refused', () => {
   assert.deepEqual(parseRoute('#/train/end-queen'), { train: 'end-queen' });
   assert.deepEqual(parseRoute('#/play'), { play: '' });
   assert.deepEqual(parseRoute('#/recap'), { recap: '' });
+  assert.deepEqual(parseRoute('#/stats'), { stats: '' });
+  assert.deepEqual(parseRoute('#/stats/turning'), { stats: 'turning' });
+  assert.equal(parseRoute('#/stats/other'), null);
   assert.deepEqual(parseRoute(playRoute('8/8/8/4k3/8/8/4P3/4K3 w - - 0 1')), {
     play: '8/8/8/4k3/8/8/4P3/4K3 w - - 0 1',
   });

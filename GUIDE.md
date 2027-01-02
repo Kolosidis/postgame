@@ -8,6 +8,7 @@ Postgame reviews your chess games for free. It rates every move, shows what you 
 |---|---|
 | **Games** | [Find a game](#finding-a-game), [read its review](#reading-a-review), [practise its mistakes](#practising-your-mistakes) and [try your own ideas](#exploring-your-own-ideas) |
 | **Games → Patterns** | [See which mistakes keep coming back](#finding-patterns-across-your-games) |
+| **Stats** | [See how strong you play, and where your games turn](#your-stats) |
 | **Openings** | [Learn 28 openings and their traps](#learning-an-opening) |
 | **Train** | [Follow a daily plan: puzzles, your own mistakes, the basics and endgames](#training) |
 | **Play** | [Play bots, then review the game](#playing-bots) |
@@ -31,6 +32,7 @@ In the app, the guide has these contents in a menu beside the text, or behind a 
   - [What the move ratings mean](#what-the-move-ratings-mean)
   - [Exploring your own ideas](#exploring-your-own-ideas)
   - [Finding patterns across your games](#finding-patterns-across-your-games)
+  - [Your stats](#your-stats)
   - [Your year in chess](#your-year-in-chess)
 - Getting better
   - [Practising your mistakes](#practising-your-mistakes)
@@ -185,6 +187,28 @@ With **White** chosen, **Last 10 games** means the last 10 games you played as W
 ![Patterns: what to work on first, and which mistakes cost the most](docs/images/patterns.png)
 
 Games you haven't reviewed can take up to a minute each, so the first run may take 10 to 20 minutes. Leave the page open while it works. **Stop and show results** uses the games finished so far. Reviewed games are saved, so later runs are much faster.
+
+## Your stats
+
+Open **Stats** in the menu. It shows the player you searched for first, or the one you marked with **This is me**. Choose the last 30 days, 90 days or 12 months, a game speed and a colour. Each speed has a rating of its own, so you see one at a time. You need at least ten games.
+
+**Strength** shows how well you play:
+
+- **every game**: a mark at your opponent's rating, green for a win and a red square for a loss, with your own rating as a line. Press the chart, slide over it or use the arrow keys to choose a game, then open its review
+- **your score against weaker and stronger opponents**, beside what the ratings predict. It says from which level on you score less than half
+- **your openings**: your score in the ones you play most, and how far it is above or below what the ratings predict
+
+**Turning points** shows where games are won and lost:
+
+- **the way to the result**: how many games you won, drew and lost after being ahead, level or behind at move 15. Only the pieces and pawns on the board count, not the position
+- **your average game**: your time left and your opponents', your accuracy, and how often you make a serious mistake (a mistake, miss or blunder), for every five moves. The two hardest parts in a row are marked
+- **do you finish the job?** How many games you won after being a rook or more ahead, how many you saved after being a rook or more behind, and how many losses were on time
+
+Accuracy and mistakes come only from games you have reviewed in this browser, at most the latest 50. [Patterns](#finding-patterns-across-your-games) reviews 10 or 20 at once. Everything else comes from all your games.
+
+- Parts with too few games are left out.
+- Games without ratings count only in **Turning points**.
+- From Lichess the stats use at most the latest 1,000 games of each month.
 
 ## Your year in chess
 

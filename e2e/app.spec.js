@@ -1687,6 +1687,8 @@ for (const [name, address, file, username] of [
   ['the analysis', '#/analysis', 'Analysis'],
   ['the recap', '#/recap', 'Recaps', 'Ann'],
   ['the recap without a player', '#/recap', 'Recaps'],
+  ['the stats', '#/stats', 'Stats', 'Ann'],
+  ['the stats without a player', '#/stats', 'Stats'],
   ['the guide', '#/guide', 'Guide'],
   ['the puzzles', '#/train/puzzles', 'Puzzles'],
   ['a puzzle', '#/train/puzzles-fork', 'Puzzles'],
@@ -1753,7 +1755,7 @@ test('a message is at the top right for five seconds, or longer while the pointe
     expect(Math.round(await page.evaluate(() => document.documentElement.clientWidth)) - Math.round(x + wide)).toBe(16);
     expect(x).toBeGreaterThanOrEqual(16);
     expect(y).toBeGreaterThanOrEqual(menu.height);
-    expect(y).toBeLessThan(100);
+    expect(y).toBeLessThan(menu.height + 36);
     await page.clock.runFor(4500);
     await expect(flash).toBeVisible();
     await page.clock.runFor(600);
@@ -2040,4 +2042,96 @@ test('a recap with many games has the year before, the endings and the chess typ
   await expect(recap.getByText('Most of your games end')).toBeVisible();
   await expect(recap.getByRole('heading', { name: /^The evening / })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+});
+
+test('the whole menu fits every screen', async ({ page }) => {
+  await page.goto('/#/guide');
+  const items = page.getByRole('navigation', { name: 'Main' }).locator('> a, > button');
+  await expect(items).toHaveCount(8);
+  for (const width of [1240, 860, 700, 640, 540, 440, 390, 375, 366, 360, 320]) {
+    await page.setViewportSize({ width, height: 800 });
+    const boxes = await items.evaluateAll((all) =>
+      all.map((el) => el.getBoundingClientRect()).map(({ left, right, top, bottom }) => ({ left, right, top, bottom })),
+    );
+    for (const [i, a] of boxes.entries()) {
+      expect(a.left).toBeGreaterThanOrEqual(0);
+      expect(a.right).toBeLessThanOrEqual(width);
+      for (const b of boxes.slice(i + 1))
+        expect(a.right <= b.left || b.right <= a.left || a.bottom <= b.top || b.bottom <= a.top).toBe(true);
+    }
+  }
+});
+
+// Ann's 30 blitz games and 12 rapid games of the last days, half of them won.
+const played = [...Array(42).keys()]
+  .map((i) => {
+    const won = i % 2 === 0;
+    return {
+      ...GAME,
+      url: `https://www.chess.com/game/live/${500 + i}`,
+      time_class: i < 30 ? 'blitz' : 'rapid',
+      end_time: Date.now() / 1000 - i * 3600,
+      pgn: `[ECOUrl "https://www.chess.com/openings/Italian-Game"]\n\n1. e4 e5 2. Nf3 Nc6 3. Bc4 ${won ? 'Qg5 4. Nxg5 a6 5. a3' : 'Bc5 4. Bxf7+ Kxf7 5. a3 a6'} ${won ? '1-0' : '0-1'}`,
+      white: { username: 'Ann', rating: 1530 - i, result: won ? 'win' : 'resigned' },
+      black: { username: `Foe${i}`, rating: 1400 + i * 5, result: won ? 'resigned' : 'win' },
+    };
+  })
+  .reverse(); // Chess.com sends the oldest first
+const showPlayed = (context) =>
+  context.route('https://api.chess.com/**', (route) => {
+    const url = route.request().url();
+    const newest = url.endsWith(month());
+    return route.fulfill({
+      json: url.endsWith('/archives') ? { archives: [`x/${month()}`] } : { games: newest ? played : [] },
+    });
+  });
+
+test('the stats show how strong a player is and where games turn', async ({ page, context }) => {
+  await showPlayed(context);
+  await remember(page, { username: 'Ann' });
+  await page.goto('/');
+  await page.getByRole('link', { name: 'Stats' }).click();
+  await expect(page.getByRole('heading', { name: /^29 points up since/ })).toBeVisible();
+  await expect(page.getByText('Your best win. Won against Foe28 (1540)')).toBeVisible();
+  await expect(page.locator('.boards li')).toContainText(['50%']);
+
+  // Another game by keyboard, and its review.
+  await page.getByRole('slider', { name: 'Choose a game' }).press('End');
+  await expect(page.locator('.chosengame')).toContainText('Won against Foe0 (1400)');
+  const [ring, chart] = await Promise.all(['.chosen', '.everygame svg'].map((x) => page.locator(x).boundingBox()));
+  expect(ring.x + ring.width / 2 - chart.x).toBeCloseTo(chart.width * (29.5 / 30), 0); // the last of 30 games
+  await expect(page.getByRole('link', { name: 'Review this game' })).toHaveAttribute('href', /#\/game\/Ann\/.*\/500$/);
+
+  await choose(page, 'Game speed', 'Rapid');
+  await expect(page.getByText('Rapid rating')).toBeVisible();
+
+  // The choice stays when the other page opens.
+  await page.getByRole('link', { name: 'Turning points' }).click();
+  await expect(page).toHaveURL(/#\/stats\/turning$/);
+  await expect(
+    page.getByText('In your 6 losses you were behind 6 times, level 0 times and ahead 0 times'),
+  ).toBeVisible();
+  await expect(
+    page.getByRole('img', { name: 'Ahead at move 15 and won: 6. Behind at move 15 and lost: 6' }),
+  ).toBeVisible();
+  for (const address of ['#/stats', '#/stats/turning']) {
+    await page.goto(`/${address}`);
+    for (const width of [1240, 800, 390, 320]) {
+      await page.setViewportSize({ width, height: 800 });
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+    }
+  }
+  await choose(page, 'Your colour', 'Black');
+  await expect(page.getByText('No games of this kind in the last 90 days.')).toBeVisible();
+});
+
+test('stats that could not be read can be tried again', async ({ page, context }) => {
+  await showPlayed(context);
+  await context.route('**/games/archives', (route) => route.fulfill({ status: 500, json: {} }));
+  await remember(page, { username: 'Ann' });
+  await page.goto('/#/stats');
+  await expect(page.getByText('Your games could not be read.')).toBeVisible();
+  await context.unroute('**/games/archives');
+  await page.getByRole('button', { name: 'Try again' }).click();
+  await expect(page.getByText('Blitz rating')).toBeVisible();
 });

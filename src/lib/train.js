@@ -9,7 +9,7 @@ import { readObject, save } from './store.js';
 const WAIT = [1, 3, 7, 16, 35]; // days until a position comes back, by times solved in a row
 const MAX_CARDS = 300;
 const MAX_GAMES = 500;
-const SERIOUS = ['mistake', 'miss', 'blunder'];
+export const SERIOUS = ['mistake', 'miss', 'blunder'];
 
 const write = (key, value) => save(key, JSON.stringify(value));
 // Makes room in an object: the entries worth least go first, and of those the oldest (they are stored

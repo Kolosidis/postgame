@@ -1,6 +1,12 @@
 // The menu, the footer and the shape of a page.
 @use 'mixins' as *;
 
+:root {
+  --menu: 76px; // where things below the menu start
+  @include up-to(365px) {
+    --menu: 112px; // it has two rows
+  }
+}
 .top {
   display: flex;
   align-items: center;
@@ -30,27 +36,27 @@
     > [aria-current] {
       @include tab-open;
     }
-    // Six links and the settings button in one row on phones.
+    // Seven links and the settings button in one row on phones, and in two rows on the smallest.
     @include up-to(540px) {
       gap: 0.6rem;
       > a {
         font-size: 0.88rem;
       }
     }
-    @include up-to(379px) {
-      gap: 0.4rem;
+    @include up-to(440px) {
+      flex: 1;
+      justify-content: space-between;
+      gap: 0.2rem;
       > a {
         font-size: 0.8rem;
       }
     }
-    @include up-to(440px) {
-      flex: 1;
-      justify-content: space-between;
-    }
-    @include up-to(350px) {
-      gap: 0.2rem;
+    @include up-to(365px) {
+      display: grid;
+      grid-template-columns: repeat(4, auto);
+      justify-items: center;
       > a {
-        font-size: 0.75rem;
+        font-size: 0.9rem;
       }
     }
   }
@@ -98,10 +104,10 @@
   }
 }
 #settings {
-  inset: 60px 1rem auto auto;
+  inset: calc(var(--menu) - 16px) 1rem auto auto;
   width: 21rem;
   max-width: calc(100vw - 2rem);
-  max-height: calc(100dvh - 76px);
+  max-height: calc(100dvh - var(--menu));
   margin: 0;
   padding: 1rem;
   overflow: auto;

@@ -1,0 +1,400 @@
+// The Stats page (src/stats).
+@use 'mixins' as *;
+
+$gutter: 2.8rem; // left of a chart, for the numbers of its lines
+
+.statshead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.8rem 1.2rem;
+  .actions {
+    margin: 0 0 0 auto;
+    @include up-to(900px) {
+      margin-left: 0;
+    }
+  }
+}
+.statsview {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2.4rem;
+  section {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.6rem;
+    + section {
+      padding-top: 1.8rem;
+      border-top: 1px solid var(--line);
+    }
+  }
+  h2 {
+    font-size: 1.5rem;
+    line-height: 1.2;
+  }
+  .headline {
+    font-size: clamp(1.9rem, 5vw, 3rem);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.08;
+    text-wrap: balance;
+  }
+  .big {
+    height: 340px;
+    margin-top: 1rem;
+  }
+}
+
+// A chart and the numbers beside it, or below it on a phone.
+.beside {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem 3rem;
+  > :first-child {
+    flex: 999 1 20rem;
+    min-width: 0;
+  }
+}
+.nowrating {
+  color: var(--muted);
+  line-height: 1;
+  b {
+    display: block;
+    margin-top: 0.3rem;
+    color: var(--text);
+    font-size: 4.6rem;
+    font-weight: 800;
+    letter-spacing: -0.04em;
+  }
+}
+.keyfacts {
+  display: flex;
+  flex: 1 1 15rem;
+  flex-wrap: wrap;
+  gap: 1.2rem 2rem;
+  margin: 0;
+  > div {
+    flex: 1 1 13rem;
+  }
+  dt {
+    font-size: 1.7rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+  dd {
+    margin: 0;
+    color: var(--muted);
+  }
+}
+
+// The colours of the player, the opponents and the results, in charts and their legends.
+.statspage {
+  .mine {
+    --mark: var(--link);
+  }
+  .theirs {
+    --mark: var(--muted);
+  }
+  .Won {
+    --mark: var(--won);
+  }
+  .Drew {
+    --mark: var(--muted);
+  }
+  .Lost {
+    --mark: var(--lost);
+  }
+}
+.plot {
+  height: 260px;
+  margin: 0.6rem 0 0 $gutter;
+  border: 0;
+  > span {
+    transform: translateY(50%);
+  }
+  svg {
+    overflow: visible; // the marks at the edges
+  }
+  path {
+    vector-effect: non-scaling-stroke;
+  }
+  .grid {
+    stroke: var(--line);
+  }
+  .dots {
+    fill: none;
+    stroke: var(--mark);
+    stroke-linecap: round;
+    stroke-width: 9;
+    &.Lost {
+      stroke-linecap: square; // another shape, for those who cannot tell the colours apart
+      stroke-width: 7;
+    }
+  }
+  polyline {
+    stroke: var(--mark);
+    stroke-width: 3;
+    &.theirs {
+      stroke-dasharray: 6 4;
+      stroke-width: 2;
+    }
+  }
+  b {
+    position: absolute;
+  }
+  .point {
+    padding-bottom: 0.5rem;
+    font-size: 0.95rem;
+    line-height: 1;
+    transform: translateX(-50%);
+  }
+}
+.everygame {
+  position: relative;
+  .plot {
+    height: clamp(300px, 50vh, 420px);
+  }
+  .chosen {
+    width: 20px;
+    height: 20px;
+    margin: -10px;
+    border: 3px solid var(--text);
+    border-radius: 50%;
+  }
+  input {
+    position: absolute;
+    inset: 0 0 0 $gutter;
+    width: calc(100% - $gutter);
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+    touch-action: pan-y; // the page still scrolls
+  }
+  &:has(:focus-visible) {
+    border-radius: 8px;
+    outline: 2px solid var(--link);
+    outline-offset: 4px;
+  }
+}
+.months {
+  position: relative;
+  height: 1.3rem;
+  margin-left: $gutter;
+  color: var(--muted);
+  font-size: 0.85rem;
+  span {
+    position: absolute;
+  }
+}
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 1.2rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+  span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+  i {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--mark);
+  }
+  .Lost {
+    width: 9px;
+    height: 9px;
+    border-radius: 0;
+  }
+  .mine,
+  .theirs {
+    width: 20px;
+    height: 0;
+    border-top: 3px solid var(--mark);
+    border-radius: 0;
+    background: none;
+  }
+  .theirs {
+    border-top: 2px dashed var(--mark);
+  }
+}
+.chosengame {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem 1rem;
+  padding: 0.7rem 0.7rem 0.7rem 1.1rem;
+  overflow-wrap: anywhere;
+  @include glass(14px);
+}
+// Names below a chart, each in the middle of its part.
+.partnames {
+  display: flex;
+  margin: 0.6rem 0 0.4rem $gutter;
+  color: var(--muted);
+  font-size: 0.85rem;
+  text-align: center;
+  white-space: nowrap;
+  span {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+.boards {
+  @include list(1.6rem 1.2rem);
+  grid-template-columns: repeat(auto-fill, minmax(min(9.5rem, 44%), 1fr));
+  margin-top: 0.6rem;
+  li {
+    display: grid;
+    align-content: start;
+    min-width: 0;
+  }
+  .mini {
+    width: 100%;
+    margin-bottom: 0.6rem;
+  }
+  p {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    b {
+      font-size: 1.7rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+    span {
+      font-weight: 600;
+    }
+  }
+}
+
+.flow {
+  display: grid;
+  grid-template-columns: 5.2rem minmax(0, 1fr) 5rem;
+  grid-template-rows: 440px;
+  gap: 0.7rem;
+  margin-top: 1rem;
+  svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  path {
+    fill: var(--mark);
+    opacity: 0.6;
+    &:hover {
+      opacity: 0.9;
+    }
+  }
+  ul {
+    position: relative;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  li {
+    position: absolute;
+    right: 0;
+    left: 0;
+    line-height: 1.2;
+    transform: translateY(-50%);
+  }
+  ul:first-child {
+    text-align: right;
+  }
+  b {
+    font-size: 1.3rem;
+    font-weight: 800;
+  }
+  small {
+    display: block;
+  }
+}
+
+.movebymove {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  gap: 1.2rem;
+  margin-top: 0.8rem;
+  .plot {
+    height: 150px;
+  }
+  // Two parts of the game, behind everything that stands above them.
+  .hardest {
+    position: absolute;
+    z-index: -1;
+    inset-block: -0.6rem;
+    left: calc($gutter + (100% - $gutter) * var(--from));
+    width: calc((100% - $gutter) * var(--share));
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--accent) 16%, transparent);
+  }
+}
+.columns {
+  display: flex;
+  align-items: flex-end;
+  height: 130px;
+  margin-left: $gutter;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-align: center;
+  span {
+    flex: 1;
+    min-width: 0;
+  }
+  i {
+    display: block;
+    width: min(24px, 70%);
+    margin: 0.2rem auto 0;
+    border-radius: 4px 4px 0 0;
+    background: var(--lost);
+  }
+}
+
+.endings {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: 1.8rem 2.4rem;
+  margin-top: 0.6rem;
+  > div {
+    display: grid;
+    align-content: start;
+    gap: 0.7rem;
+  }
+  p {
+    font-weight: 600;
+  }
+  b {
+    display: block;
+    font-size: 2.4rem;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+  }
+}
+.squares {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, 15px);
+  gap: 3px;
+  i {
+    height: 15px;
+    border-radius: 3px;
+    background: var(--raised);
+  }
+  .full {
+    background: var(--lost);
+  }
+  &.good .full {
+    background: var(--won);
+  }
+}

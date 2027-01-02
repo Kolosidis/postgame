@@ -15,7 +15,7 @@ const { answerCard, cardStats, dueCards, gameLog, recordGame, solution, openPosi
   await import('./train.js');
 const { ATTACKS, BASICS, ENDGAMES, HABITS, MOVES } = await import('../content/basics.js');
 const { THEMES, makeScore, reviewGame } = await import('../chess/analysis.js');
-const { inWords, moveInWords, findTerm } = await import('./words.js');
+const { halves, inWords, moveInWords, findTerm } = await import('./words.js');
 const { Chess } = await import('chess.js');
 
 test('every puzzle can be solved and every lesson link exists', () => {
@@ -144,4 +144,8 @@ test('weeks compare the last seven days with the seven before', () => {
   kept.log = '{}';
   assert.deepEqual(weeks(now), [null, null]);
   Object.assign(kept, old);
+});
+
+test('points are written with a half', () => {
+  assert.deepEqual([0, 0.5, 7, 7.5].map(halves), ['0', '½', '7', '7½']);
 });

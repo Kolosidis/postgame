@@ -4,16 +4,17 @@ import { openingFamily } from '../chess/patterns.js';
 import { lastPosition } from '../chess/position.js';
 import { openingName, viewFrom } from '../lib/chesscom.js';
 import { endDay } from '../lib/periods.js';
-import { averageOf, balanceOf, capturesIn, habitsOf, pieceOf, sansOf } from './habits.js';
+import { averageOf, balanceOf, capturesIn, habitsOf, lastingLead, LASTING, pieceOf, ROOK, sansOf } from './habits.js';
 import { closest, ownerOf } from './legends.js';
 import { typeOf } from './type.js';
 
 const POINTS = { Won: 1, Drew: 0.5, Lost: 0 };
-const score = (list) => list.reduce((sum, g) => sum + POINTS[g.result], 0) / list.length;
-const largest = (groups) => Object.values(groups).sort((a, b) => b.length - a.length)[0];
+export const pointsOf = (list) => list.reduce((sum, g) => sum + POINTS[g.result], 0);
+export const score = (list) => pointsOf(list) / list.length;
+export const largest = (groups) => Object.values(groups).sort((a, b) => b.length - a.length)[0];
 
 // The games from the player's side, oldest first. `games` are newest first.
-const seenBy = (user, games) =>
+export const seenBy = (user, games) =>
   games
     .map((game) => {
       const { side, foe, result } = viewFrom(game, user);
@@ -132,11 +133,11 @@ async function ratingIn(all, earlier) {
 }
 
 // '' when it has no name. Chess.com calls some of those "Undefined".
-const familyOf = (g) => openingFamily(openingName(g.game.pgn)).replace(/^Undefined$/, '');
+export const familyOf = (g) => openingFamily(openingName(g.game.pgn)).replace(/^Undefined$/, '');
 // "Queens Gambit Declined" -> "Queens Gambit", "Ruy Lopez: Berlin Defense" -> "Ruy Lopez": the rest is up to Black.
-const whitesPart = (family) => family.replace(/:.*| (Declined|Accepted)$/, '');
+export const whitesPart = (family) => family.replace(/:.*| (Declined|Accepted)$/, '');
 // Openings that Black chooses. White only meets them, so they are no favourite of White's.
-const isBlacks = (family) =>
+export const isBlacks = (family) =>
   /Defen[cs]e|Counter|^(Indian|Russian|Benko|Budapest|Englund|Elephant|Latvian)\b/.test(whitesPart(family));
 function openingIn(all, nameOf = (family) => family) {
   const named = all.filter((g) => familyOf(g) && !g.game.pgn.includes('[FEN ')); // from the usual start
@@ -154,7 +155,7 @@ function openingIn(all, nameOf = (family) => family) {
 }
 
 // Positions as the props of <Mini>: after these moves, and at the end of a game.
-function boardAfter(sans, side) {
+export function boardAfter(sans, side) {
   const chess = new Chess();
   const moves = sans.map((san) => chess.move(san));
   return { fen: chess.fen(), hot: moves.at(-1).to, flip: side === 'black' };
@@ -198,7 +199,7 @@ function hoursIn(all, hours) {
 
 // How a game ended: both sites write it in the PGN when it was the clock or somebody left. Only the end of that text
 // counts, because Chess.com starts it with the winner's name: "TimeLord won by resignation".
-function endingOf({ game, result, sans }) {
+export function endingOf({ game, result, sans }) {
   if (result === 'Drew') return 'draw';
   if (sans.at(-1).endsWith('#')) return 'mate';
   const said = /\[Termination "([^"]*)"/.exec(game.pgn)?.[1] ?? '';
@@ -213,15 +214,11 @@ function endsIn(all) {
 }
 
 // Wins after being a rook or more behind for three moves in a row, which no exchange or short sacrifice takes.
-const ROOK = 5;
-const LASTING = 6; // half-moves
 function comebacksIn(all) {
   const found = all
     .filter((g) => g.result === 'Won' && !g.game.pgn.includes('[FEN '))
     .map((g) => {
-      const balance = balanceOf(g.sans, g.side === 'white' ? 0 : 1);
-      // The most that stayed lost for that long.
-      const lasting = balance.slice(LASTING - 1).map((_, i) => -Math.max(...balance.slice(i, i + LASTING)));
+      const lasting = lastingLead(balanceOf(g.sans, g.side === 'white' ? 1 : 0)); // of the opponent
       const behind = Math.max(0, ...lasting);
       return { ...g, behind, at: lasting.indexOf(behind) + LASTING };
     })
