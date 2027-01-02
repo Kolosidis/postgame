@@ -69,8 +69,9 @@ export default ${JSON.stringify(html)}.replace(/@@(\\d+)@@/g, (_, i) => [${pictu
   },
 };
 
-// The browser runs only the site's own code and talks only to the two chess sites. Pictures of players come from
-// Chess.com. Not while developing: Vite adds scripts of its own then. Styles need 'unsafe-inline' for the dropdowns, which write theirs into the page.
+// The browser runs only the site's own code and talks only to the two chess sites and the visit
+// counter (src/lib/count.js). Pictures of players come from Chess.com. Not while developing: Vite adds scripts of
+// its own then. Styles need 'unsafe-inline' for the dropdowns, which write theirs into the page.
 const contentPolicy = {
   name: 'content-policy',
   apply: 'build',
@@ -85,7 +86,7 @@ const contentPolicy = {
           "style-src 'self' 'unsafe-inline'",
           "img-src 'self' data: https://images.chesscomfiles.com",
           "font-src 'self' data:",
-          "connect-src 'self' https://api.chess.com https://lichess.org",
+          "connect-src 'self' https://api.chess.com https://lichess.org https://postgame.goatcounter.com",
           "object-src 'none'",
           "base-uri 'none'",
           "form-action 'none'",

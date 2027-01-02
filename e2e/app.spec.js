@@ -2136,3 +2136,34 @@ test('stats that could not be read can be tried again', async ({ page, context }
   await page.getByRole('button', { name: 'Try again' }).click();
   await expect(page.getByText('Blitz rating')).toBeVisible();
 });
+
+test('the live site counts visits by page name only, and a copy of it counts nothing', async ({
+  page,
+  context,
+  baseURL,
+}) => {
+  const counted = [];
+  await context.route('https://postgame.goatcounter.com/**', (route) => {
+    counted.push(route.request().url());
+    return route.fulfill({ status: 200 });
+  });
+  await page.goto('/#/openings');
+  await expect(page.getByRole('heading', { name: 'Learn an opening' })).toBeVisible();
+  expect(counted).toEqual([]);
+
+  // The built app, at the address of the live site.
+  const live = 'https://kolosidis.github.io/postgame/';
+  await context.route(`${live}**`, async (route) =>
+    route.fulfill({ response: await route.fetch({ url: route.request().url().replace(live, `${baseURL}/`) }) }),
+  );
+  const pages = () => counted.map((url) => new globalThis.URL(url).searchParams.get('p'));
+  await page.goto(`${live}#/game/Ann/${month()}/111`, { referer: 'https://www.example.com/member/Ann' });
+  await expect.poll(pages).toEqual(['/review']);
+  await page.getByRole('link', { name: 'Openings' }).click();
+  await expect.poll(pages).toEqual(['/review', '/openings']);
+  await page.getByRole('link', { name: 'Italian Game' }).first().click();
+  await page.getByRole('link', { name: 'Games', exact: true }).click();
+  await expect.poll(pages).toEqual(['/review', '/openings', '/games']);
+  expect(new globalThis.URL(counted[0]).searchParams.get('r')).toBe('https://www.example.com');
+  expect(counted.join()).not.toMatch(/Ann|111|italian/i);
+});

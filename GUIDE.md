@@ -431,7 +431,8 @@ When practising or exploring you can type moves, for example `Nf3`, `exd5`, `O-O
 
 ## Privacy and saved data
 
-- The analysis runs on your device. There is no account and no tracking.
+- The analysis runs on your device. There is no account, and there are no cookies or ads.
+- The live site counts visits with [GoatCounter](https://www.goatcounter.com/help/privacy), to see which pages people use. It gets the name of the page you open, such as Openings, the site you came from and the width of your screen. From the connection it works out your country, browser and system. It says it does not store your internet address. Usernames, games and positions are never sent to it.
 - The app contacts Chess.com or Lichess only to read public games and, for your picture, your public profile. As with any website you visit, they see your internet address and the username you look up. GitHub, which hosts the site, sees your address too.
 - On a shared computer, the next person in the same browser can see your username and reviews. Use a private window there, or clear the site's data when you are done.
 - Your last username, settings, latest 300 reviews with their games, practice positions, solved puzzles, training progress, yearly recaps, the games of finished months you opened and your game against a bot are saved in your browser. Clearing the browser's site data removes them.

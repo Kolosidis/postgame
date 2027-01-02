@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import PageGhost from './components/PageGhost.jsx';
 import { viewFrom } from './lib/chesscom.js';
+import { countVisit } from './lib/count.js';
 import { REPORT } from './components/Crash.jsx';
 import Games from './games/Games.jsx';
 import { gameRoute, parseRoute, pgnRoute } from './lib/route.js';
@@ -106,6 +107,11 @@ export default function App() {
     window.addEventListener('popstate', follow);
     return () => window.removeEventListener('popstate', follow);
   }, []);
+
+  const opened = game ? 'review' : (page?.name ?? 'games');
+  useEffect(() => {
+    if (!loading) countVisit(opened);
+  }, [loading, opened]);
 
   // Come back to the same place in the list after a review or another page.
   const scroll = useRef(0);
