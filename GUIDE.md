@@ -9,7 +9,7 @@ Postgame reviews your chess games for free. It rates every move, shows what you 
 | **Games** | [Find a game](#finding-a-game), [read its review](#reading-a-review), [practise its mistakes](#practising-your-mistakes) and [try your own ideas](#exploring-your-own-ideas) |
 | **Games → Patterns** | [See which mistakes keep coming back](#finding-patterns-across-your-games) |
 | **Stats** | [See how strong you play, and where your games turn](#your-stats) |
-| **Openings** | [Learn 28 openings and their traps](#learning-an-opening) |
+| **Openings** | [Learn 62 openings and their traps](#learning-an-opening) |
 | **Train** | [Follow a daily plan: puzzles, your own mistakes, the basics and endgames](#training) |
 | **Play** | [Play bots, then review the game](#playing-bots) |
 | **Analysis** | [Find the best move in any position](#analysing-any-position) |
@@ -305,11 +305,13 @@ To add many positions at once, run **Patterns** next to your game list. You only
 
 ## Learning an opening
 
-Press **Openings** at the top of any page. There are 28 openings and 86 variations:
+Press **Openings** at the top of any page. There are 62 openings and 223 variations:
 
-- **For White**: Italian Game, London System, Queen’s Gambit, Ruy Lopez, Scotch Game, Vienna Game, King’s Gambit, English Opening, King’s Indian Attack, Catalan Opening, Colle System
-- **For Black, against 1. e4**: Caro-Kann Defence, Sicilian Defence, French Defence, Scandinavian Defence, Pirc Defence, Alekhine Defence, Petrov Defence
-- **For Black, against 1. d4**: Queen’s Gambit Declined, King’s Indian Defence, Nimzo-Indian Defence, Slav Defence, Grünfeld Defence, Dutch Defence, Benko Gambit, Budapest Gambit, Queen’s Indian Defence, Modern Benoni
+- **For White**: Italian Game, London System, Queen’s Gambit, Ruy Lopez, Scotch Game, Vienna Game, King’s Gambit, English Opening, King’s Indian Attack, Catalan Opening, Colle System, Bishop’s Opening, Four Knights Game, Ponziani Opening, Danish Gambit, Centre Game, Trompowsky Attack, Torre Attack, Blackmar-Diemer Gambit, Bird’s Opening, Larsen’s Opening, Veresov Attack, Stonewall Attack, Orangutan
+- **For White, against the Sicilian, French and Caro-Kann**: Open Sicilian, Alapin Sicilian, Smith-Morra Gambit, Grand Prix Attack, Against the French Defence, Against the Caro-Kann
+- **For Black, against 1. e4**: Caro-Kann Defence, Sicilian Defence, French Defence, Scandinavian Defence, Pirc Defence, Alekhine Defence, Petrov Defence, Two Knights Defence, Against the Ruy Lopez, Philidor Defence, Modern Defence, Nimzowitsch Defence, Owen’s Defence
+- **For Black, against 1. d4**: Queen’s Gambit Declined, King’s Indian Defence, Nimzo-Indian Defence, Slav Defence, Grünfeld Defence, Dutch Defence, Benko Gambit, Budapest Gambit, Queen’s Indian Defence, Modern Benoni, Against the London System, Queen’s Gambit Accepted, Semi-Slav Defence, Tarrasch Defence, Bogo-Indian Defence, Chigorin Defence, Albin Counter-Gambit
+- **For Black, against other first moves**: Against the English Opening, Against the Réti and King’s Indian Attack
 
 Type in the search box to find an opening, a variation or a trap by name, or by its moves, such as `e4 c5`. You can also show only one side or one level.
 

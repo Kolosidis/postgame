@@ -5,9 +5,12 @@ package-lock.json
 *.md
 # Content, laid out by hand
 src/content/basics.js
+src/content/black-openings.js
 src/content/book.js
 src/content/lessons.js
 src/content/more-openings.js
+src/content/more-variations.js
 src/content/variations.js
+src/content/white-openings.js
 src/content/*.json
 eslint-suppressions.json

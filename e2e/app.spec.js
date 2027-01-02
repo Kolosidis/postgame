@@ -1063,8 +1063,9 @@ test('openings keep their pictures when a level or a search narrows them', async
   await expect(pictured).toHaveCount(await cards.count());
   await choose(page, 'Level', 'Any level');
   await page.getByRole('searchbox', { name: 'Search openings' }).fill('fried liver');
-  await expect(cards).toHaveCount(2); // the Italian Game, and its variation with the trap
-  await expect(pictured).toHaveCount(2);
+  await expect(cards.first()).toContainText('Italian Game'); // and the other lessons that show the trap
+  await expect(cards.filter({ hasText: 'London System' })).toHaveCount(0);
+  await expect(pictured).toHaveCount(await cards.count());
 });
 
 test('coming back to an open app offers the new version', async ({ page }) => {

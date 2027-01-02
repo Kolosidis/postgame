@@ -1,10 +1,11 @@
 import { memo, useDeferredValue, useState } from 'react';
 import { Mini } from '../components/Cards.jsx';
 import { ALL, LESSONS, lessonSteps } from '../content/lessons.js';
+import { EASY, HARD, MID } from '../content/more-openings.js';
 import Select from '../components/Select.jsx';
 import { usePlace } from '../lib/place.js';
 import { useTitle } from '../lib/title.js';
-import { plain } from '../lib/words.js';
+import { plain, plural } from '../lib/words.js';
 import OpeningLesson, { bestTries, ownMoves } from './OpeningLesson.jsx';
 
 export default function Openings({ id }) {
@@ -12,7 +13,7 @@ export default function Openings({ id }) {
   return lesson ? <OpeningLesson key={id} lesson={lesson} /> : <Index />;
 }
 
-const LEVELS = ['Easy to start', 'Medium', 'Harder'];
+const LEVELS = [EASY, MID, HARD];
 const numbered = (line) =>
   line
     .split(' ')
@@ -47,7 +48,9 @@ function Index() {
   const list = (narrow ? ALL : LESSONS).filter(
     (l) => (!side || l.side === side) && (!level || l.level === level) && (!asked || fits(l, asked)),
   );
-  const groups = Object.entries(Object.groupBy(list, (l) => l.group));
+  const groups = Object.entries(Object.groupBy(list, (l) => l.group)).sort(
+    ([, [a]], [, [b]]) => b.side.localeCompare(a.side), // White first
+  );
   return (
     <main className="home openings" {...place}>
       <div className="start">
@@ -150,7 +153,8 @@ function Variations({ list, done }) {
   return (
     <details>
       <summary>
-        {list.length} variations{learned > 0 && `, ${learned} learned`}
+        {plural(list.length, 'variation')}
+        {learned > 0 && `, ${learned} learned`}
       </summary>
       <ul>
         {list.map((l) => (

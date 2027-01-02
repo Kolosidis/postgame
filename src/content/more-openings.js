@@ -1,22 +1,28 @@
-// More openings for lessons.js, in a compact form. In a move list each line is either
+// More openings for lessons.js, in a compact form that white-openings.js, black-openings.js
+// and more-variations.js share. In a move list each line is either
 // "SAN|why it is played|arrows" or a run of plain moves that need no comment.
 const read = (text) => text.trim().split('\n').flatMap((line) => {
   const [san, why, arrows] = line.trim().split('|');
   return why === undefined ? san.split(' ').map((s) => [s, '']) : [[san, why, arrows ? arrows.split(' ') : []]];
 });
-const W = 'For White';
-const E4 = 'For Black, against 1. e4';
-const D4 = 'For Black, against 1. d4';
-const EASY = 'Easy to start';
-const MID = 'Medium';
-const HARD = 'Harder';
+export const W = 'For White';
+export const WD = 'For White, against the Sicilian, French and Caro-Kann';
+export const E4 = 'For Black, against 1. e4';
+export const D4 = 'For Black, against 1. d4';
+export const OTHER = 'For Black, against other first moves';
+export const EASY = 'Easy to start';
+export const MID = 'Medium';
+export const HARD = 'Harder';
+export const USE = 'Use it';
+export const AVOID = 'Avoid it';
 
-const use = (name, text) => ({ name, kind: 'Use it', moves: read(text) });
-const avoid = (name, text) => ({ name, kind: 'Avoid it', moves: read(text) });
-const same = (id, n = 0) => ({ same: [id, n] }); // a trap that belongs to another lesson
-const line = (id, name, level, from, suits, moves, white, black, traps, starts) => ({ id, name, level, from, suits, moves: read(moves), plans: { white, black }, traps, ...(starts && { starts }) });
-const opening = (group, id, name, level, suits, starts, moves, white, black, traps, variations) => ({
-  id, name, level, suits, starts, group, side: group === W ? 'white' : 'black', moves: read(moves), plans: { white, black }, traps, variations,
+export const toUse = (name, text) => ({ name, kind: USE, moves: read(text) });
+export const toAvoid = (name, text) => ({ name, kind: AVOID, moves: read(text) });
+// A trap that belongs to another lesson. `kind` is for the other side of the board: a trap to use becomes one to avoid.
+export const same = (id, n = 0, kind) => ({ same: [id, n], ...(kind && { kind }) });
+export const line = (id, name, level, from, suits, moves, white, black, traps = [], starts) => ({ id, name, level, from, suits, moves: read(moves), plans: { white, black }, traps, ...(starts && { starts }) });
+export const opening = (group, id, name, level, suits, starts, moves, white, black, traps, variations) => ({
+  id, name, level, suits, starts, group, side: group === W || group === WD ? 'white' : 'black', moves: read(moves), plans: { white, black }, traps, variations,
 });
 
 export const MORE = [
@@ -39,7 +45,7 @@ export const MORE = [
     O-O|Black castles.
     h3|Stops the bishop from pinning the knight before White plays d4.|h3g4`,
   'Push d4, then bring the knight from b1 to g3 by way of d2 and f1.', 'Gain space on the queen’s side with Na5 and c5, and keep e5 protected.', [
-    use('The Tarrasch Trap', `
+    toUse('The Tarrasch Trap', `
       e4 e5 Nf3 Nc6 Bb5
       d6|A solid move. Black plans to hold e5.
       d4 Bd7 Nc3 Nf6 O-O Be7
@@ -49,7 +55,7 @@ export const MORE = [
       dxe5|Opens the d-file.
       dxe5 Qxd8 Raxd8
       Nxe5|White has won a pawn. Taking on e4 in return gets Black into more trouble.|e5c6`),
-    avoid('Noah’s Ark', `
+    toAvoid('Noah’s Ark', `
       e4 e5 Nf3 Nc6 Bb5 a6 Ba4 d6
       d4|Possible, but White must know what comes next.
       b5 Bb3
@@ -74,7 +80,7 @@ export const MORE = [
       Rxe5|White takes back.
       O-O|Black castles.
       d4|White has more space and an easy game.`,
-    'Develop quickly, use the open e-file and gain space.', 'Move the knight from d6 and play d5 to free the bishop.', [use('The discovered check', `
+    'Develop quickly, use the open e-file and gain space.', 'Move the knight from d6 and play d5 to free the bishop.', [toUse('The discovered check', `
       e4 e5 Nf3 Nc6 Bb5 Nf6 O-O Nxe4
       Re1|Attacks the knight.|e1e4
       Nd6 Nxe5
@@ -94,7 +100,7 @@ export const MORE = [
       Nb3|Steps back and attacks c5.|b3c5
       Qxd1|Black trades queens.
       Rxd1|White has four healthy pawns against three on the king’s side.`,
-    'Trade pieces. In a pawn endgame, the extra pawn on the king’s side wins.', 'Keep both bishops and use the open lines.', [avoid('The fishing pole', `
+    'Trade pieces. In a pawn endgame, the extra pawn on the king’s side wins.', 'Keep both bishops and use the open lines.', [toAvoid('The fishing pole', `
       e4 e5 Nf3 Nc6 Bb5 a6 Bxc6 dxc6 O-O
       Bg4|Pins the knight.|g4f3
       h3|Asks the bishop to leave.
@@ -116,7 +122,7 @@ export const MORE = [
       Nbd2|Attacks the knight on e4.|d2e4
       O-O|Black castles.
       Bc2|Attacks the knight again.|c2e4`,
-    'Trade the knight on e4, then attack on the king’s side with the help of the pawn on e5.', 'Keep the pieces active and push f5 to support the knight.', [use('The loose centre', `
+    'Trade the knight on e4, then attack on the king’s side with the help of the pawn on e5.', 'Keep the pieces active and push f5 to support the knight.', [toUse('The loose centre', `
       e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Nxe4 d4 b5 Bb3 d5
       dxe5|Now d5 needs protection.|b3d5
       Be7|Black develops the wrong bishop. It had to go to e6.
@@ -142,7 +148,7 @@ export const MORE = [
     Ba6|Pins the pawn to the queen.|a6c4
     b3|Protects c4. White has space, Black has active pieces.|b3c4`,
   'Bring the bishop to b2, castle, and use the space the pawn on e5 gives.', 'Attack the pawns on e5 and c4 before White has developed.', [
-    use('The unprotected bishop', `
+    toUse('The unprotected bishop', `
       e4 e5 Nf3 Nc6 d4 exd4 Nxd4
       Bc5|Attacks the knight.|c5d4
       Be3|Protects it, and looks at the bishop on c5.|e3c5
@@ -152,7 +158,7 @@ export const MORE = [
       Nxd8|…and loses the queen.
       Bxf2+ Kxf2
       Kxd8|White has won a queen for a pawn.`),
-    avoid('One knight move too many', `
+    toAvoid('One knight move too many', `
       e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Bc5
       Nxc6|A good move, but be careful now.
       Qf6|Black does not take back yet. The queen threatens f2.|f6f2 c5f2
@@ -184,7 +190,7 @@ export const MORE = [
       bxc6|Black takes back.
       O-O|The king is safe.
       Bc5|Black’s bishop is active. The game is balanced.|c5d4`,
-    'Push f3 to chase the knight, then use the pawns on the king’s side.', 'Use the two bishops and push c5 when possible.', [use('Two pawns for one check', `
+    'Push f3 to chase the knight, then use the pawns on the king’s side.', 'Use the two bishops and push c5 when possible.', [toUse('Two pawns for one check', `
       e4 e5 Nf3 Nc6 d4 exd4 Bc4 Bc5
       c3|Offers another pawn.|c3d4
       dxc3|Black takes. Developing with Nf6 is safer.
@@ -212,7 +218,7 @@ export const MORE = [
     Bxf6|Black takes back.
     O-O|White is safe, and the rook stands on an open file.|f1f8`,
   'Trade the knight on e4 and use the f-file and the bishop on d3.', 'Keep the knight on e4 and attack the pawn on d4.', [
-    use('The wrong retreat', `
+    toUse('The wrong retreat', `
       e4 e5 Nc3 Nf6 f4
       exf4|Black takes. This is the mistake: the push d5 was right.
       e5|Attacks the knight.|e5f6
@@ -221,7 +227,7 @@ export const MORE = [
       Ng8 Nf3
       d6|Looks fine, but opens the door.
       Nd5|Attacks the queen and c7 together.|d5e7 d5c7`),
-    avoid('The knight on g3', `
+    toAvoid('The knight on g3', `
       e4 e5 Nc3 Nf6 f4 d5 fxe5 Nxe4
       d3|Possible, but there is a trap in it.
       Qh4+|Check on the open diagonal.|h4e1
@@ -252,7 +258,7 @@ export const MORE = [
       Bc5|Black develops.
       O-O|The king is safe.
       d6|Black supports e5.|d6e5`,
-    'Use the square d5: put a knight there. Then push f4.', 'Castle and use the pair of bishops.', [use('Too many threats', `
+    'Use the square d5: put a knight there. Then push f4.', 'Castle and use the pair of bishops.', [toUse('Too many threats', `
       e4 e5 Nc3 Nf6 Bc4
       Nxe4|A known trick: Black hopes for a fork on d5.
       Qh5|White does not take back. Checkmate on f7 is the threat.|h5f7 c4f7
@@ -269,7 +275,7 @@ export const MORE = [
       Nge2|Develops and keeps f3 free for the queen.
       d6|Frees the bishop.
       d3|White does the same. Castling long is possible.`,
-    'Play Bg5 to pin the knight, and attack on the dark squares.', 'Play Bg4 or Nd4 to chase the queen.', [use('The queen that takes f2', `
+    'Play Bg5 to pin the knight, and attack on the dark squares.', 'Play Bg4 or Nd4 to chase the queen.', [toUse('The queen that takes f2', `
       e4 e5 Nc3 Nc6 Bc4 Bc5
       Qg4|Attacks g7.|g4g7
       Qf6|Protects g7 and threatens f2. It looks strong.|f6f2
@@ -295,7 +301,7 @@ export const MORE = [
     Bd6|Attacks the knight.|d6e5
     d4|Protects it. White has quick development for the pawn.|d4e5`,
   'Take back on f4 with the bishop, castle, and attack on the f-file.', 'Finish developing, return a pawn if needed, and attack the open white king.', [
-    use('The weak diagonal', `
+    toUse('The weak diagonal', `
       e4 e5 f4 exf4 Nf3 g5 h4
       f6|Protects g5 with a pawn. It opens the way to the king.
       Nxg5|White gives the knight.
@@ -303,7 +309,7 @@ export const MORE = [
       Qh5+|Check on the open diagonal.|h5e8
       Ke7
       Qxg5+|White has a very strong attack for the knight.|g5e7 g5d8`),
-    avoid('The check on h4', `
+    toAvoid('The check on h4', `
       e4 e5 f4
       Bc5|Black declines and leaves e5 as bait.
       fxe5|White takes it. This loses a rook.
@@ -333,7 +339,7 @@ export const MORE = [
       Nf3|Covers h4.|f3h4
       Bc5|Threatens f2.|c5f2 e4f2
       Qe2|Attacks the knight, which is now pinned to the king.|e2e4 e2e8`,
-    'Play Nc3 or Be3 and castle long. White keeps an extra pawn.', 'Castle fast and use the open e-file.', [avoid('Taking the wrong pawn', `
+    'Play Nc3 or Be3 and castle long. White keeps an extra pawn.', 'Castle fast and use the open e-file.', [toAvoid('Taking the wrong pawn', `
       e4 e5 f4
       d5|Now two pawns can be taken.
       fxe5|The wrong one.
@@ -371,13 +377,13 @@ export const MORE = [
     d3|Frees the other bishop.
     O-O|It is a Sicilian with colours reversed, and White has an extra move.`,
   'Put pressure on the queen’s side: a3, b4, and a rook on c1.', 'Use the space in the centre and support the pawn on e5.', [
-    use('The bishop on c5', `
+    toUse('The bishop on c5', `
       c4 e5 Nc3 Nf6 Nf3 Nc6 g3 d5 cxd5 Nxd5 Bg2
       Bc5|Looks active, but e5 is now weak.
       Nxe5|White takes the pawn.|e5c6
       Nxe5|Black takes the knight.
       Nxd5|And White takes this one. White is a pawn ahead.|g2d5`),
-    avoid('The slow pawn move', `
+    toAvoid('The slow pawn move', `
       c4 e5 Nc3 Nf6 Nf3 Nc6 g3 d5
       e3|Too slow. Taking on d5 was right.
       d4|The pawn attacks the knight.|d4c3
@@ -398,7 +404,7 @@ export const MORE = [
       d4|White breaks the symmetry first.|d4c5
       cxd4|Black takes.
       Nxd4|White has more space.`,
-    'Use the space and the bishop on g2 to press on the queen’s side.', 'Trade a pair of knights and push d6 and a6.', [use('The long diagonal opens', `
+    'Use the space and the bishop on g2 to press on the queen’s side.', 'Trade a pair of knights and push d6 and a6.', [toUse('The long diagonal opens', `
       c4 c5 Nc3 Nc6 g3 g6 Bg2 Bg7 Nf3 Nf6 O-O O-O d4 cxd4 Nxd4
       Nxd4|Black trades. Now nothing stands on c6 any more.
       Qxd4
@@ -418,7 +424,7 @@ export const MORE = [
       Nge2|White does the same.|f2f4
       O-O|Black castles.
       O-O|White castles.`,
-    'Push f4 on one side or b4 on the other. A knight on d5 supports both.', 'Push f5, and try to put a knight on d4.', [use('Trading on d5', `
+    'Push f4 on one side or b4 on the other. A knight on d5 supports both.', 'Push f5, and try to put a knight on d4.', [toUse('Trading on d5', `
       c4 e5 Nc3 Nc6 g3 g6 Bg2 Bg7 d3 d6 e4
       Be6|Black wants to stop the knight from using d5.
       Nge2 Nge7
@@ -444,7 +450,7 @@ export const MORE = [
     Nc6|Black develops.
     Re1|Supports the next push, e5.|e4e5`,
   'Push e5, then bring pieces to the king’s side: h4, Nf1 and Bf4.', 'Push the pawns on the queen’s side: b5, a5 and b4.', [
-    use('The fork on e5', `
+    toUse('The fork on e5', `
       Nf3 d5 g3 Nf6 Bg2 e6 O-O
       Bd6|An active square, but the bishop can be hit there.
       d3 O-O Nbd2 c5
@@ -453,7 +459,7 @@ export const MORE = [
       e4|Now e5 is a threat.|e4e5
       b6|Black does not see it.
       e5|The pawn attacks bishop and knight. White wins a piece.|e5d6 e5f6`),
-    avoid('The pawn too far', `
+    toAvoid('The pawn too far', `
       Nf3 d5 g3 Nf6 Bg2 e6 O-O Be7 d3 O-O Nbd2 c5 e4 Nc6 Re1
       Qc7|Watches e5.|c7e5
       e5|Good, but the pawn needs help now.
@@ -472,7 +478,7 @@ export const MORE = [
       b3|Protects c4 and makes room for the other bishop.|c1b2
       c5|Black gains space.
       Bb2|Two bishops look across the whole board.|b2g7 g2d5`,
-    'Trade on d5 at a good moment and press with both bishops.', 'Push d4 to close the long diagonal, or develop with Nc6 and b6.', [use('Holding the pawn', `
+    'Trade on d5 at a good moment and press with both bishops.', 'Push d4 to close the long diagonal, or develop with Nc6 and b6.', [toUse('Holding the pawn', `
       Nf3 d5 c4
       dxc4|Black takes.
       e3|Attacks the pawn.|f1c4
@@ -516,7 +522,7 @@ export const MORE = [
     Bb7|Blocks the diagonal.|b7g2
     Bd2|Prepares Ba5 to press on c7.|d2a5`,
   'Stop the push c5 and press on c7.', 'Push c5. After that the position is equal.', [
-    use('The check on a4', `
+    toUse('The check on a4', `
       d4 Nf6 c4 e6 g3 d5 Bg2
       Bb4+|Check.|b4e1
       Nc3|White blocks with the knight.
@@ -526,7 +532,7 @@ export const MORE = [
       Bxc6+|Removes the protector.
       bxc6
       Qxb4|The bishop is gone.`),
-    avoid('Too few defenders', `
+    toAvoid('Too few defenders', `
       d4 Nf6 c4 e6 g3 d5 Bg2 dxc4 Nf3 c5 O-O
       Nc6|Attacks d4 again.|c6d4 c5d4
       Nc3|Develops, but d4 falls. The queen to a4 is right.
@@ -551,7 +557,7 @@ export const MORE = [
       b6|Prepares the bishop’s move to b7.
       e4|The key push.|e4d5
       Bb7|Black finishes developing.`,
-    'Push e5 to gain space, or trade on d5 and press on the c-file.', 'Push c5 at the right moment to free the bishop on b7.', [use('The hole on c6', `
+    'Push e5 to gain space, or trade on d5 and press on the c-file.', 'Push c5 at the right moment to free the bishop on b7.', [toUse('The hole on c6', `
       d4 Nf6 c4 e6 g3 d5 Bg2 Be7 Nf3 O-O O-O Nbd7 Qc2
       b6|Too early: c6 has no protection.
       cxd5
@@ -581,7 +587,7 @@ export const MORE = [
     e4|The push White was waiting for. It frees the last bishop.|e4d5`,
   'After e4, bring the queen to e2 and attack on the king’s side.', 'Push e5, or take on e4 and use the open d-file.', [
     same('colle-zukertort', 0),
-    avoid('The fork on d3', `
+    toAvoid('The fork on d3', `
       d4 Nf6 Nf3
       g6|Against this setup the usual bishop square is risky.
       e3 Bg7
@@ -600,7 +606,7 @@ export const MORE = [
       Bb2|Now both bishops point at the king’s side.|b2g7 d3h7
       O-O|Black castles.
       Nbd2|Supports e4 and e5.|d2e4`,
-    'Put a knight on e5, push f4, and bring the queen to f3.', 'Push e5 only when it is well prepared, or play b6 and Bb7.', [use('The push that fails', `
+    'Put a knight on e5, push f4, and bring the queen to f3.', 'Push e5 only when it is well prepared, or play b6 and Bb7.', [toUse('The push that fails', `
       d4 d5 Nf3 Nf6 e3 e6 Bd3 c5 b3 Nc6 O-O Bd6 Bb2 O-O Nbd2
       e5|Black wants to free the game. It loses a piece.|e5d4
       dxe5
@@ -617,7 +623,7 @@ export const MORE = [
       Bg6|It steps back.
       Nxg6|White takes a bishop for a knight.
       hxg6|Black takes back. White has the pair of bishops.`,
-    'Play g3 and Bg2, castle, and push e4 later.', 'Stay solid with Nbd7 and Bd6, and push e5 or c5.', [use('The b-pawn again', `
+    'Play g3 and Bg2, castle, and push e4 later.', 'Stay solid with Nbd7 and Bd6, and push e5 or c5.', [toUse('The b-pawn again', `
       d4 d5 Nf3 Nf6 e3 Bf5 c4 c6 Nc3 e6
       Qb3|Attacks b7.|b3b7
       Nbd7|Black forgets the pawn.
@@ -642,14 +648,14 @@ export const MORE = [
     Nf3|White develops.
     c5|The most important move in the French: attack the centre at its base.|c5d4`,
   'Use the space on the king’s side. Keep the pawn on e5 protected.', 'Attack d4 with c5 and Nc6, then open the f-file with f6.', [
-    use('The pinned defender', `
+    toUse('The pinned defender', `
       e4 e6 d4 d5 Nc3
       Bb4|Pins the knight, so it no longer protects e4.|b4c3
       Nf3|White develops and forgets about that.
       dxe4|Wins the pawn.
       Ne5
       Nf6|Protects it. Black is simply a pawn ahead.|f6e4`),
-    avoid('The poisoned d-pawn', `
+    toAvoid('The poisoned d-pawn', `
       e4 e6 d4 d5 e5 c5 c3 Nc6 Nf3 Qb6
       Bd3|White seems to leave d4 without protection.
       cxd4 cxd4
@@ -699,7 +705,7 @@ export const MORE = [
       f6|Now attack the other pawn.|f6e5
       exf6|White trades.
       Nxf6|Black’s pieces come alive.`,
-    'Castle and use the hole on e5.', 'Play Bd6 and castle. Pressure on the f-file makes up for the pawn on e6.', [avoid('One move too early', `
+    'Castle and use the hole on e5.', 'Play Bd6 and castle. Pressure on the f-file makes up for the pawn on e6.', [toAvoid('One move too early', `
       e4 e6 d4 d5 Nd2 Nf6 e5 Nfd7 Bd3 c5 c3 Nc6 Ne2
       f6|The right idea at the wrong moment. Trade on d4 first.
       Nf4|Aims at e6, and the queen can come to h5.|f4e6 d1h5
@@ -716,7 +722,7 @@ export const MORE = [
       O-O|Black castles.
       Bg5|White pins the knight.|g5f6
       Bg4|Black does the same.|g4f3`,
-    'Break the symmetry with Nbd2, c3 and Qc2.', 'Do the same. The first player to win control of the e-file is better.', [use('The knight that left h2', `
+    'Break the symmetry with Nbd2, c3 and Qc2.', 'Do the same. The first player to win control of the e-file is better.', [toUse('The knight that left h2', `
       e4 e6 d4 d5 exd5 exd5 Nf3 Nf6 Bd3 Bd6 O-O O-O Bg5 Bg4 Nbd2 Nbd7 c3 c6 Qc2
       Qc7|Queen and bishop now aim at h2.|c7h2 d6h2
       Rfe1 Rfe8
@@ -741,7 +747,7 @@ export const MORE = [
     e6|Black is solid. The setup looks like a Caro-Kann.`,
   'Use the lead in development. The move Nd5 can be a surprise.', 'Play Nbd7 and Bb4 or Be7, and castle. Move the queen back to d8 or c7 when needed.', [
     same('scandinavian-qd6', 0),
-    avoid('The queen on c6', `
+    toAvoid('The queen on c6', `
       e4 d5 exd5 Qxd5 Nc3
       Qc6|A natural-looking square, and a terrible one.
       Bb5|The bishop pins the queen to the king. If she takes, the knight takes back.|b5c6 c3b5`)], [
@@ -755,7 +761,7 @@ export const MORE = [
       Nbd7|Challenges the knight.|d7e5
       Bf4|Protects it and looks at the queen.|f4d6
       Nd5|Attacks the bishop and offers trades.|d5f4 d5c3`,
-    'Keep the knight on e5 and castle long.', 'Trade pieces on e5 and c3, and develop the bishop to f5.', [use('The forgotten knight', `
+    'Keep the knight on e5 and castle long.', 'Trade pieces on e5 and c3, and develop the bishop to f5.', [toUse('The forgotten knight', `
       e4 d5 exd5 Qxd5 Nc3 Qd6 d4 Nf6 Nf3 c6 Ne5
       Nbd7|Attacks the knight.|d7e5
       Bc4|White develops and forgets that e5 needs protection.
@@ -774,7 +780,7 @@ export const MORE = [
       O-O|Black castles.
       c4|White gains space.|c4d5
       Nb6|The knight steps back and looks at c4.|b6c4`,
-    'Use the space and develop with Nc3 and Be3.', 'Attack the centre with Nc6, Bg4 and e5.', [use('The pawn that comes back', `
+    'Use the space and develop with Nc3 and Be3.', 'Attack the centre with Nc6, Bg4 and e5.', [toUse('The pawn that comes back', `
       e4 d5 exd5 Nf6
       c4|White wants to keep the pawn.
       e6|Black offers another for quick development.
@@ -805,7 +811,7 @@ export const MORE = [
     Nbd7|Prepares e5.|e7e5`,
   'Keep the strong centre and gain space.', 'Push e5 or c5 to attack the centre.', [
     same('pirc-austrian', 0),
-    avoid('The bishop on f7', `
+    toAvoid('The bishop on f7', `
       e4 g6 d4 Bg7 Nf3 d6
       Bc4|Looks at f7.|c4f7
       Nd7|A normal move that blocks the bishop on c8. It loses at once.
@@ -827,7 +833,7 @@ export const MORE = [
       O-O|Black castles.
       Be3|Chases the queen.|e3c5
       Qa5|The queen steps back.`,
-    'Castle and attack with f5.', 'Attack with Bg4 and Nc6, and use the c-file.', [use('One pawn too greedy', `
+    'Castle and attack with f5.', 'Attack with Bg4 and Nc6, and use the c-file.', [toUse('One pawn too greedy', `
       e4 d6 d4 Nf6 Nc3 g6 f4 Bg7 Nf3 c5 dxc5
       Qa5|Pins the knight.|a5c3
       cxd6|White takes a second pawn. Developing was better.
@@ -861,7 +867,7 @@ export const MORE = [
     Nb6|The knight attacks c4.|b6c4`,
   'Use the space, but keep the centre protected.', 'Castle, then attack d4 and e5 with Nc6 and dxe5.', [
     same('alekhine-four-pawns', 0),
-    avoid('The knight on f7', `
+    toAvoid('The knight on f7', `
       e4 Nf6 e5 Nd5 d4 d6 Nf3
       dxe5|Playable.
       Nxe5
@@ -880,7 +886,7 @@ export const MORE = [
       Bg7|The bishop attacks d4.|g7d4
       Rc1|White leaves the dangerous diagonal.
       O-O|Black castles and will attack d4.`,
-    'Protect d4 and gain space with b3 and c5.', 'Attack d4 with Nc6 and Bg4 or e5.', [avoid('The wrong square', `
+    'Protect d4 and gain space with b3 and c5.', 'Attack d4 with Nc6 and Bg4 or e5.', [toAvoid('The wrong square', `
       e4 Nf6 e5
       Ne4|The knight had to go to d5.
       d3|Attacks it.|d3e4
@@ -899,7 +905,7 @@ export const MORE = [
       e6|Supports the pieces.
       Nf3|White protects the centre again.
       Be7|Prepares to castle and to push f6.|f7f6`,
-    'Hold the centre and finish developing. Then the space will count.', 'Attack the centre with f6, Bg4 and Qd7.', [use('The forgotten d-pawn', `
+    'Hold the centre and finish developing. Then the space will count.', 'Attack the centre with f6, Bg4 and Qd7.', [toUse('The forgotten d-pawn', `
       e4 Nf6 e5 Nd5 c4 Nb6 d4 d6 f4 dxe5 fxe5
       Nc6|Attacks d4.|c6d4
       Be2|White develops, but d4 needed help. The bishop belongs on e3.
@@ -922,7 +928,7 @@ export const MORE = [
     O-O|White castles.
     Be7|Prepares to castle.`,
   'Chase the knight from e4 with Re1 and c4.', 'Keep the knight on e4 as long as you can, and castle.', [
-    use('The piece for two pawns', `
+    toUse('The piece for two pawns', `
       e4 e5 Nf3 Nf6
       Nc3 Nc6
       Nxe5|The Halloween Gambit. White gives a knight for the centre.
@@ -931,7 +937,7 @@ export const MORE = [
       Ng6
       e5|Chases the other one.|e5f6
       Ng8|Stay calm. Black is a whole knight ahead and only needs to develop.`),
-    avoid('Copying too long', `
+    toAvoid('Copying too long', `
       e4 e5 Nf3 Nf6 Nxe5
       Nxe4|Black copies. The move d6 had to come first.
       Qe2|Attacks the knight.|e2e4
@@ -947,7 +953,7 @@ export const MORE = [
       Qd2|Prepares to castle long.
       Nd7|Develops, and can go to f6 or e5.|d7e5 d7f6
       O-O-O|The kings are on opposite sides.`,
-    'Push the h-pawn and attack the king.', 'Push c5 or b5 on the other side, and put a knight on e5.', [avoid('The pinned knight', `
+    'Push the h-pawn and attack the king.', 'Push c5 or b5 on the other side, and put a knight on e5.', [toAvoid('The pinned knight', `
       e4 e5 Nf3 Nf6 Nxe5 d6 Nf3 Nxe4 Nc3
       Bf5|Protects the knight. It happened to a future world champion.
       Qe2|Pins it to the king and attacks it again. Black loses a piece.|e2e4 e2e8`)]),
@@ -962,7 +968,7 @@ export const MORE = [
       Bxd7|Black takes back and develops.
       O-O|White castles.
       Bd6|Looks at h2.|d6h2`,
-    'Attack the centre with c4.', 'Bring the queen to h4 and castle long for an attack.', [use('The weakened diagonal', `
+    'Attack the centre with c4.', 'Bring the queen to h4 and castle long for an attack.', [toUse('The weakened diagonal', `
       e4 e5 Nf3 Nf6 d4 Nxe4 Bd3 d5 Nxe5 Nd7
       f3|White wants to chase the knight. This is the mistake.
       Qh4+|Check on the open diagonal.|h4e1
@@ -1004,7 +1010,7 @@ export const MORE = [
     d5|White closes the centre.|d5c6
     Ne7|The knight goes to the king’s side, where Black will attack.|f7f5`,
   'Attack on the queen’s side with b4 and c5.', 'Attack on the king’s side: move the knight from f6 and push f5, f4 and g5.', [
-    use('The pawn that comes back', `
+    toUse('The pawn that comes back', `
       d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O Be2 e5
       dxe5|White hopes to win a pawn.
       dxe5 Qxd8 Rxd8
@@ -1012,7 +1018,7 @@ export const MORE = [
       Nxe4|The point: the bishop on g7 now attacks the knight on e5.|g7e5
       Nxe4
       Bxe5|The pawn is back, and Black has an easy game.`),
-    avoid('The knight on d5', `
+    toAvoid('The knight on d5', `
       d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Be2 O-O
       Bg5|With the bishop here, one thing changes.|g5f6
       e5|The usual push fails now. Play h6 first.
@@ -1029,7 +1035,7 @@ export const MORE = [
       Nbd7|Develops.
       O-O-O|White castles long.
       a6|Prepares b5 against that king.|b7b5`,
-    'Push h4 and h5, and trade bishops on h6.', 'Push b5 and open lines on the queen’s side.', [use('The b-pawn is open', `
+    'Push h4 and h5, and trade bishops on h6.', 'Push b5 and open lines on the queen’s side.', [toUse('The b-pawn is open', `
       d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 f3 O-O
       Bg5
       c5|Attacks the centre from the other side.|c5d4
@@ -1049,7 +1055,7 @@ export const MORE = [
       exd5|Black opens the centre.
       cxd5|White takes back.
       Bg4|Trades the bishop for a knight that controls e5.|g4f3`,
-    'Push e5 when it is supported.', 'Stop e5, use the open e-file, and push b5.', [use('The hungry pawn', `
+    'Push e5 when it is supported.', 'Stop e5, use the open e-file, and push b5.', [toUse('The hungry pawn', `
       d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 f4 O-O Nf3 c5
       dxc5|White takes.
       Qa5|Black does not take back yet, but pins the knight.|a5c3
@@ -1093,13 +1099,13 @@ export const MORE = [
     Bxc4|White takes back.
     Qc7|Looks at c4 along the file, and prepares e5.|c7c4 e6e5`,
   'Push e4 and open the game for the two bishops.', 'Push e5 and press on the weak pawns.', [
-    use('The pinned defender', `
+    toUse('The pinned defender', `
       d4 Nf6 c4 e6 Nc3 Bb4
       e4|White pushes too early: the knight on c3 is pinned.
       Nxe4|Black wins the pawn.|e4c3 b4c3
       Qc2|White attacks the knight.|c2e4
       d5|And Black protects it.|d5e4`),
-    avoid('The bishop in the cage', `
+    toAvoid('The bishop in the cage', `
       d4 Nf6 c4 e6 Nc3 Bb4
       a3|White asks the question.|a3b4
       Ba5|A retreat that loses the bishop. Take on c3 instead.
@@ -1164,7 +1170,7 @@ export const MORE = [
     O-O|White castles.
     O-O|Black castles. All pieces have good squares.`,
   'Push e4 to take the full centre.', 'Hold e4, then attack the centre with c5 or e5.', [
-    use('The knight goes home', `
+    toUse('The knight goes home', `
       d4 d5 c4 c6 Nf3 Nf6 Nc3 dxc4
       e4|White offers the pawn.
       b5|Black keeps it.
@@ -1174,7 +1180,7 @@ export const MORE = [
       Ba6|Protects the extra pawn.|a6c4
       Qc2|White attacks it.|c2c4
       b3|Chases the queen away. Black keeps the pawn and all the space.|b3c2`),
-    { same: ['slav-defence', 0], kind: 'Avoid it' }], [
+    same('slav-defence', 0, AVOID)], [
     line('slav-exchange', 'Exchange Variation', EASY, 4, 'White trades and wants a quiet game.', `
       cxd5|White trades.
       cxd5|The position is symmetrical.
@@ -1186,7 +1192,7 @@ export const MORE = [
       Bf5|Now the bishop can come out.
       Nf3|White develops.
       e6|Black is solid.`,
-    'Look for small advantages on the c-file and the square e5.', 'Copy sensibly and trade pieces. The game is equal.', [avoid('The bishop too soon', `
+    'Look for small advantages on the c-file and the square e5.', 'Copy sensibly and trade pieces. The game is equal.', [toAvoid('The bishop too soon', `
       d4 d5 c4 c6 cxd5 cxd5 Nc3 Nf6 Bf4
       Bf5|A little early, because b7 is weak.
       e3 e6
@@ -1227,7 +1233,7 @@ export const MORE = [
     cxd4|White takes back.
     Qa5+|Check, to disturb White’s development.|a5e1 a5a2`,
   'Keep the centre and push d5 when it works.', 'Attack d4 with Nc6, Bg4 and Rd8.', [
-    use('The push too early', `
+    toUse('The push too early', `
       d4 Nf6 c4 g6 Nc3 d5 cxd5 Nxd5 e4 Nxc3 bxc3 Bg7 Nf3
       c5|Attacks the centre.|c5d4
       d5|White pushes past and opens the diagonal.
@@ -1235,7 +1241,7 @@ export const MORE = [
       Bd2
       Bxa1|Black wins a rook…
       Qxa1|…for the bishop. White gets some attack, but Black has the extra material.`),
-    avoid('The bishop on e6', `
+    toAvoid('The bishop on e6', `
       d4 Nf6 c4 g6 Nc3 d5 Nf3 Bg7
       Qb3|Attacks d5, and also b7.|b3d5 b3b7
       Be6|Protects one and forgets the other. Take on c4 instead.
@@ -1263,7 +1269,7 @@ export const MORE = [
       dxc4|Opens the position.
       Bxc4|White takes back.
       O-O|Black castles and will take on c5.|a5c5`,
-    'Develop quickly before Black takes the pawn back.', 'Take on c5 and develop with Nc6 and Bg4.', [use('The open diagonal', `
+    'Develop quickly before Black takes the pawn back.', 'Take on c5 and develop with Nc6 and Bg4.', [toUse('The open diagonal', `
       d4 Nf6 c4 g6 Nc3 d5 Bf4 Bg7 e3 c5 dxc5
       Qa5|Pins the knight.|a5c3
       cxd5|White takes a pawn.
@@ -1292,7 +1298,7 @@ export const MORE = [
     Nc3|White develops.
     a5|Slows down White’s push b4.|a5b4`,
   'Push e4 to open the centre.', 'Move the queen to e8 and h5, and push e5.', [
-    use('The knight that takes on e4', `
+    toUse('The knight that takes on e4', `
       d4 f5
       e4|The Staunton Gambit.|e4f5
       fxe4 Nc3 Nf6
@@ -1302,7 +1308,7 @@ export const MORE = [
       g6
       Qe5|It attacks rook and knight.|e5h8 e5e4
       Nf6|One move saves both. Black is a knight ahead.`),
-    avoid('The hunted bishop', `
+    toAvoid('The hunted bishop', `
       d4 f5
       Bg5|Stops the knight’s natural move.
       h6
@@ -1333,7 +1339,7 @@ export const MORE = [
       d6|Prepares e5.|e7e5
       Nc3|White develops.
       c6|Controls d5 and gives the queen a way out.|c6d5`,
-    'Push d5 or e4 to open the centre.', 'Prepare e5 with Qe8 or Qc7.', [avoid('Not yet', `
+    'Push d5 or e4 to open the centre.', 'Prepare e5 with Qe8 or Qc7.', [toAvoid('Not yet', `
       d4 f5 g3 Nf6 Bg2 g6 Nf3 Bg7 O-O O-O c4 d6 Nc3
       e5|The right plan, but without preparation it loses a pawn.
       dxe5 dxe5
@@ -1374,7 +1380,7 @@ export const MORE = [
     Kg2|The king is safe at last.
     O-O|Black’s rooks will use the open a-file and b-file.|a8a2 f8b8`,
   'Hold on to the extra pawn, develop, and push e5.', 'Put the rooks on a8 and b8 and press on a2 and b2.', [
-    use('The surprise on g5', `
+    toUse('The surprise on g5', `
       d4 Nf6 c4 c5 d5 b5 cxb5 a6
       Nc3 axb5
       e4|White offers the pawn back to attack.
@@ -1385,7 +1391,7 @@ export const MORE = [
       g5|A surprise.|g5f4
       Bxg5
       Nxe4|Black wins the centre pawn, and the bishop on g5 is attacked.|e4g5`),
-    avoid('Taking with the rook', `
+    toAvoid('Taking with the rook', `
       d4 Nf6 c4 c5 d5 b5 cxb5 a6 bxa6 g6 Nc3
       Rxa6|Natural, but wrong. Take with the bishop.
       e4|Opens the bishop’s way to the rook.|f1a6`)], [
@@ -1406,7 +1412,7 @@ export const MORE = [
       Qa5+|Check, and the bishop is attacked.|a5e1 a5b5
       Nc3|The only good answer.
       Bb7|Attacks d5.|b7d5`,
-    'Develop with Ne2 and castle.', 'Win the pawn on d5, or open the centre with e6.', [use('Blocking the wrong way', `
+    'Develop with Ne2 and castle.', 'Win the pawn on d5, or open the centre with e6.', [toUse('Blocking the wrong way', `
       d4 Nf6 c4 c5 d5 b5 cxb5 a6 e3 axb5 Bxb5
       Qa5+|Attacks king and bishop.|a5e1 a5b5
       Bd2|Blocks the check and forgets the other bishop.
@@ -1429,7 +1435,7 @@ export const MORE = [
     e3|White lets the pawn go and develops.
     Ngxe5|Black has the pawn back.`,
   'Use the space and the two bishops.', 'Trade pieces, castle, and press on c4.', [
-    use('The smothered king', `
+    toUse('The smothered king', `
       d4 Nf6 c4 e5 dxe5 Ng4 Nf3 Nc6 Bf4 Bb4+ Nbd2 Qe7
       a3|White asks the bishop.|a3b4
       Ngxe5|Black ignores the question!
@@ -1444,7 +1450,7 @@ export const MORE = [
       Ngxe5|Black takes the pawn back.
       Nxe5|White trades.
       Nxe5|Black takes back.`,
-    'Castle and gain time with f4 or b3 and Bb2.', 'Castle, and lift the rook with a5 and Ra6 for an attack.', [use('The sleeping defender', `
+    'Castle and gain time with f4 or b3 and Bb2.', 'Castle, and lift the rook with a5 and Ra6 for an attack.', [toUse('The sleeping defender', `
       d4 Nf6 c4 e5 dxe5 Ng4 Nf3
       Bc5|Two pieces aim at f2.|c5f2 g4f2
       Bf4|White protects the pawn on e5 and forgets f2.
@@ -1460,7 +1466,7 @@ export const MORE = [
       Bb4+|Check.|b4e1
       Nc3|White blocks.
       Qh4+|Another check, to weaken the king.|h4e1`,
-    'Develop and use the big centre.', 'Trade on c3 and attack the pawns on e4 and c4.', [avoid('The wrong knight square', `
+    'Develop and use the big centre.', 'Trade on c3 and attack the pawns on e4 and c4.', [toAvoid('The wrong knight square', `
       d4 Nf6 c4 e5 dxe5 Ng4 e4 Nxe5 f4
       Ng6|Playable, but the f-pawn can chase it.
       Nf3
@@ -1489,7 +1495,7 @@ export const MORE = [
     Nxc3|Trade it now.
     Qxc3|White takes back. Black has no problems.`,
   'Use the small space advantage and push d5.', 'Push f5 or c5, and keep control of e4.', [
-    use('The pawn on e4', `
+    toUse('The pawn on e4', `
       d4 Nf6 c4 e6 Nf3 b6 Nc3 Bb7 Bg5 h6 Bh4 Be7
       e4|White takes the centre, but the bishop on h4 is not protected.
       Nxe4|Black takes. The bishops look at each other.|e7h4 e4c3
@@ -1497,7 +1503,7 @@ export const MORE = [
       Qxe7|The knight on e4 is protected by the bishop.|b7e4
       Nxe4
       Bxe4|Black has won a pawn.`),
-    avoid('Two against one', `
+    toAvoid('Two against one', `
       d4 Nf6 c4 e6 Nf3 b6 g3 Bb7 Bg2 Be7 O-O O-O Nc3 Ne4
       Qc2|Now two pieces attack the knight.|c2e4 c3e4
       d6|A careless move. Trade on c3 first.
@@ -1545,14 +1551,14 @@ export const MORE = [
     O-O|White castles.
     Re8|Attacks e4.|e8e4`,
   'Push e5 at the right moment and use the square c4 for a knight.', 'Push b5 and use the extra pawn on the queen’s side.', [
-    use('The loose e-pawn', `
+    toUse('The loose e-pawn', `
       d4 Nf6 c4 c5 d5 e6 Nc3 exd5 cxd5 d6 e4 g6 Nf3 Bg7 Be2 O-O O-O
       Re8|Attacks e4.|e8e4
       Bf4|White develops, but e4 has only one defender.
       Nxe4|Black takes.
       Nxe4
       Rxe4|A pawn is won, and the rook attacks the bishop.|e4f4`),
-    avoid('The same trick too early', `
+    toAvoid('The same trick too early', `
       d4 Nf6 c4 c5 d5 e6 Nc3 exd5 cxd5 d6
       e4|Is this pawn free?
       Nxe4|No. Black has not castled yet.
@@ -1576,7 +1582,7 @@ export const MORE = [
       Nfd7|The right way to block. It also stops e5.|d7e5
       a4|White stops b5.|a4b5
       O-O|Black castles.`,
-    'Finish developing and push e5.', 'Play Na6 and Nb4, and attack the centre from the side.', [avoid('Blocking with the wrong knight', `
+    'Finish developing and push e5.', 'Play Na6 and Nb4, and attack the centre from the side.', [toAvoid('Blocking with the wrong knight', `
       d4 Nf6 c4 c5 d5 e6 Nc3 exd5 cxd5 d6 e4 g6 f4 Bg7
       Bb5+|Check.|b5e8
       Nbd7|Natural, but the other knight had to go there.

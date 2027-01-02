@@ -1,9 +1,12 @@
 // Opening lessons. Each move is [SAN, why it is played, squares for arrows ("f3e5")].
 // `starts` are the move orders that identify the opening in a real game (matched by position).
 import { Chess } from 'chess.js';
+import { BLACK } from './black-openings.js';
 import { epd } from './book.js';
 import { MORE } from './more-openings.js';
+import { MORE_VARIATIONS } from './more-variations.js';
 import { VARIATIONS } from './variations.js';
+import { WHITE } from './white-openings.js';
 
 const FIRST = [
   {
@@ -343,7 +346,9 @@ const EXTRA = { 'london-system': 'london-kings-indian', 'caro-kann': 'caro-fanta
 export const LESSONS = [
   ...FIRST.map((l) => ({ ...l, variations: VARIATIONS[l.id], traps: EXTRA[l.id] ? [...l.traps, { same: [EXTRA[l.id], 0] }] : l.traps })),
   ...MORE,
-];
+  ...WHITE,
+  ...BLACK,
+].map((l) => ({ ...l, variations: [...l.variations, ...(MORE_VARIATIONS[l.id] ?? [])] }));
 const WRITTEN = new Map(LESSONS.flatMap((l) => [l, ...l.variations]).map((l) => [l.id, l]));
 
 // Follows `same` to the lesson that owns the trap. `from` names that lesson, so the page can say so.
@@ -386,31 +391,37 @@ export function lessonSteps(moves) {
   });
 }
 
-const positions = (line) => {
-  const chess = new Chess();
-  line.split(' ').forEach((san) => chess.move(san));
-  return epd(chess.fen());
+// Runs `make` once for each key. Playing through all lessons takes too long, so only those that are needed are.
+const once = (make) => {
+  const made = new Map();
+  return (key) => {
+    if (!made.has(key)) made.set(key, make(key));
+    return made.get(key);
+  };
 };
-let index;
+const startsOf = once((lines) => lines.map((line) => epd(lessonSteps(line.split(' ').map((san) => [san])).at(-1).fen)));
+const pathOf = once((moves) => {
+  const steps = lessonSteps(moves);
+  return { known: new Map(steps.map((s) => [epd(s.before), s])), depth: new Map(steps.map((s, i) => [epd(s.fen), i])) };
+});
 
 // The lesson closest to a game, for the side the player had, and where they left its line:
 // { lesson, ply, played, instead } (ply etc. only if the player was the first to leave it).
 export function lessonFor(moves, side) {
-  index ??= ALL.map((lesson) => {
-    const steps = lessonSteps(lesson.moves);
-    return { lesson, steps, starts: new Set(lesson.starts.map(positions)), known: new Map(steps.map((s) => [epd(s.before), s])), depth: new Map(steps.map((s, i) => [epd(s.fen), i])) };
-  });
   const seen = moves.slice(0, 30).map((m) => epd(m.after));
-  let hit;
+  const early = new Set(seen.slice(0, 12));
+  let lesson;
   let deepest = -1;
-  for (const x of index) {
-    if (x.lesson.side !== side || !seen.slice(0, 12).some((e) => x.starts.has(e))) continue;
+  for (const l of ALL) {
+    if (l.side !== side || !startsOf(l.starts).some((e) => early.has(e))) continue;
     // How far the game followed this line. On a tie the main line wins, because it comes first.
-    const depth = Math.max(0, ...seen.map((e) => x.depth.get(e) ?? 0));
-    if (depth > deepest) [hit, deepest] = [x, depth];
+    const { depth } = pathOf(l.moves);
+    const followed = Math.max(0, ...seen.map((e) => depth.get(e) ?? 0));
+    if (followed > deepest) [lesson, deepest] = [l, followed];
   }
-  if (!hit) return null;
-  const i = moves.findIndex((m) => hit.known.get(epd(m.before))?.lan !== m.lan);
-  const step = i >= 0 && hit.known.get(epd(moves[i].before));
-  return { lesson: hit.lesson, ...(step && step.color === side[0] ? { ply: i + 1, played: moves[i].san, instead: step.san } : {}) };
+  if (!lesson) return null;
+  const { known } = pathOf(lesson.moves);
+  const i = moves.findIndex((m) => known.get(epd(m.before))?.lan !== m.lan);
+  const step = i >= 0 && known.get(epd(moves[i].before));
+  return { lesson, ...(step && step.color === side[0] ? { ply: i + 1, played: moves[i].san, instead: step.san } : {}) };
 }

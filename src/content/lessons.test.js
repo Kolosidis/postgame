@@ -39,10 +39,12 @@ test('finds the lesson for a game and where the player left it', () => {
   const x = lessonFor(game('e4 c6 d4 d5 Nc3 dxe4 Nxe4 Bf5 Ng3 Bg6 h4 Nf6'), 'black');
   assert.deepEqual([x.lesson.id, x.ply, x.played, x.instead], ['caro-kann', 12, 'Nf6', 'h6']);
   // The closest variation wins, not the main line.
-  assert.equal(lessonFor(game('e4 c6 d4 d5 e5 c5'), 'black').lesson.id, 'caro-advance');
-  assert.equal(lessonFor(game('e4 c6 d4 d5 e5 c5'), 'black').instead, 'Bf5');
+  assert.equal(lessonFor(game('e4 c6 d4 d5 e5 c5'), 'black').lesson.id, 'caro-advance-c5');
+  assert.equal(lessonFor(game('e4 c6 d4 d5 e5 a6'), 'black').lesson.id, 'caro-advance');
+  assert.equal(lessonFor(game('e4 c6 d4 d5 e5 a6'), 'black').instead, 'Bf5');
   assert.equal(lessonFor(game('e4 c6 d4 d5 e5 Bf5 a3'), 'black').ply, undefined); // White left the line first
   assert.equal(lessonFor(game('d4 Nf6 c4 g6'), 'white'), null); // not a London
-  assert.equal(lessonFor(game('e4 c6'), 'white'), null);
+  assert.equal(lessonFor(game('e4 c6'), 'white').lesson.id, 'against-the-caro-kann');
+  assert.equal(lessonFor(game('a3 e5'), 'white'), null);
   assert.equal(lessonFor(game('d4 Nf6 Nf3 d5 Bf4'), 'white').lesson.id, 'london-system'); // transposition
 });
